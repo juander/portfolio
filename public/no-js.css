@@ -1,0 +1,4 @@
+/* Carregada só sem JavaScript: some com os controles que não teriam efeito. */
+[data-js] {
+  display: none !important;
+}

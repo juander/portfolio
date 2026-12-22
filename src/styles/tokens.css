@@ -1,0 +1,56 @@
+:root {
+  --ink: #000;
+  --paper: #fff;
+
+  --display: 'Anybody', 'Arial Black', sans-serif;
+  --text: 'Archivo', Arial, sans-serif;
+
+  --size-support: 0.9375rem;
+  --size-body: 1.0625rem;
+  --size-lead: clamp(1.3125rem, 0.95rem + 1.2vw, 1.75rem);
+  --size-subtitle: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --size-title: clamp(2.75rem, 7.5vw, 7rem);
+
+  --gutter: 24px;
+  --margin: clamp(20px, 3.3vw, 48px);
+  --page: 1520px;
+  --section: clamp(96px, 14vw, 208px);
+
+  --fast: 120ms;
+  --state: 220ms;
+  --shift: 420ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  @media (min-width: 720px) {
+    --size-body: 1.125rem;
+  }
+}
+
+/* Cada seção escolhe um tom; os componentes só usam as variáveis abaixo. */
+[data-tone='paper'] {
+  --fg: var(--ink);
+  --bg: var(--paper);
+  --muted: #595959;
+  --line: #c9c9c9;
+  --control: #595959;
+  --surface: #ededed;
+}
+
+[data-tone='gray'] {
+  --fg: var(--ink);
+  --bg: #ededed;
+  --muted: #595959;
+  --line: #c9c9c9;
+  --control: #595959;
+  --surface: var(--paper);
+}
+
+[data-tone='ink'] {
+  --fg: var(--paper);
+  --bg: var(--ink);
+  --muted: #a8a8a8;
+  --line: #595959;
+  --control: #a8a8a8;
+  --surface: #1c1c1c;
+}

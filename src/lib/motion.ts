@@ -1,0 +1,76 @@
+const STORAGE_KEY = 'movimento';
+const CHANGE = 'motion:change';
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+let paused = readPaused();
+
+function readPaused(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'pausado';
+  } catch {
+    return false;
+  }
+}
+
+export const prefersReducedMotion = (): boolean => reduced.matches;
+export const isPaused = (): boolean => paused;
+export const motionAllowed = (): boolean => !paused && !reduced.matches;
+
+export function setPaused(value: boolean): void {
+  paused = value;
+  try {
+    localStorage.setItem(STORAGE_KEY, value ? 'pausado' : 'ativo');
+  } catch {
+    // Sem armazenamento, a escolha vale só para esta visita.
+  }
+  notify();
+}
+
+export function onMotionChange(listener: () => void, signal: AbortSignal): void {
+  document.addEventListener(CHANGE, listener, { signal });
+}
+
+function notify(): void {
+  document.documentElement.toggleAttribute('data-still', !motionAllowed());
+  document.dispatchEvent(new Event(CHANGE));
+}
+
+reduced.addEventListener('change', notify);
+notify();
+
+/** Chama `tick` a cada quadro enquanto o elemento está visível e o movimento está permitido. */
+export function runWhileVisible(element: Element, tick: (dt: number) => void, signal: AbortSignal): void {
+  let frame = 0;
+  let last = 0;
+  let onScreen = false;
+
+  const loop = (now: number) => {
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    tick(dt);
+    frame = requestAnimationFrame(loop);
+  };
+
+  const update = () => {
+    const shouldRun = onScreen && !document.hidden && motionAllowed() && !signal.aborted;
+    if (shouldRun && !frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(loop);
+    } else if (!shouldRun && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  };
+
+  const observer = new IntersectionObserver(([entry]) => {
+    onScreen = entry?.isIntersecting ?? false;
+    update();
+  });
+  observer.observe(element);
+  document.addEventListener('visibilitychange', update, { signal });
+  onMotionChange(update, signal);
+  signal.addEventListener('abort', () => {
+    observer.disconnect();
+    update();
+  });
+}

@@ -1,0 +1,102 @@
+---
+import { describe, labelOf, runSaga, steps } from './model';
+
+const [initial = []] = runSaga(steps.length, null);
+---
+
+<flow-saga>
+  <ol>
+    {steps.map(({ label }, index) => (
+      <li data-state="waiting">
+        <span>{label}</span> <span class="status">{labelOf(index, 'waiting')}</span>
+      </li>
+    ))}
+  </ol>
+  <div class="actions" data-js>
+    <button type="button" data-run="ok">
+      Executar
+    </button>
+    <button type="button" data-run="fail">
+      Executar com o provedor fora do ar
+    </button>
+  </div>
+  <p class="caption" aria-live="polite">
+    {describe(initial)}
+  </p>
+</flow-saga>
+
+<style>
+  flow-saga {
+    display: block;
+  }
+
+  ol {
+    display: grid;
+    gap: 4px;
+  }
+
+  li {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 16px;
+    min-height: 56px;
+    padding: 8px 16px;
+    background: var(--surface);
+    font-weight: 600;
+    /* A cor troca de uma vez, quando o preenchimento já passou pelo texto. */
+    transition: color 0s 60ms;
+  }
+
+  /* O preenchimento entra pela esquerda e, ao ser desfeito, sai pela direita: o nome fica legível o tempo todo. */
+  li::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--fg);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--state) var(--ease-out);
+  }
+
+  li[data-state='done'] {
+    color: var(--bg);
+  }
+
+  li[data-state='done']::before {
+    transform: none;
+    transform-origin: left;
+  }
+
+  li[data-state='failed'] {
+    outline: 3px solid var(--fg);
+    outline-offset: -3px;
+    background: var(--bg);
+  }
+
+  li[data-state='undone'] > :first-child {
+    text-decoration: line-through;
+  }
+
+  .status {
+    font-weight: 400;
+    font-size: var(--size-support);
+  }
+
+  .caption {
+    min-height: 3.1em;
+    margin-top: 16px;
+    font-weight: 600;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+</style>

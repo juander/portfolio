@@ -1,0 +1,34 @@
+---
+import SectionTitle from '../components/SectionTitle.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Página não encontrada" hidden>
+  <main data-tone="ink">
+    <div class="page">
+      <SectionTitle text="Esta página não existe." level={1} />
+      <p>O endereço pode ter mudado ou estar incompleto.</p>
+      <a href="/">Ir para a página inicial</a>
+    </div>
+  </main>
+</Page>
+
+<style>
+  main {
+    display: grid;
+    align-items: end;
+    min-height: 100svh;
+    padding-block: var(--section);
+  }
+
+  p {
+    margin-block: 32px 8px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+</style>

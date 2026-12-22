@@ -1,0 +1,96 @@
+---
+import { describe, explain, sample } from './model';
+---
+
+<flow-webhook>
+  <ol>
+    {sample.deliveries.toReversed().map(({ event, outcome }) => (
+      <li data-outcome={outcome}>
+        <span class="event tabular">Evento {event}</span> <span class="outcome">{explain[outcome]}</span>
+      </li>
+    ))}
+  </ol>
+  <div class="actions" data-js>
+    <button type="button" data-send="new">
+      Enviar evento novo
+    </button>
+    <button type="button" data-send="again">
+      Reenviar o último
+    </button>
+    <button type="button" data-send="forged">
+      Enviar com assinatura inválida
+    </button>
+  </div>
+  <p class="caption tabular" aria-live="polite">
+    {describe(sample)}
+  </p>
+</flow-webhook>
+
+<style>
+  flow-webhook {
+    display: block;
+  }
+
+  ol {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-height: 236px;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: center;
+    min-height: 56px;
+    padding: 8px 16px;
+    background: var(--surface);
+    font-size: var(--size-support);
+    line-height: 1.3;
+  }
+
+  .event {
+    font-weight: 600;
+  }
+
+  [data-outcome='processado'] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-outcome='repetido'] .event {
+    text-decoration: line-through;
+  }
+
+  [data-outcome='recusado'] {
+    outline: 3px solid var(--fg);
+    outline-offset: -3px;
+    background: var(--bg);
+  }
+
+  li[data-new] {
+    animation: deliver var(--state) var(--ease-out);
+  }
+
+  :global([data-still]) li {
+    animation: none;
+  }
+
+  @keyframes deliver {
+    from {
+      transform: translateY(-12px);
+    }
+  }
+
+  .caption {
+    margin-top: 16px;
+    font-weight: 600;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+</style>

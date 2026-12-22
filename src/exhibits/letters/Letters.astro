@@ -1,0 +1,208 @@
+---
+import { intro } from '../../content';
+import {
+  MARK_SIZE,
+  STACKED,
+  WIDE,
+  bottleneckOf,
+  heightOf,
+  locate,
+  markTop,
+  place,
+  settledMarks,
+  targetsFor,
+  whereItJams,
+  type Arrangement,
+} from './model';
+
+const thousandths = (value: number) => Math.round(value * 1000);
+
+const still = (arrangement: Arrangement) => {
+  const placed = place(arrangement, targetsFor(arrangement, null));
+  const flow = settledMarks(arrangement, placed);
+  const path = Array.from(flow.position, (position, mark) => {
+    const { x, row } = locate(arrangement, position);
+    const y = markTop(flow.laneOf(mark), row) + MARK_SIZE / 2;
+    return `M${thousandths(x)} ${thousandths(y)}h${thousandths(MARK_SIZE)}`;
+  }).join('');
+  return {
+    placed,
+    path,
+    viewBox: `0 0 ${thousandths(arrangement.lineLength)} ${thousandths(heightOf(arrangement))}`,
+  };
+};
+
+const wide = still(WIDE);
+const stacked = still(STACKED);
+const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)));
+---
+
+<flow-name>
+  <div class="band">
+    <div class="stage page">
+      <div class="line" aria-hidden="true">
+        {WIDE.letters.map(({ glyph }, i) => (
+          <span
+            class="letter"
+            style={{
+              '--x-wide': `${wide.placed[i]?.x.toFixed(4)}em`,
+              '--w-wide': `${wide.placed[i]?.width.toFixed(2)}%`,
+              '--x-stacked': `${stacked.placed[i]?.x.toFixed(4)}em`,
+              '--w-stacked': `${stacked.placed[i]?.width.toFixed(2)}%`,
+            }}
+          >
+            {glyph}
+          </span>
+        ))}
+        {[wide, stacked].map(({ path, viewBox }, i) => (
+          <svg class:list={['still', i ? 'for-stacked' : 'for-wide']} viewBox={viewBox}>
+            <path d={path} stroke="#fff" stroke-width={thousandths(MARK_SIZE)} />
+          </svg>
+        ))}
+      </div>
+      <input type="range" min="0" max="8" value="0" aria-label="Letra com mais espaço" data-js hidden />
+    </div>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+
+  <div class="text page grid">
+    <div class="intro flow-text">
+      <p class="lead">{intro.lead}</p>
+      <p>{intro.body}</p>
+    </div>
+    <div class="hint flow-text">
+      <p>{intro.hint}</p>
+      <p class="jam">
+        O fluxo está travando <span data-jam>{jam}</span>.
+      </p>
+    </div>
+  </div>
+</flow-name>
+
+<style>
+  flow-name {
+    display: grid;
+    row-gap: clamp(28px, 5vh, 56px);
+  }
+
+  .band {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: 10px;
+    background: var(--bg);
+  }
+
+  .stage {
+    container-type: inline-size;
+    touch-action: manipulation;
+  }
+
+  /* O corpo da letra é a largura da linha dividida pelo comprimento em em definido no modelo. */
+  .line {
+    position: relative;
+    height: 1.485em;
+    font: 800 calc(100cqw / 2.2) / 1 var(--display);
+    user-select: none;
+    contain: layout style;
+  }
+
+  .letter {
+    position: absolute;
+    top: -0.0925em;
+    left: 0;
+    font-stretch: var(--w-stacked);
+    transform: translateX(var(--x-stacked));
+  }
+
+  .letter:nth-child(n + 5) {
+    top: 0.6975em;
+  }
+
+  .still,
+  canvas {
+    position: absolute;
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+
+  .still {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .for-wide {
+    display: none;
+  }
+
+  canvas {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .band:has(input:focus-visible) {
+    outline: 2px solid var(--fg);
+    outline-offset: -2px;
+  }
+
+  .text {
+    row-gap: 32px;
+    padding-bottom: clamp(64px, 11vh, 112px);
+  }
+
+  .lead {
+    font-size: var(--size-lead);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .jam {
+    font-weight: 600;
+  }
+
+  @media (min-width: 720px) {
+    .line {
+      height: 0.695em;
+      font-size: calc(100cqw / 4.05);
+    }
+
+    .letter {
+      font-stretch: var(--w-wide);
+      transform: translateX(var(--x-wide));
+    }
+
+    .letter:nth-child(n + 5) {
+      top: -0.0925em;
+    }
+
+    .for-wide {
+      display: block;
+    }
+
+    .for-stacked {
+      display: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .intro {
+      grid-column: 1 / 8;
+    }
+
+    .hint {
+      grid-column: 9 / -1;
+    }
+  }
+</style>

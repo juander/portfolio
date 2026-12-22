@@ -1,0 +1,140 @@
+---
+import { experiences, nav, type ExhibitId } from '../content';
+import Saga from '../exhibits/saga/Saga.astro';
+import Strangler from '../exhibits/strangler/Strangler.astro';
+import Webhook from '../exhibits/webhook/Webhook.astro';
+import { enumerate } from '../lib/text';
+import SectionTitle from './SectionTitle.astro';
+
+const exhibits: Record<ExhibitId, typeof Saga> = { saga: Saga, strangler: Strangler, webhook: Webhook };
+const title = nav.find(({ id }) => id === 'trabalho')?.label ?? '';
+---
+
+<section class="section" id="trabalho" data-tone="paper">
+  <div class="page">
+    <SectionTitle text={title} />
+    {experiences.map(({ role, organization, period, summary, highlights, technologies }) => (
+      <article>
+        <header class="grid">
+          <h3>
+            {role.split(' ').map((word) => (
+              <>
+                <span class="word">{word}</span>{' '}
+              </>
+            ))}
+          </h3>
+          <p class="where support">
+            {organization}
+            <br />
+            <span class="muted">{period}</span>
+          </p>
+          <p class="summary">{summary}</p>
+        </header>
+
+        {highlights.map(({ title, paragraphs, exhibit }) => {
+          if (!exhibit) return null;
+          const Exhibit = exhibits[exhibit];
+          return (
+            <div class="shown grid">
+              <div class="flow-text">
+                <h4 class="subtitle">{title}</h4>
+                {paragraphs.map((text) => (
+                  <p>{text}</p>
+                ))}
+              </div>
+              <div class="exhibit">
+                <Exhibit />
+              </div>
+            </div>
+          );
+        })}
+
+        <div class="told">
+          {highlights
+            .filter(({ exhibit }) => !exhibit)
+            .map(({ title, paragraphs }) => (
+              <div class="flow-text">
+                <h4 class="subtitle">{title}</h4>
+                {paragraphs.map((text) => (
+                  <p>{text}</p>
+                ))}
+              </div>
+            ))}
+        </div>
+
+        {technologies.length > 0 && <p class="tools support muted">{enumerate(technologies)}.</p>}
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  article {
+    margin-top: clamp(72px, 9vw, 136px);
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  h3 {
+    font: 800 clamp(1.875rem, 3.6vw, 3.25rem) / 1.08 var(--display);
+    text-wrap: balance;
+  }
+
+  /* “back-end” não pode quebrar no hífen. */
+  .word {
+    white-space: nowrap;
+  }
+
+  .where {
+    margin-top: 12px;
+  }
+
+  .summary {
+    margin-top: 24px;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.45;
+  }
+
+  .shown {
+    row-gap: 32px;
+    margin-top: clamp(64px, 7vw, 112px);
+  }
+
+  .told {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 56px calc(2 * var(--gutter));
+    margin-top: clamp(64px, 7vw, 112px);
+  }
+
+  .told:empty {
+    display: none;
+  }
+
+  .tools {
+    margin-top: 40px;
+  }
+
+  @media (min-width: 900px) {
+    h3 {
+      grid-column: 1 / 9;
+    }
+
+    .where {
+      grid-column: 9 / -1;
+      margin-top: 4px;
+    }
+
+    .summary {
+      grid-column: 1 / 9;
+    }
+
+    .shown > .flow-text {
+      grid-column: 1 / 6;
+    }
+
+    .exhibit {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

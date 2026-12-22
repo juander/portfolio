@@ -1,0 +1,35 @@
+---
+import Ai from '../components/Ai.astro';
+import Contact from '../components/Contact.astro';
+import Fundamentals from '../components/Fundamentals.astro';
+import Header from '../components/Header.astro';
+import Method from '../components/Method.astro';
+import Projects from '../components/Projects.astro';
+import Work from '../components/Work.astro';
+import { site } from '../content';
+import Letters from '../exhibits/letters/Letters.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page>
+  <a class="skip" href="#conteudo">
+    Ir para o conteúdo
+  </a>
+  <Header />
+  <main id="conteudo" tabindex="-1">
+    <section data-tone="paper" aria-label="Apresentação">
+      <h1 class="sr-only">{site.name}</h1>
+      <Letters />
+    </section>
+    <Method />
+    <Work />
+    <Projects />
+    <Ai />
+    <Fundamentals />
+    <Contact />
+  </main>
+</Page>
+
+<script>
+  import '../scripts/main';
+</script>

@@ -1,0 +1,72 @@
+---
+interface Props {
+  text: string;
+  level?: 1 | 2;
+}
+
+const { text, level = 2 } = Astro.props;
+const Heading = `h${level}` as const;
+const words = text.split(' ');
+---
+
+{/* Cada palavra guarda a própria largura final (::before); só a letra visível abre dentro dela. */}
+<Heading class="title">
+  {words.map((word) => (
+    <>
+      <span class="word" data-word={word}>
+        <span>{word}</span>
+      </span>{' '}
+    </>
+  ))}
+</Heading>
+
+<style>
+  .title {
+    font: 800 var(--size-title) / 0.95 var(--display);
+    font-stretch: 100%;
+    letter-spacing: -0.01em;
+  }
+
+  @media (max-width: 480px) {
+    .title {
+      font-stretch: 88%;
+    }
+  }
+
+  .word {
+    position: relative;
+    display: inline-block;
+    contain: layout;
+    white-space: nowrap;
+  }
+
+  .word::before {
+    content: attr(data-word) / '';
+    visibility: hidden;
+  }
+
+  .word > span {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .word > span {
+        animation: open linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 38%;
+      }
+
+      :global([data-still]) .word > span {
+        animation: none;
+      }
+    }
+
+    @keyframes open {
+      from {
+        font-stretch: 50%;
+      }
+    }
+  }
+</style>

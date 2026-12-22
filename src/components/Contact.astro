@@ -1,0 +1,65 @@
+---
+import { nav, site } from '../content';
+import SectionTitle from './SectionTitle.astro';
+
+const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
+---
+
+<section class="section" id="contato" data-tone="ink">
+  <div class="page">
+    <SectionTitle text={title} />
+    <a class="email" href={`mailto:${site.email}`}>
+      {site.email}
+    </a>
+    <div class="ways">
+      <copy-email data-js data-email={site.email}>
+        <button type="button">Copiar e-mail</button>
+        <span class="sr-only" role="status"></span>
+      </copy-email>
+      <a href={site.linkedin} rel="me">
+        LinkedIn
+      </a>
+      <a href={site.github} rel="me">
+        GitHub
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* O endereço ocupa a largura toda, como o nome na abertura. */
+  .page {
+    container-type: inline-size;
+  }
+
+  .email {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 40px;
+    font: 700 calc(100cqw / 13) / 1.1 var(--display);
+    font-stretch: 78%;
+    white-space: nowrap;
+    text-decoration-thickness: 2px;
+  }
+
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 32px;
+    margin-top: 40px;
+  }
+
+  .ways a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 500;
+  }
+
+  button {
+    min-width: 9rem;
+    text-align: center;
+  }
+</style>
