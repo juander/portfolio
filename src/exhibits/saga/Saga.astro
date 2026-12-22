@@ -1,74 +1,168 @@
 ---
+import Pictogram from '../../components/Pictogram.astro';
 import { langOf } from '../../lib/lang';
-import { STEPS, runSaga } from './model';
-import { describe, labelOf, text } from './text';
+import { CREDITS, STEPS, runSaga } from './model';
+import { text, view } from './text';
 
 const lang = langOf(Astro.currentLocale);
 const words = text[lang];
-const [initial = []] = runSaga(STEPS, null);
+const [initial = []] = runSaga(STEPS, null, false);
+const screen = view(initial, false, lang);
+const icons = ['credit', 'store', 'third', 'answer'] as const;
 ---
 
-<flow-saga>
-  <ol>
-    {words.steps.map(({ label }, index) => (
-      <li data-state="waiting">
-        <span>{label}</span> <span class="status">{labelOf(index, 'waiting', lang)}</span>
-      </li>
+<flow-saga data-outcome="idle">
+  <div class="who">
+    <Pictogram name="person" />
+    <p>{words.intro}</p>
+  </div>
+  <div class="wallet" aria-hidden="true">
+    {Array.from({ length: CREDITS }, () => (
+      <i class="coin" data-gone="false" />
     ))}
-  </ol>
+  </div>
+  <div class="path">
+    <span class="rail" aria-hidden="true">
+      <i class="token" data-idle="true"></i>
+    </span>
+    <ol>
+      {screen.rows.map(({ state, label, status }, index) => (
+        <li data-state={state}>
+          <Pictogram name={icons[index] ?? 'answer'} />
+          <span>
+            <span class="label">{label}</span> <span class="status">{status}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <dl class="tabular">
+    <dt>{words.fields.credits}</dt>
+    <dd data-field="credits">{screen.credits}</dd>
+    <dt>{words.fields.order}</dt>
+    <dd data-field="order">{screen.order}</dd>
+    <dt>{words.fields.summary}</dt>
+    <dd data-field="summary">{screen.summary}</dd>
+  </dl>
+  <label class="check" data-js>
+    <input type="checkbox" />
+    {words.compensate}
+  </label>
   <div class="actions" data-js>
-    <button type="button" data-run="ok">
-      {words.run}
-    </button>
     <button type="button" data-run="fail">
       {words.runFailing}
     </button>
+    <button type="button" data-run="ok">
+      {words.run}
+    </button>
   </div>
-  <p class="caption" aria-live="polite">
-    {describe(initial, lang)}
-  </p>
+  <div aria-live="polite">
+    <p class="caption">{screen.verdict}</p>
+    <p class="hook" data-shown="false">
+      {words.hook}
+    </p>
+  </div>
 </flow-saga>
 
 <style>
   flow-saga {
     display: block;
+    --gap: 4px;
+  }
+
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .wallet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-block: 16px;
+  }
+
+  .coin {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--fg);
+    border-radius: 50%;
+    background: var(--fg);
+    transition: background-color var(--shift) var(--ease-in-out);
+  }
+
+  .coin[data-gone='true'] {
+    border-style: dashed;
+    background: transparent;
+  }
+
+  /* A marca do pedido corre num trilho ao lado; as etapas têm a mesma altura para ela parar no meio de cada. */
+  .path {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .rail {
+    position: relative;
+  }
+
+  .token {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc((100% - 3 * var(--gap)) / 4);
+    transform: translateY(calc(var(--at, 0) * (100% + var(--gap))));
+    transition:
+      transform var(--shift) var(--ease-in-out),
+      opacity var(--state) var(--ease-out);
+  }
+
+  .token::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 6px);
+    left: 0;
+    width: 12px;
+    height: 12px;
+    background: var(--fg);
+  }
+
+  .token[data-idle='true'] {
+    opacity: 0;
   }
 
   ol {
     display: grid;
-    gap: 4px;
+    grid-auto-rows: 1fr;
+    gap: var(--gap);
   }
 
   li {
     position: relative;
     isolation: isolate;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    gap: 0 16px;
-    min-height: 56px;
-    padding: 8px 16px;
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 12px;
+    border: 2px solid transparent;
     background: var(--surface);
-    font-weight: 600;
     /* A cor troca de uma vez, quando o preenchimento já passou pelo texto. */
-    transition: color 0s 60ms;
+    transition:
+      color 0s var(--fast),
+      border-color var(--state) var(--ease-out);
   }
 
-  /* O preenchimento entra pela esquerda e, ao ser desfeito, sai pela direita: o nome fica legível o tempo todo. */
   li::before {
     content: '';
     position: absolute;
     z-index: -1;
-    inset: 0;
+    inset: -2px;
     background: var(--fg);
     transform: scaleX(0);
     transform-origin: right;
-    transition: transform var(--state) var(--ease-out);
-  }
-
-  li[data-state='done'] {
-    color: var(--bg);
+    transition: transform var(--shift) var(--ease-in-out);
   }
 
   li[data-state='done']::before {
@@ -76,30 +170,58 @@ const [initial = []] = runSaga(STEPS, null);
     transform-origin: left;
   }
 
-  li[data-state='failed'] {
-    outline: 3px solid var(--fg);
-    outline-offset: -3px;
-    background: var(--bg);
-  }
-
-  li[data-state='undone'] > :first-child {
-    text-decoration: line-through;
-  }
-
-  @media (forced-colors: active) {
-    li {
-      border: 1px solid;
-    }
+  .label {
+    display: block;
+    font-weight: 600;
+    line-height: 1.3;
   }
 
   .status {
-    font-weight: 400;
     font-size: var(--size-support);
   }
 
-  .caption {
-    min-height: 3.1em;
+  li[data-state='waiting'] {
+    color: var(--muted);
+  }
+
+  li[data-state='done'] {
+    color: var(--bg);
+  }
+
+  /* Hachura é falha, sempre com o texto ao lado. */
+  li[data-state='failed'] {
+    border: 3px solid var(--fg);
+    background: var(--bg);
+  }
+
+  li[data-state='failed']::after {
+    content: '';
+    align-self: stretch;
+    width: 32px;
+    margin-left: auto;
+    background: repeating-linear-gradient(135deg, var(--fg) 0 3px, transparent 3px 9px);
+  }
+
+  li[data-state='undone'] {
+    border: 2px dashed var(--fg);
+    background: var(--bg);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 16px;
     margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
     font-weight: 600;
   }
 
@@ -107,6 +229,40 @@ const [initial = []] = runSaga(STEPS, null);
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+    margin-top: 8px;
+  }
+
+  .caption {
+    min-height: 5.4em;
     margin-top: 16px;
+    padding: 12px;
+    border: 2px solid var(--line);
+    font-weight: 600;
+  }
+
+  /* Travado inverte, como todo gargalo do site. */
+  flow-saga[data-outcome='stuck'] .caption {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  flow-saga[data-outcome='compensated'] .caption {
+    border-color: var(--fg);
+  }
+
+  /* O lugar do gancho já está reservado: aparecer não empurra a página. */
+  .hook {
+    visibility: hidden;
+    margin-top: 16px;
+    padding-left: 12px;
+    border-left: 4px solid var(--fg);
+    opacity: 0;
+    transition: opacity var(--shift) var(--ease-in-out);
+  }
+
+  .hook[data-shown='true'] {
+    visibility: visible;
+    opacity: 1;
   }
 </style>

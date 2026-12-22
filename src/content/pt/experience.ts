@@ -1,4 +1,4 @@
-import type { Experience } from '../types';
+import type { Experience, Tradeoff } from '../types';
 
 export const workIntro =
   'Padrão de projeto entra quando resolve um problema que já existe: Strangler Fig para migrar sem parar, Saga para desfazer, Circuit Breaker para parar de insistir, Repository para isolar o banco. As demonstrações desta seção são modelos ilustrativos e não reproduzem os sistemas reais.';
@@ -64,8 +64,8 @@ export const experiences: Experience[] = [
       {
         title: 'IA que pode falhar sem derrubar o resto',
         paragraphs: [
-          'Um provedor de LLM é um sistema de terceiros: demora, estoura o tempo e às vezes sai do ar. Integrei recursos de IA com o padrão Saga, em etapas que podem ser compensadas, em vez de depender de uma transação distribuída.',
-          'Se o provedor cai, o que já foi feito é desfeito em ordem e o sistema continua funcionando.',
+          'Um provedor de LLM é um sistema de terceiros: demora, estoura o tempo e às vezes sai do ar. Integrei recursos de IA como uma Saga curta: o crédito é cobrado e confirmado antes da chamada e, se ela falha, uma transação de compensação o devolve.',
+          'Assim o banco não fica preso numa transação aberta enquanto a IA responde, e ninguém paga por uma resposta que não veio.',
         ],
         exhibit: 'saga',
       },
@@ -138,4 +138,12 @@ export const experiences: Experience[] = [
     highlights: [],
     technologies: ['Node.js', 'TypeScript', 'Fastify', 'Prisma', 'MongoDB', 'JWT', 'Jest', 'Swagger', 'AWS S3'],
   },
+];
+
+export const patterns = ['Strangler Fig', 'Saga', 'Circuit Breaker', 'Repository'];
+
+export const tradeoffs: Tradeoff[] = [
+  { choice: 'Strangler Fig', gains: 'migrar sem parar', pays: 'antigo e novo convivendo' },
+  { choice: 'Saga', gains: 'não prender o banco', pays: 'escrever a compensação' },
+  { choice: 'Redis', gains: 'ranking, chat e trava', pays: 'memória cara, dado volátil' },
 ];

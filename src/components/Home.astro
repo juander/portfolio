@@ -3,10 +3,12 @@ import Ai from './Ai.astro';
 import Contact from './Contact.astro';
 import Fundamentals from './Fundamentals.astro';
 import Header from './Header.astro';
+import Mesh from '../exhibits/mesh/Mesh.astro';
 import Method from './Method.astro';
 import Projects from './Projects.astro';
 import Work from './Work.astro';
 import { contentFor } from '../content';
+import Curtain from '../exhibits/curtain/Curtain.astro';
 import Letters from '../exhibits/letters/Letters.astro';
 import Page from '../layouts/Page.astro';
 
@@ -14,6 +16,7 @@ const { site, ui } = contentFor(Astro.currentLocale);
 ---
 
 <Page>
+  <Mesh />
   <a class="skip" href="#conteudo">
     {ui.skip}
   </a>
@@ -21,7 +24,9 @@ const { site, ui } = contentFor(Astro.currentLocale);
   <main id="conteudo" tabindex="-1">
     <section data-tone="paper" aria-label={ui.presentation}>
       <h1 class="sr-only">{site.name}</h1>
-      <Letters />
+      <Curtain>
+        <Letters />
+      </Curtain>
     </section>
     <Method />
     <Work />

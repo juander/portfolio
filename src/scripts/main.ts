@@ -1,9 +1,12 @@
 import '../components/copy-email';
 import '../components/motion-toggle';
+import './navigation';
 import '../exhibits/bench/element';
+import '../exhibits/curtain/element';
 import '../exhibits/lanes/element';
 import '../exhibits/letters/element';
 import '../exhibits/locks/element';
+import '../exhibits/mesh/element';
 import '../exhibits/overflow/element';
 import '../exhibits/saga/element';
 import '../exhibits/strangler/element';

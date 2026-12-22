@@ -40,4 +40,5 @@ export const ui: Ui = {
   openProject: 'Ver decisões',
   closeProject: 'Fechar',
   education: 'Formação',
+  newTab: 'abre em nova aba',
 };

@@ -1,17 +1,18 @@
 import { expect, it } from 'vitest';
-import { PROVIDER, STEPS, runSaga } from './model';
-import { describe } from './text';
+import { CREDITS, PROVIDER, STEPS, balanceOf, outcomeOf, runSaga } from './model';
 
-it('sem falha, conclui todas as etapas em ordem', () => {
-  const frames = runSaga(4, null);
-  expect(frames).toHaveLength(5);
-  expect(frames.at(-1)).toEqual(['done', 'done', 'done', 'done']);
+it('sem falha, conclui todas as etapas em ordem, com ou sem compensação', () => {
+  for (const compensate of [false, true]) {
+    const frames = runSaga(4, null, compensate);
+    expect(frames).toHaveLength(5);
+    expect(frames.at(-1)).toEqual(['done', 'done', 'done', 'done']);
+  }
 });
 
 it.each([0, 1, 2, 3, 4, 5])(
   'falhando na etapa %i, compensa exatamente as concluídas, da última para a primeira',
   (failsAt) => {
-    const frames = runSaga(6, failsAt);
+    const frames = runSaga(6, failsAt, true);
     const order: number[] = [];
     frames.slice(1).forEach((frame, i) => {
       frame.forEach((state, step) => {
@@ -27,8 +28,27 @@ it.each([0, 1, 2, 3, 4, 5])(
   },
 );
 
-it('explica o fim da falha no provedor', () => {
-  expect(describe(runSaga(STEPS, PROVIDER).at(-1)!, 'pt')).toContain(
-    'As 2 etapas anteriores foram desfeitas',
-  );
+it('sem compensação, o que já foi confirmado fica e o crédito continua cobrado', () => {
+  const end = runSaga(STEPS, PROVIDER, false).at(-1)!;
+  expect(end).toEqual(['done', 'done', 'failed', 'waiting']);
+  expect(balanceOf(end)).toBe(CREDITS - 1);
+  expect(outcomeOf(end, false)).toBe('stuck');
+});
+
+it('com compensação, o crédito volta no último quadro e não antes', () => {
+  const frames = runSaga(STEPS, PROVIDER, true);
+  expect(frames.map(balanceOf)).toEqual([10, 9, 9, 9, 9, 10]);
+  expect(frames.map((frame) => outcomeOf(frame, true))).toEqual([
+    'idle',
+    'running',
+    'running',
+    'compensating',
+    'compensating',
+    'compensated',
+  ]);
+});
+
+it('só termina quando todas as etapas terminam', () => {
+  const outcomes = runSaga(STEPS, null, false).map((frame) => outcomeOf(frame, false));
+  expect(outcomes).toEqual(['idle', 'running', 'running', 'running', 'finished']);
 });

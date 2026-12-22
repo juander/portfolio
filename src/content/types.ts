@@ -37,6 +37,8 @@ export interface Ui {
   openProject: string;
   closeProject: string;
   education: string;
+  /** Aviso, só para leitor de tela, nos links que saem do site. */
+  newTab: string;
 }
 
 export interface Intro {
@@ -135,6 +137,13 @@ export interface Education {
   notes: string[];
 }
 
+/** Uma escolha de arquitetura do site, com o que ela dá e o que custa. */
+export interface Tradeoff {
+  choice: string;
+  gains: string;
+  pays: string;
+}
+
 /** Tudo o que a página diz em um idioma. */
 export interface Content {
   site: Site;
@@ -144,6 +153,9 @@ export interface Content {
   method: Method;
   workIntro: string;
   experiences: Experience[];
+  /** Padrões citados em `workIntro`. */
+  patterns: string[];
+  tradeoffs: Tradeoff[];
   aiIntro: string;
   aiEvidence: Evidence[];
   projects: Project[];

@@ -2,3 +2,6 @@
 [data-js] {
   display: none !important;
 }
+flow-curtain {
+  --hem: 0px !important;
+}

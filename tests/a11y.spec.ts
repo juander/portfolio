@@ -1,7 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+
+/** O contraste vale para o que fica na tela: espera as transições terminarem. */
+const settled = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished),
+    ),
+  );
 
 for (const [name, viewport] of [
   ['desktop', { width: 1440, height: 900 }],
@@ -14,10 +25,12 @@ for (const [name, viewport] of [
     expect(initial.violations).toEqual([]);
 
     await page.getByRole('button', { name: 'Reforçar regra de negócio' }).click();
-    await page.getByRole('button', { name: 'Executar com o provedor fora do ar' }).click();
+    await page.getByLabel('Compensar se a IA falhar').check();
+    await page.getByRole('button', { name: 'Pedir com a IA fora do ar' }).click();
     await page.getByText('As partes do sistema e os eventos, em texto').click();
     await page.locator('#votacao summary').click();
-    await expect(page.locator('flow-saga .caption')).toContainText('foram desfeitas');
+    await expect(page.locator('flow-saga .caption')).toContainText('Isso é uma Saga');
+    await settled(page);
     const after = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(after.violations).toEqual([]);
   });

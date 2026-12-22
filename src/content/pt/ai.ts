@@ -39,7 +39,7 @@ export const aiEvidence: Evidence[] = [
     level: 'Código aberto',
     title: 'ARTEX',
     paragraphs: [
-      'Contribuo com uma plataforma aberta de testes de segurança conduzidos por vários agentes. Tenho dez pull requests aceitos, todos na interface web: acessibilidade, tradução para o português e correção de erros. O motor de agentes é trabalho dos mantenedores.',
+      'Contribuo com uma plataforma aberta de testes de segurança conduzidos por vários agentes. O projeto é dos mantenedores; a minha parte está nos meus pull requests, que são públicos.',
     ],
     links: [
       {

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prancha: pictogramas e Saga</title>
+    <style>
+      @font-face {
+        font-family: 'Anybody';
+        font-weight: 100 900;
+        font-stretch: 50% 150%;
+        src: url('../../node_modules/@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2');
+      }
+      @font-face {
+        font-family: 'Archivo';
+        font-weight: 100 900;
+        src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2');
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        --fg: #000;
+        --bg: #fff;
+        --muted: #595959;
+        --line: #c9c9c9;
+        --surface: #ededed;
+        background: var(--bg);
+        color: var(--fg);
+        font: 1rem/1.45 'Archivo', Arial, sans-serif;
+      }
+      main,
+      .ink {
+        padding: 40px clamp(20px, 3.3vw, 48px);
+      }
+      .ink {
+        --fg: #fff;
+        --bg: #000;
+        --muted: #a8a8a8;
+        --line: #595959;
+        --surface: #1c1c1c;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      h1,
+      h2 {
+        font-family: 'Anybody', 'Arial Black', sans-serif;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      h1 {
+        font-size: 2rem;
+        margin-bottom: 24px;
+      }
+      h2 {
+        font-size: 1.25rem;
+      }
+      svg.icon {
+        width: 40px;
+        height: 40px;
+        fill: currentColor;
+        color: var(--fg);
+        flex: none;
+      }
+      .vocabulary {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        gap: 24px 16px;
+        list-style: none;
+        margin-bottom: 56px;
+      }
+      .vocabulary svg.icon {
+        width: 56px;
+        height: 56px;
+        display: block;
+        margin-bottom: 8px;
+      }
+      .scenes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+        gap: 40px 32px;
+      }
+      .scene {
+        border-top: 1px solid var(--fg);
+        padding-top: 16px;
+        display: grid;
+        grid-template-rows: auto auto auto 1fr auto;
+        gap: 16px;
+        align-content: start;
+      }
+      .who {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .wallet {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .wallet span {
+        font-weight: 600;
+        width: 100%;
+      }
+      .coin {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--fg);
+      }
+      .coin.gone {
+        background: none;
+        border: 2px dashed var(--fg);
+      }
+      .steps {
+        list-style: none;
+        display: grid;
+        gap: 4px;
+        align-content: start;
+      }
+      .steps li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 64px;
+        padding: 8px 12px;
+        background: var(--surface);
+      }
+      .steps li div {
+        font-weight: 600;
+      }
+      .steps small {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 400;
+      }
+      .steps li.done {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .steps li.done svg.icon {
+        color: var(--bg);
+      }
+      .steps li.failed {
+        background: var(--bg);
+        outline: 3px solid var(--fg);
+        outline-offset: -3px;
+      }
+      .steps li.failed::after {
+        content: '';
+        width: 40px;
+        align-self: stretch;
+        margin-left: auto;
+        background: repeating-linear-gradient(135deg, var(--fg) 0 3px, transparent 3px 9px);
+      }
+      .steps li.undone {
+        background: var(--bg);
+        border: 2px dashed var(--fg);
+      }
+      .steps li.waiting {
+        color: var(--muted);
+      }
+      .steps li.waiting svg.icon {
+        color: var(--muted);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 16px;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      dt {
+        color: var(--muted);
+      }
+      dd {
+        font-weight: 600;
+      }
+      .verdict {
+        padding: 12px;
+        font-weight: 600;
+        min-height: 92px;
+      }
+      .verdict.bad {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .verdict.good {
+        border: 2px solid var(--fg);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="person" viewBox="0 0 48 48">
+        <circle cx="24" cy="9" r="7" />
+        <path d="M12 18h24v17h-6V23h-1v23h-4V34h-2v12h-4V23h-1v12h-6z" />
+      </symbol>
+      <symbol id="service" viewBox="0 0 48 48">
+        <path d="M6 5h36v11H6zm0 14h36v11H6zm0 14h36v11H6z" />
+        <path style="fill: var(--mark, var(--bg))" d="M11 9h4v3h-4zm0 14h4v3h-4zm0 14h4v3h-4z" />
+      </symbol>
+      <symbol id="third" viewBox="0 0 48 48">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-dasharray="6 3"
+          d="M6 6h36v36H6z"
+        />
+        <path d="M16 16h16v16H16z" />
+      </symbol>
+      <symbol id="store" viewBox="0 0 48 48">
+        <path d="M8 10c0-4 7-6 16-6s16 2 16 6-7 6-16 6-16-2-16-6z" />
+        <path d="M8 15c3 3 9 4 16 4s13-1 16-4v9c0 4-7 6-16 6S8 28 8 24z" />
+        <path d="M8 29c3 3 9 4 16 4s13-1 16-4v9c0 4-7 6-16 6S8 42 8 38z" />
+      </symbol>
+      <symbol id="request" viewBox="0 0 48 48"><path d="M16 16h16v16H16z" /></symbol>
+      <symbol id="answer" viewBox="0 0 48 48">
+        <path d="M8 6h32v36H8zm5 5v26h22V11z" fill-rule="evenodd" />
+        <path d="M17 17h14v4H17zm0 8h14v4H17z" />
+      </symbol>
+      <symbol id="credit" viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" /></symbol>
+      <symbol id="lock" viewBox="0 0 48 48">
+        <path d="M13 22V6h22v16h-6V12H19v10z" />
+        <path d="M8 22h32v22H8z" />
+      </symbol>
+      <symbol id="clock" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="20" />
+        <path style="fill: var(--bg)" d="M22 11h4v11h10v4H22z" />
+      </symbol>
+    </svg>
+
+    <main>
+      <h1>A mesma falha, sem e com Saga</h1>
+      <div class="scenes">
+        <section class="scene">
+          <h2>Tudo funciona</h2>
+          <div class="who">
+            <svg class="icon"><use href="#person" /></svg>
+            <p>Você pede um resumo à IA. Custa 1 crédito.</p>
+          </div>
+          <div class="wallet" role="img" aria-label="9 de 10 créditos">
+            <span>Créditos</span>
+            <i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i>
+            <i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i>
+            <i class="coin gone"></i>
+          </div>
+          <ul class="steps">
+            <li class="done">
+              <svg class="icon" style="--mark: #000"><use href="#credit" /></svg>
+              <div>Reservar 1 crédito <small>feito</small></div>
+            </li>
+            <li class="done">
+              <svg class="icon"><use href="#store" /></svg>
+              <div>Registrar o pedido <small>feito</small></div>
+            </li>
+            <li class="done">
+              <svg class="icon"><use href="#third" /></svg>
+              <div>Chamar a IA <small>respondeu</small></div>
+            </li>
+            <li class="done">
+              <svg class="icon"><use href="#answer" /></svg>
+              <div>Entregar o resumo <small>feito</small></div>
+            </li>
+          </ul>
+          <dl>
+            <dt>Créditos</dt>
+            <dd>9 de 10</dd>
+            <dt>Pedido</dt>
+            <dd>concluído</dd>
+            <dt>Resumo</dt>
+            <dd>entregue</dd>
+          </dl>
+          <p class="verdict good">Pagou 1 crédito e recebeu o resumo.</p>
+        </section>
+
+        <section class="scene">
+          <h2>A IA cai</h2>
+          <div class="who">
+            <svg class="icon"><use href="#person" /></svg>
+            <p>Mesmo pedido, agora com o provedor fora do ar.</p>
+          </div>
+          <div class="wallet" role="img" aria-label="9 de 10 créditos">
+            <span>Créditos</span>
+            <i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i>
+            <i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i>
+            <i class="coin gone"></i>
+          </div>
+          <ul class="steps">
+            <li class="done">
+              <svg class="icon"><use href="#credit" /></svg>
+              <div>Reservar 1 crédito <small>ficou cobrado</small></div>
+            </li>
+            <li class="done">
+              <svg class="icon"><use href="#store" /></svg>
+              <div>Registrar o pedido <small>ficou aberto</small></div>
+            </li>
+            <li class="failed">
+              <svg class="icon"><use href="#third" /></svg>
+              <div>Chamar a IA <small>sem resposta</small></div>
+            </li>
+            <li class="waiting">
+              <svg class="icon"><use href="#answer" /></svg>
+              <div>Entregar o resumo <small>nunca acontece</small></div>
+            </li>
+          </ul>
+          <dl>
+            <dt>Créditos</dt>
+            <dd>9 de 10</dd>
+            <dt>Pedido</dt>
+            <dd>"em andamento" para sempre</dd>
+            <dt>Resumo</dt>
+            <dd>nenhum</dd>
+          </dl>
+          <p class="verdict bad">Você pagou e não recebeu nada.</p>
+        </section>
+
+        <section class="scene">
+          <h2>A IA cai, com Saga</h2>
+          <div class="who">
+            <svg class="icon"><use href="#person" /></svg>
+            <p>A mesma falha. Cada passo agora sabe se desfazer.</p>
+          </div>
+          <div class="wallet" role="img" aria-label="10 de 10 créditos">
+            <span>Créditos</span>
+            <i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i>
+            <i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i>
+          </div>
+          <ul class="steps">
+            <li class="undone">
+              <svg class="icon"><use href="#credit" /></svg>
+              <div>Devolver o crédito <small>desfeito por último</small></div>
+            </li>
+            <li class="undone">
+              <svg class="icon"><use href="#store" /></svg>
+              <div>Cancelar o pedido <small>desfeito primeiro</small></div>
+            </li>
+            <li class="failed">
+              <svg class="icon"><use href="#third" /></svg>
+              <div>Chamar a IA <small>sem resposta</small></div>
+            </li>
+            <li class="waiting">
+              <svg class="icon"><use href="#answer" /></svg>
+              <div>Entregar o resumo <small>não se aplica</small></div>
+            </li>
+          </ul>
+          <dl>
+            <dt>Créditos</dt>
+            <dd>10 de 10</dd>
+            <dt>Pedido</dt>
+            <dd>cancelado</dd>
+            <dt>Resumo</dt>
+            <dd>pode tentar de novo</dd>
+          </dl>
+          <p class="verdict good">Isso é uma Saga: se um passo falha, os anteriores são desfeitos.</p>
+        </section>
+      </div>
+    </main>
+
+    <div class="ink">
+      <h1>O vocabulário</h1>
+      <ul class="vocabulary">
+        <li><svg class="icon"><use href="#person" /></svg>quem pede</li>
+        <li><svg class="icon"><use href="#service" /></svg>o seu sistema</li>
+        <li><svg class="icon"><use href="#third" /></svg>serviço de terceiro</li>
+        <li><svg class="icon"><use href="#store" /></svg>banco de dados</li>
+        <li><svg class="icon"><use href="#request" /></svg>um pedido</li>
+        <li><svg class="icon"><use href="#answer" /></svg>a resposta</li>
+        <li><svg class="icon"><use href="#credit" /></svg>um crédito</li>
+        <li><svg class="icon"><use href="#lock" /></svg>uma trava</li>
+        <li><svg class="icon"><use href="#clock" /></svg>espera</li>
+      </ul>
+    </div>
+  </body>
+</html>

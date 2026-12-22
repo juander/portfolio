@@ -22,11 +22,13 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
         <button type="button">{ui.copyEmail}</button>
         <span class="sr-only" role="status"></span>
       </copy-email>
-      <a href={site.linkedin} rel="me">
+      <a href={site.linkedin} target="_blank" rel="me noopener noreferrer">
         LinkedIn
+        <span class="sr-only"> ({ui.newTab})</span>
       </a>
-      <a href={site.github} rel="me">
+      <a href={site.github} target="_blank" rel="me noopener noreferrer">
         GitHub
+        <span class="sr-only"> ({ui.newTab})</span>
       </a>
     </div>
     <nav class="support" aria-label={ui.sectionsAtEnd}>

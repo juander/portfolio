@@ -41,7 +41,10 @@ const { problem, contribution, decisions, outcome, technologies, links } = Astro
     <ul class="links">
       {links.map(({ label, href }) => (
         <li>
-          <a href={href}>{label}</a>
+          <a href={href} target="_blank" rel="noopener noreferrer">
+            {label}
+            <span class="sr-only"> ({ui.newTab})</span>
+          </a>
         </li>
       ))}
     </ul>

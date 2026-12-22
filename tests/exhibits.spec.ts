@@ -107,11 +107,22 @@ test('legado: as marcas desenhadas seguem para onde a parte está', async ({ pag
   expect(await pastLegacy()).toBeGreaterThan(0);
 });
 
-test('saga: com o provedor fora do ar, desfaz só o que foi feito', async ({ page }) => {
+test('saga: sem compensação o crédito fica cobrado; com ela, volta de trás para frente', async ({ page }) => {
+  const saga = page.locator('flow-saga');
   const finalStates = () =>
-    page
-      .locator('flow-saga li')
-      .evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset['state']));
+    saga.locator('li').evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset['state']));
+  const fail = page.getByRole('button', { name: 'Pedir com a IA fora do ar' });
+  await expect(saga.locator('.hook')).toBeHidden();
+
+  await fail.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(finalStates).toEqual(['done', 'done', 'failed', 'waiting']);
+  await expect(saga.locator('.caption')).toContainText('Você pagou e não recebeu nada');
+  await expect(saga.locator('[data-field="credits"]')).toHaveText('9 de 10');
+  await expect(saga.locator('.caption')).not.toContainText('Saga');
+
+  await saga.getByLabel('Compensar se a IA falhar').check();
+  await expect.poll(finalStates).toEqual(['waiting', 'waiting', 'waiting', 'waiting']);
   await page.evaluate(() => {
     const log: string[] = [];
     Object.assign(window, { log });
@@ -124,8 +135,7 @@ test('saga: com o provedor fora do ar, desfaz só o que foi feito', async ({ pag
       }
     }).observe(document.querySelector('flow-saga')!, { attributeFilter: ['data-state'], subtree: true });
   });
-  await page.getByRole('button', { name: 'Executar com o provedor fora do ar' }).focus();
-  await page.keyboard.press('Enter');
+  await fail.click();
   await expect.poll(finalStates).toEqual(['undone', 'undone', 'failed', 'waiting']);
   expect(await page.evaluate(() => (window as unknown as { log: string[] }).log)).toEqual([
     '0 done',
@@ -134,11 +144,13 @@ test('saga: com o provedor fora do ar, desfaz só o que foi feito', async ({ pag
     '1 undone',
     '0 undone',
   ]);
-  await expect(page.locator('flow-saga .caption')).toContainText('As 2 etapas anteriores foram desfeitas');
+  await expect(saga.locator('.caption')).toContainText('Isso é uma Saga');
+  await expect(saga.locator('[data-field="credits"]')).toHaveText('10 de 10');
+  await expect(saga.locator('.hook')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Executar', exact: true }).focus();
-  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Pedir o resumo', exact: true }).click();
   await expect.poll(finalStates).toEqual(['done', 'done', 'done', 'done']);
+  await expect(saga.locator('.hook')).toBeHidden();
 });
 
 test('webhook: processa uma vez, ignora a repetição e recusa a assinatura inválida', async ({ page }) => {
@@ -383,8 +395,9 @@ test.describe('com movimento reduzido', () => {
     await page.locator('.letter').first().hover();
     expect(await drawing(canvas)).not.toBe(before);
 
-    await page.getByRole('button', { name: 'Executar com o provedor fora do ar' }).click();
-    await expect(page.locator('flow-saga .caption')).toContainText('foram desfeitas', { timeout: 200 });
+    await page.getByLabel('Compensar se a IA falhar').check();
+    await page.getByRole('button', { name: 'Pedir com a IA fora do ar' }).click();
+    await expect(page.locator('flow-saga .caption')).toContainText('Isso é uma Saga', { timeout: 200 });
 
     const redraws = await page.evaluate(async () => {
       const { clearRect } = CanvasRenderingContext2D.prototype;

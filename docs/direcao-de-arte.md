@@ -12,7 +12,9 @@ Referência para quem for mexer no visual, nas interações ou nos textos do sit
 | **Densidade** de marcas | trabalho parado, fila |
 | **Inversão** (branco sobre preto) | onde o fluxo travou |
 
-Uma marca é sempre um quadradinho sólido: um pedido atravessando o sistema. A mesma marca aparece no nome, na bancada, no legado, na saga e no FitCore. Nada além disso é ilustração.
+Uma marca é sempre um quadradinho sólido: um pedido atravessando o sistema. A mesma marca aparece no nome, na bancada, no legado, na saga e no FitCore, e forma ao fundo uma malha clara que se afasta do ponteiro.
+
+As demonstrações usam também **pictogramas** geométricos, sólidos, no espírito do Isotype (`components/Pictogram.astro`): pessoa, crédito, banco de dados, serviço de terceiro (borda tracejada) e resposta. Cada figura tem um só significado, vem sempre com rótulo, e a quantidade aparece pela repetição. Estados: hachura é falha, inversão é travado, tracejado é desfeito. Nada além disso é ilustração.
 
 A ousadia fica concentrada em dois lugares: o **nome** (abertura) e a **bancada do gargalo** (método). O resto é editorial, calmo e legível.
 
@@ -30,6 +32,8 @@ A ousadia fica concentrada em dois lugares: o **nome** (abertura) e a **bancada 
 
 ### Proibido
 Rótulo em caixa-alta acima de título; numeração 01/02/03 decorativa; metadados separados por ponto médio; seta no fim de link; fonte mono para "parecer técnico"; uma palavra do título em itálico ou negrito; badges e logos de tecnologia; barras de nível; contadores que sobem; surgimento com fade e deslize em cada seção; cursor customizado; pré-carregador; terminal falso; "Olá, eu sou"; partículas decorativas ligadas por linhas; sequestro de rolagem.
+
+Única exceção à fonte mono e ao preto e branco: o editor revelado pela cortina da abertura (3.1). Ali o código é lido com a mono do sistema, numeração de linhas, uma aba com o nome do arquivo e as cores do tema Andromeda Colorizer (fundo `#23262E`, texto `#D5CED9`; o roxo vai clareado para `#cc5cee` e o rosa para `#fc5090`, por contraste). Não vale fora do editor, e ele não tem barras nem botões falsos. Em alto contraste, volta a duas cores.
 
 ## 3. Página
 
@@ -51,6 +55,7 @@ Engenheiro de software.                            Cada letra é uma etapa e o e
 - Marcas em `<canvas>` sobre as letras com `mix-blend-mode: difference`: brancas dentro da tinta, pretas no papel. Tamanho de 4 a 6px, quantidade suficiente para virar textura no gargalo (na casa de 300 a 600 no desktop).
 - Ao sair o ponteiro, volta devagar ao estado inicial. No toque: tocar numa letra a alarga e ela fica assim. No mobile, duas linhas ("Juan" e "Paes"), cada uma com sua conservação de largura; metade das marcas.
 - `<h1>` com o texto "Juan Paes" real para leitor de tela; letras visuais `aria-hidden`.
+- **Cortina** (`curtain`): a abertura é um tecido com o canto superior direito dobrado, abaixo do cabeçalho. Puxar a ponta (ou acionar o botão dela) revela, num fundo de editor, um `juan.astro` curto montado com o conteúdo do site (`src/content`): foco, experiência, projetos, padrões e três escolhas com o que dão e o que custam. A sensação de pano vem só de geometria e movimento: bordas que ficam para trás da ponta e ondulam com o caminho percorrido, avesso espelhado, vincos em linhas de 1px e molas sem ultrapassagem. A faixa da ponta é descontada do respiro de baixo: a abertura não fica mais alta. Fechada, o código fica fora da leitura de tela. Com movimento pausado ou reduzido, abre e fecha direto; sem JavaScript, não existe.
 
 **Algoritmo das larguras** (função pura, testada): medir uma vez, após as fontes, o avanço de cada glifo em `wdth` 50, 100 e 150 (interpolação linear por partes). Dado o alvo desejado por letra, achar por bisseção um deslocamento comum λ tal que Σ avançoᵢ(limitar(alvoᵢ+λ, 50, 150)) = largura da linha. Suavizar o alvo com amortecimento exponencial independente da taxa de quadros. Antes do JS, as letras já saem do servidor com larguras fixas e corpo em `vw`, sem mudança de layout quando o script assume.
 
@@ -104,7 +109,7 @@ Formação em duas linhas. E-mail em corpo grande como link `mailto:` com botão
 - **Títulos de seção**: abrem de `wdth` 50 até a largura natural conforme entram na tela, só com CSS (`animation-timeline: view()` dentro de `@supports`), caixa de altura fixa, sem empurrar layout. É a única animação ligada à rolagem.
 - **Links do menu** rolam até a seção (`scroll-behavior`, só CSS). Com o movimento pausado ou reduzido, vão direto. A rolagem do visitante continua nativa.
 - `transform` e `opacity` para o resto. Largura de fonte só em caixas contidas (`contain: layout paint`).
-- Loops param fora da tela (IntersectionObserver) e com a aba oculta. Botão global "Pausar movimento" (WCAG 2.2.2), com estado lembrado.
+- Loops param fora da tela (IntersectionObserver) e com a aba oculta. Botão "Pausar movimento" no menu e na bancada, com estado lembrado. Ele existe pela [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) (nível A): movimento que começa sozinho, dura mais de 5 segundos e divide a tela com outro conteúdo precisa de um jeito de parar.
 - `prefers-reduced-motion: reduce`: nenhum loop; cada demonstração mostra o estado final imediatamente, com a mesma informação.
 
 ## 5. Arquitetura

@@ -17,7 +17,49 @@ html {
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-still]) {
     scroll-behavior: smooth;
+    interpolate-size: allow-keywords;
   }
+
+  /* O que abre e fecha cresce aos poucos. Onde o navegador não conhece o seletor, segue como antes. */
+  html:not([data-still]) details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    overflow-clip-margin: 6px;
+    transition:
+      block-size var(--state) var(--ease-out),
+      content-visibility var(--state) allow-discrete;
+  }
+
+  html:not([data-still]) details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* Salto longo pelo menu (scripts/navigation.ts): o conteúdo esmaece enquanto a página viaja. */
+main {
+  transition: opacity 180ms var(--ease-out);
+}
+
+html[data-travel] main {
+  opacity: 0;
+}
+
+/*
+  O conteúdo passa por cima da malha do fundo (exhibits/mesh). Sem z-index, para não isolar os canvas que
+  se misturam com o fundo.
+*/
+main > section > * {
+  position: relative;
+}
+
+/* O destino recebe o foco para o Tab seguir dali, sem contornar a seção inteira. */
+:is(main, section)[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Ao voltar pelo teclado, o controle focado não fica atrás do menu. */
+main :is(a, button, input, summary) {
+  scroll-margin-top: 7rem;
 }
 
 body {

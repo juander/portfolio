@@ -1,0 +1,282 @@
+---
+import { contentFor } from '../../content';
+import { langOf } from '../../lib/lang';
+import { tokenize } from './highlight';
+import { COMPACT_WIDTH, WIDTH, fileName, sourceLines } from './source';
+import { text } from './text';
+
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
+const content = contentFor(lang);
+const sourceId = 'codigo-da-abertura';
+const variants = [
+  { name: 'wide', lines: sourceLines(content, lang, WIDTH) },
+  { name: 'compact', lines: sourceLines(content, lang, COMPACT_WIDTH) },
+];
+---
+
+<flow-curtain>
+  <button class="tab" type="button" aria-expanded="false" aria-controls={sourceId} data-js>
+    <span>{words.open}</span>
+  </button>
+  <div class="cloth">
+    <div class="hem" data-js></div>
+    <slot />
+  </div>
+  <div class="under" id={sourceId} inert data-js>
+    <figure class="source">
+      <p class="tabs">
+        <span>{fileName}</span>
+      </p>
+      {variants.map(({ name, lines }) => <pre class={name}><code>{
+          lines.map((line, index) => (
+            <span class="row"><span class="number" aria-hidden="true">{index + 1}</span><span>{
+              tokenize(line).map(({ text, kind }) => <span class={kind}>{text}</span>)
+            }</span></span>
+          ))
+        }</code></pre>)}
+      <figcaption>{words.caption}</figcaption>
+    </figure>
+  </div>
+  <svg aria-hidden="true" data-js>
+    <path class="flap"></path>
+    <path class="pleats"></path>
+  </svg>
+</flow-curtain>
+
+<style>
+  flow-curtain {
+    display: block;
+    position: relative;
+    /* Faixa da ponta. A abertura desconta a mesma altura embaixo. */
+    --hem: 48px;
+    overflow: clip;
+  }
+
+  /*
+    Única peça colorida do site: o tema Andromeda Colorizer, só dentro do editor. Ele é pintado por cima
+    da abertura, recortado onde o tecido está levantado: assim a abertura não precisa de fundo próprio e a
+    malha e as marcas do nome continuam se misturando com a página.
+  */
+  .under {
+    clip-path: polygon(0 0, 0 0, 0 0);
+    --code-text: #d5ced9;
+    --code-comment: #a0a1a7;
+    /* O roxo do tema, #c74ded, clareado o mínimo para dar 4,5:1. */
+    --code-keyword: #cc5cee;
+    --code-string: #96e072;
+    /* O rosa das tags, #f92672, também clareado. */
+    --code-tag: #fc5090;
+    --code-variable: #00e8c6;
+    --code-operator: #ee5d43;
+
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    background: #23262e;
+    color: var(--code-text);
+  }
+
+  .source {
+    width: min(100%, 48rem);
+    margin-left: auto;
+    padding: 0 var(--margin) 0 0;
+  }
+
+  .under:not([data-ready]) .source {
+    content-visibility: hidden;
+  }
+
+  /* Só o nome do arquivo: nada de botão de fechar ou barra que pareça clicável. */
+  .tabs {
+    max-width: none;
+    border-bottom: 1px solid #746f77;
+    font-size: 0.875rem;
+  }
+
+  .tabs span {
+    display: inline-block;
+    padding: 8px 16px;
+    border-top: 2px solid #00e8c6;
+    color: #00e8c6;
+  }
+
+  /* A única fonte mono do site: é código sendo lido. */
+  pre,
+  code {
+    font:
+      400 0.875rem / 1.45 ui-monospace,
+      Menlo,
+      Consolas,
+      monospace;
+  }
+
+  pre {
+    padding-top: 8px;
+    white-space: normal;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1.5em minmax(0, 1fr);
+    column-gap: 8px;
+    white-space: pre-wrap;
+  }
+
+  .number {
+    color: #746f77;
+    text-align: right;
+    user-select: none;
+  }
+
+  figcaption {
+    padding: 8px 0 8px calc(1.5em + 8px);
+    color: var(--code-comment);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .comment {
+    color: var(--code-comment);
+  }
+
+  .keyword {
+    color: var(--code-keyword);
+  }
+
+  .string {
+    color: var(--code-string);
+  }
+
+  .tag {
+    color: var(--code-tag);
+  }
+
+  .variable {
+    color: var(--code-variable);
+  }
+
+  .operator {
+    color: var(--code-operator);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  @media (min-width: 45em) {
+    .wide {
+      display: block;
+    }
+
+    .compact {
+      display: none;
+    }
+  }
+
+  /* Em telas estreitas o botão de fechar fica sobre o alto do editor. */
+  @media (max-width: 61.99em) {
+    .source {
+      padding-top: var(--hem);
+    }
+  }
+
+  @media (max-width: 44.99em) {
+    .source {
+      width: 100%;
+      padding-inline: 4px;
+    }
+
+    pre,
+    code {
+      line-height: 1.35;
+    }
+  }
+
+  .cloth {
+    position: relative;
+  }
+
+  /* Bainha: lugar da ponta, para ela não cobrir o nome. */
+  .hem {
+    height: var(--hem);
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* O avesso segura o clique: o que está coberto não pode ser acionado. */
+  .flap {
+    fill: #404040;
+    stroke: #a8a8a8;
+    pointer-events: auto;
+  }
+
+  .pleats {
+    fill: none;
+    stroke: #a8a8a8;
+    stroke-opacity: 0.6;
+  }
+
+  .tab {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    min-height: var(--hem);
+    padding: 0 60px 0 8px;
+    border: 0;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .tab:active {
+    cursor: grabbing;
+  }
+
+  .tab:hover,
+  .tab:active {
+    background: transparent;
+    color: var(--fg);
+  }
+
+  .tab:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* Aberta, a ponta fica sobre o editor escuro. */
+  .tab[aria-expanded='true']:focus-visible {
+    outline-color: #00e8c6;
+  }
+
+  .tab span {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px solid var(--control);
+    background: var(--bg);
+  }
+
+  @media (forced-colors: active) {
+    flow-curtain {
+      forced-color-adjust: none;
+    }
+
+    .under,
+    .under *,
+    .under .tabs span {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .flap {
+      fill: Canvas;
+    }
+  }
+</style>

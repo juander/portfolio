@@ -96,7 +96,8 @@ const patternId = 'fila-da-bancada';
     .verdict {
       position: sticky;
       z-index: 1;
-      top: 0;
+      top: var(--header-shown, 0px);
+      transition: top var(--state) var(--ease-out);
     }
 
     button {

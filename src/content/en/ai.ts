@@ -39,7 +39,7 @@ export const aiEvidence: Evidence[] = [
     level: 'Open source',
     title: 'ARTEX',
     paragraphs: [
-      'I contribute to an open platform for security testing driven by multiple agents. I have ten merged pull requests, all in the web interface: accessibility, Portuguese translation and bug fixes. The agent engine is the work of the maintainers.',
+      'I contribute to an open platform for security testing driven by multiple agents. The project belongs to its maintainers; my part is in my pull requests, which are public.',
     ],
     links: [
       {

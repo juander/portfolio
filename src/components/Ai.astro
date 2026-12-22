@@ -3,7 +3,7 @@ import { contentFor } from '../content';
 import Watch from '../exhibits/watch/Watch.astro';
 import SectionTitle from './SectionTitle.astro';
 
-const { aiEvidence, aiIntro, nav } = contentFor(Astro.currentLocale);
+const { aiEvidence, aiIntro, nav, ui } = contentFor(Astro.currentLocale);
 const title = nav.find(({ id }) => id === 'ia')?.label ?? '';
 ---
 
@@ -27,7 +27,10 @@ const title = nav.find(({ id }) => id === 'ia')?.label ?? '';
             </div>
           )}
           {links?.map(({ label, href }) => (
-            <a href={href}>{label}</a>
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              {label}
+              <span class="sr-only"> ({ui.newTab})</span>
+            </a>
           ))}
         </div>
       </article>

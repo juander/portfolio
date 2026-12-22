@@ -93,10 +93,8 @@ const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)
 
   .band {
     position: relative;
-    isolation: isolate;
     overflow: clip;
     padding-block: 10px;
-    background: var(--bg);
   }
 
   .stage {
@@ -169,7 +167,8 @@ const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)
 
   .text {
     row-gap: 32px;
-    padding-bottom: clamp(64px, 11vh, 112px);
+    /* A faixa da ponta da cortina sai daqui: a abertura não fica mais alta. */
+    padding-bottom: calc(clamp(64px, 11vh, 112px) - var(--hem, 0px));
   }
 
   .lead {

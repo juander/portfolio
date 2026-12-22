@@ -32,6 +32,12 @@ npm run og         # refaz public/og.png e public/og-en.png a partir da abertura
 
 A direção de arte está em [`docs/direcao-de-arte.md`](docs/direcao-de-arte.md).
 
+## Acessibilidade
+
+Os botões "Pausar movimento" seguem a [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)
+(Pausar, Parar, Ocultar, nível A): animação que começa sozinha, dura mais de 5 segundos e divide a tela com
+outro conteúdo precisa poder ser parada. Quem pede menos movimento no sistema já recebe o site parado.
+
 ## Publicar
 
 O site está no Cloudflare Pages, projeto `juanpaes`, por upload direto (sem build na Cloudflare):

@@ -1,3 +1,10 @@
+/**
+ * Os botões "Pausar movimento" existem por acessibilidade: WCAG 2.2.2 (Pausar, Parar, Ocultar), nível A.
+ * Movimento que começa sozinho, dura mais de 5 segundos e divide a tela com outro conteúdo precisa de um
+ * jeito de parar. Não remova sem oferecer outro. Quem já pede menos movimento no sistema
+ * (prefers-reduced-motion) recebe o estado parado sem precisar clicar.
+ * https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
+ */
 const STORAGE_KEY = 'movimento';
 const CHANGE = 'motion:change';
 

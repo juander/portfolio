@@ -1,4 +1,4 @@
-import type { Experience } from '../types';
+import type { Experience, Tradeoff } from '../types';
 
 export const workIntro =
   'A design pattern earns its place when it solves a problem that already exists: Strangler Fig to migrate without stopping, Saga to undo, Circuit Breaker to stop insisting, Repository to isolate the database. The demonstrations in this section are illustrative models and do not reproduce the real systems.';
@@ -64,8 +64,8 @@ export const experiences: Experience[] = [
       {
         title: 'AI that can fail without taking the rest down',
         paragraphs: [
-          'An LLM provider is a third-party system: it is slow, it times out and sometimes it goes down. I integrated AI features with the Saga pattern, in steps that can be compensated, instead of relying on a distributed transaction.',
-          'If the provider goes down, what was already done is undone in order and the system keeps working.',
+          'An LLM provider is a third-party system: it is slow, it times out and sometimes it goes down. I integrated AI features as a short Saga: the credit is charged and committed before the call and, if the call fails, a compensating transaction returns it.',
+          'That way the database is not held in an open transaction while the AI answers, and nobody pays for an answer that never came.',
         ],
         exhibit: 'saga',
       },
@@ -138,4 +138,12 @@ export const experiences: Experience[] = [
     highlights: [],
     technologies: ['Node.js', 'TypeScript', 'Fastify', 'Prisma', 'MongoDB', 'JWT', 'Jest', 'Swagger', 'AWS S3'],
   },
+];
+
+export const patterns = ['Strangler Fig', 'Saga', 'Circuit Breaker', 'Repository'];
+
+export const tradeoffs: Tradeoff[] = [
+  { choice: 'Strangler Fig', gains: 'migrate without stopping', pays: 'old and new side by side' },
+  { choice: 'Saga', gains: 'no database held open', pays: 'writing the compensation' },
+  { choice: 'Redis', gains: 'ranking, chat and locks', pays: 'costly memory, volatile data' },
 ];

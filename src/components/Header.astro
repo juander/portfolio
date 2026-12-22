@@ -1,13 +1,14 @@
 ---
+import MotionToggle from './MotionToggle.astro';
 import { contentFor } from '../content';
 import { langOf, languages } from '../lib/lang';
-import MotionToggle from './MotionToggle.astro';
 
 const { nav, site, ui } = contentFor(Astro.currentLocale);
 const other = languages[langOf(Astro.currentLocale) === 'pt' ? 'en' : 'pt'];
 ---
 
-<header class="page" id="topo">
+<span id="topo"></span>
+<header class="page">
   <a class="brand" href="#conteudo">
     {site.name}
   </a>
@@ -31,9 +32,43 @@ const other = languages[langOf(Astro.currentLocale) === 'pt' ? 'en' : 'pt'];
 </header>
 
 <style>
+  /*
+    Gruda no topo, sai ao descer e volta ao subir. A sombra sem desfoque pinta o fundo de margem a
+    margem sem mexer na grade do cabeçalho.
+  */
   header {
+    position: sticky;
+    z-index: 3;
+    top: 0;
     padding-block: 8px;
+    border-bottom: 1px solid transparent;
+    background: var(--bg);
+    box-shadow: 0 0 0 100vmax var(--bg);
+    clip-path: inset(0 -100vmax);
     font-size: var(--size-support);
+    transition:
+      transform var(--state) var(--ease-out),
+      background-color var(--state) var(--ease-out),
+      box-shadow var(--state) var(--ease-out);
+  }
+
+  /* No topo não há nada passando por trás: o fundo sai e a malha chega até a borda da tela. */
+  header:global([data-top]) {
+    background: transparent;
+    box-shadow: 0 0 0 100vmax transparent;
+  }
+
+  header:global([data-stuck]) {
+    border-bottom-color: var(--line);
+  }
+
+  header:global([data-away]):not(:focus-within) {
+    transform: translateY(-100%);
+  }
+
+  a[aria-current] {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
   }
 
   a {

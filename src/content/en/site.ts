@@ -41,4 +41,5 @@ export const ui: Ui = {
   openProject: 'See decisions',
   closeProject: 'Close',
   education: 'Education',
+  newTab: 'opens in a new tab',
 };

@@ -381,3 +381,20 @@ test('sem canvas 2D, a fila estática continua e nada quebra', async ({ page }) 
   await scrollThrough(page);
   expect(errors).toEqual([]);
 });
+
+for (const [path, notice] of [
+  ['/', '(abre em nova aba)'],
+  ['/en/', '(opens in a new tab)'],
+] as const) {
+  test(`só os links que saem do site abrem em nova aba, e avisam, em ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const outside = page.locator('a[href^="https://"]');
+    expect(await outside.count()).toBeGreaterThan(8);
+    for (const link of await outside.all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noopener noreferrer/);
+      await expect(link).toContainText(notice);
+    }
+    await expect(page.locator('a[target="_blank"]:not([href^="https://"])')).toHaveCount(0);
+  });
+}
