@@ -21,17 +21,21 @@ const scrollThrough = async (page: Page) => {
 };
 
 test('carrega sem erros sob a CSP de produção', async ({ page, request }) => {
-  const headers = await (await request.get('/_headers')).text();
-  const policy = /Content-Security-Policy: (.+)/.exec(headers)?.[1];
+  // Publicado, vale o cabeçalho que o servidor envia. Local, o preview não lê `_headers` e a política é injetada.
+  const sent = (await request.get('/')).headers()['content-security-policy'];
+  const file = sent ? '' : await (await request.get('/_headers')).text();
+  const policy = sent ?? /Content-Security-Policy: (.+)/.exec(file)?.[1];
   expect(policy).toBeTruthy();
   expect(policy).not.toMatch(/script-src[^;]*unsafe-inline/);
-  await page.route('/', async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      headers: { ...response.headers(), 'content-security-policy': policy! },
+  if (!sent) {
+    await page.route('/', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        headers: { ...response.headers(), 'content-security-policy': policy! },
+      });
     });
-  });
+  }
   const errors = collectErrors(page);
   await page.goto('/');
   await scrollThrough(page);
