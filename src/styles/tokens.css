@@ -22,18 +22,21 @@
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
-  @media (min-width: 720px) {
+  @media (min-width: 45em) {
     --size-body: 1.125rem;
   }
 }
 
 /* Cada seção escolhe um tom; os componentes só usam as variáveis abaixo. */
+/* O claro também é o padrão da página: o cabeçalho e o atalho de teclado ficam fora das seções. */
+:root,
 [data-tone='paper'] {
   --fg: var(--ink);
   --bg: var(--paper);
   --muted: #595959;
   --line: #c9c9c9;
   --control: #595959;
+  --edge: #767676;
   --surface: #ededed;
 }
 
@@ -43,6 +46,7 @@
   --muted: #595959;
   --line: #c9c9c9;
   --control: #595959;
+  --edge: #767676;
   --surface: var(--paper);
 }
 
@@ -52,5 +56,20 @@
   --muted: #a8a8a8;
   --line: #595959;
   --control: #a8a8a8;
+  --edge: #a8a8a8;
   --surface: #1c1c1c;
+}
+
+/* Alto contraste do sistema: os tons viram as cores escolhidas pela pessoa. */
+@media (forced-colors: active) {
+  :root,
+  [data-tone] {
+    --fg: CanvasText;
+    --bg: Canvas;
+    --muted: CanvasText;
+    --line: CanvasText;
+    --control: CanvasText;
+    --edge: CanvasText;
+    --surface: Canvas;
+  }
 }

@@ -1,5 +1,8 @@
 import type { Experience } from './types';
 
+export const workIntro =
+  'Padrão de projeto entra quando resolve um problema que já existe: Strangler Fig para migrar sem parar, Saga para desfazer, Repository para isolar o banco. As demonstrações desta seção são modelos ilustrativos e não reproduzem os sistemas reais.';
+
 export const experiences: Experience[] = [
   {
     role: 'Tech Lead',
@@ -20,7 +23,7 @@ export const experiences: Experience[] = [
         title: 'A regra da instituição desenha o sistema',
         paragraphs: [
           'A solução partiu do estudo das regras de negócio e dos processos que já existiam. Priorizei caber na operação atual, conversar com os sistemas em uso e não criar trabalho novo para quem opera.',
-          'Defini a arquitetura do backend com NestJS, TypeORM, Oracle e Repository Pattern. As decisões ficam registradas em ADRs, e a equipe trabalha com SOLID, Git Flow e testes unitários.',
+          'Defini a arquitetura do backend com NestJS, TypeORM, Oracle e Repository Pattern. As decisões ficam registradas em documentos curtos (ADRs), e a equipe trabalha com SOLID, Git Flow e testes unitários.',
         ],
       },
       {
@@ -69,7 +72,7 @@ export const experiences: Experience[] = [
       {
         title: 'Escalar só o que precisa',
         paragraphs: [
-          'Montei um cluster Kubernetes (K3s) com rede, ingress e monitoramento de CPU, memória e disco, e desacoplei módulos críticos do monólito em serviços que escalam na horizontal conforme a carga (HPA).',
+          'Montei um cluster Kubernetes (K3s) com rede, ingress e monitoramento de CPU, memória e E/S, e desacoplei módulos críticos do monólito em serviços que ganham ou perdem réplicas conforme a carga (HPA).',
         ],
       },
       {

@@ -90,6 +90,23 @@ test('legado: o controle migra as partes uma a uma', async ({ page }) => {
   await expect(page.locator('.part[data-home="legado"]')).toHaveCount(0);
 });
 
+test('legado: as marcas desenhadas seguem para onde a parte está', async ({ page }) => {
+  const slider = page.getByRole('slider', { name: 'Partes migradas' });
+  await slider.scrollIntoViewIfNeeded();
+  /** Marcas desenhadas depois do bloco do legado, a caminho dos serviços novos. */
+  const pastLegacy = () =>
+    page.locator('flow-strangler canvas').evaluate((element) => {
+      const canvas = element as HTMLCanvasElement;
+      const from = Math.round(canvas.width * 0.55);
+      const { data } = canvas.getContext('2d')!.getImageData(from, 0, canvas.width - from, canvas.height);
+      return data.filter((value, i) => i % 4 === 3 && value > 0).length;
+    });
+  await slider.fill('0');
+  expect(await pastLegacy()).toBe(0);
+  await slider.fill('8');
+  expect(await pastLegacy()).toBeGreaterThan(0);
+});
+
 test('saga: com o provedor fora do ar, desfaz só o que foi feito', async ({ page }) => {
   const finalStates = () =>
     page
@@ -151,6 +168,192 @@ test('topologia: escolher um evento acende quem publica e quem recebe', async ({
   await expect(page.locator('.wide .edge[data-active="true"]')).toHaveCount(1);
 });
 
+test('nome: o controle, o toque e o ponteiro contam a mesma história', async ({ page }) => {
+  const slider = page.getByRole('slider', { name: 'Letra com mais espaço' });
+  const width = (index: number) =>
+    page
+      .locator('.letter')
+      .nth(index)
+      .evaluate((letter) => parseFloat(getComputedStyle(letter).fontStretch));
+
+  await slider.fill('3');
+  await expect.poll(() => width(2)).toBeGreaterThan(120);
+  await page.locator('.letter').nth(6).hover();
+  await expect.poll(() => width(6)).toBeGreaterThan(120);
+  await page.mouse.move(5, 5);
+  await expect.poll(() => width(2)).toBeGreaterThan(120);
+
+  await page.setViewportSize({ width: 600, height: 800 });
+  await expect(slider).toHaveValue('0');
+  await expect(slider).toHaveAttribute('aria-valuetext', /^Nenhuma/);
+});
+
+test('bancada: o leitor de tela ouve um gargalo só', async ({ page }) => {
+  const jams = async () =>
+    (await page.locator('flow-bench ol').ariaSnapshot()).match(/gargalo/g)?.length ?? 0;
+  expect(await jams()).toBe(1);
+  await page.getByRole('button', { name: 'Reforçar regra de negócio' }).click();
+  await expect.poll(jams).toBe(1);
+});
+
+test('bancada: pausar logo depois de reforçar mostra o estado final', async ({ page }) => {
+  const canvas = page.locator('flow-bench canvas');
+  const boost = page.getByRole('button', { name: 'Reforçar regra de negócio' });
+  const pause = page.locator('flow-bench').getByRole('button', { name: /movimento/ });
+  await pause.click();
+  await boost.click();
+  const settled = await drawing(canvas);
+  await page.getByRole('button', { name: 'Recomeçar' }).click();
+  await pause.click();
+  await boost.click();
+  await page.waitForTimeout(150);
+  await pause.click();
+  expect(await drawing(canvas)).toBe(settled);
+});
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 360, height: 640 },
+]) {
+  test(`bancada: a frase fica à vista ao tocar em cada botão, em ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const result = page.locator('flow-bench .result');
+    for (const button of await page.locator('flow-bench li button').all()) {
+      await button.click();
+      await expect(result).toBeInViewport({ ratio: 1 });
+      const covered = await button.evaluate((element) => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        return document.elementFromPoint(left + width / 2, top + height / 2) !== element;
+      });
+      expect(covered).toBe(false);
+    }
+    await page.locator('#contato').scrollIntoViewIfNeeded();
+    await expect(result).not.toBeInViewport();
+  });
+}
+
+for (const width of [1440, 390]) {
+  test(`bancada: de um reforço para outro, a fila desenhada acompanha a frase, em ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.locator('flow-bench .line').scrollIntoViewIfNeeded();
+    /** Etapa com mais marcas desenhadas na faixa. */
+    const longestQueue = () =>
+      page.locator('flow-bench .line').evaluate((line) => {
+        const canvas = line.querySelector('canvas')!;
+        const box = canvas.getBoundingClientRect();
+        const density = canvas.width / box.width;
+        const drawn = [...line.querySelectorAll('.strip')].map((strip) => {
+          const { left, top, width, height } = strip.getBoundingClientRect();
+          const area = [left - box.left, top - box.top, width, height].map((n) => Math.round(n * density));
+          const { data } = canvas.getContext('2d')!.getImageData(area[0]!, area[1]!, area[2]!, area[3]!);
+          return data.filter((value, i) => i % 4 === 3 && value > 0).length;
+        });
+        return drawn.indexOf(Math.max(...drawn));
+      });
+    expect(await longestQueue()).toBe(1);
+    for (const [name, jam] of [
+      ['Reforçar regra de negócio', 3],
+      ['Reforçar código', 1],
+      ['Reforçar regra de negócio', 3],
+      ['Reforçar revisão', 1],
+    ] as const) {
+      await page.getByRole('button', { name }).press('Enter');
+      await page.waitForTimeout(3000);
+      expect(await longestQueue(), name).toBe(jam);
+    }
+  });
+}
+
+test('saga: responde na hora, também ao executar de novo', async ({ page }) => {
+  const changesAtOnce = () =>
+    page.locator('flow-saga').evaluate((saga) => {
+      const states = () => [...saga.querySelectorAll('li')].map((item) => item.dataset['state']).join();
+      const before = states();
+      saga.querySelector<HTMLButtonElement>('[data-run="ok"]')!.click();
+      return before !== states();
+    });
+  expect(await changesAtOnce()).toBe(true);
+  await expect(page.locator('flow-saga li[data-state="done"]')).toHaveCount(4);
+  expect(await changesAtOnce()).toBe(true);
+});
+
+test('webhook: reenviar depois de uma recusa repete a recusa', async ({ page }) => {
+  await page.getByRole('button', { name: 'Enviar com assinatura inválida' }).click();
+  await page.getByRole('button', { name: 'Reenviar o último' }).click();
+  await expect(page.locator('flow-webhook li').first()).toHaveText(/Evento 3\s+recusado/);
+});
+
+for (const width of [360, 1440]) {
+  test(`webhook: o primeiro envio não empurra a página, em ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const height = () => page.locator('flow-webhook').evaluate((element) => element.clientHeight);
+    const before = await height();
+    for (const name of ['Enviar evento novo', 'Reenviar o último', 'Enviar com assinatura inválida']) {
+      await page.getByRole('button', { name }).click();
+      expect(await height()).toBe(before);
+    }
+  });
+}
+
+test('topologia: a legenda explica todo tipo de nó que aparece', async ({ page }) => {
+  await expect(page.locator('flow-topology .legend')).toContainText('troca eventos, mas não este');
+  await page.getByRole('radio', { name: 'Situação do funcionário alterada' }).check();
+  const idle = page.locator('.wide .node:not([data-role]):not([data-silent="true"]) rect').first();
+  expect(await idle.evaluate((rect) => getComputedStyle(rect).stroke)).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test('os laços param com a aba oculta e voltam com ela', async ({ page }) => {
+  const canvas = page.locator('flow-name canvas');
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'hidden', { value, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await setHidden(true);
+  expect(await isMoving(canvas)).toBe(false);
+  await setHidden(false);
+  expect(await isMoving(canvas)).toBe(true);
+});
+
+test('os laços seguem a última notícia de visibilidade do lote', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Native = window.IntersectionObserver;
+    window.IntersectionObserver = class extends Native {
+      constructor(callback: IntersectionObserverCallback) {
+        super((entries, observer) => {
+          const stale = entries.map((entry) => ({ ...entry, isIntersecting: !entry.isIntersecting }));
+          callback([...stale, ...entries], observer);
+        });
+      }
+    };
+  });
+  await page.reload();
+  expect(await isMoving(page.locator('flow-name canvas'))).toBe(true);
+});
+
+test('alto contraste: o que está escolhido continua distinguível', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme });
+    await page.reload();
+    const boost = page.getByRole('button', { name: 'Reforçar código' });
+    await boost.scrollIntoViewIfNeeded();
+    const before = await boost.screenshot({ animations: 'disabled' });
+    await boost.press('Enter');
+    await page.waitForTimeout(300);
+    expect(before.equals(await boost.screenshot({ animations: 'disabled' }))).toBe(false);
+
+    const slider = page.getByRole('slider', { name: 'Partes migradas' });
+    await slider.scrollIntoViewIfNeeded();
+    const start = await slider.screenshot();
+    await slider.fill('8');
+    expect(start.equals(await slider.screenshot())).toBe(false);
+  }
+});
+
 test('pausar para todos os laços e a escolha é lembrada', async ({ page }) => {
   const canvas = page.locator('flow-name canvas');
   expect(await isMoving(canvas)).toBe(true);
@@ -183,6 +386,24 @@ test.describe('com movimento reduzido', () => {
     await page.getByRole('button', { name: 'Executar com o provedor fora do ar' }).click();
     await expect(page.locator('flow-saga .caption')).toContainText('foram desfeitas', { timeout: 200 });
 
+    const redraws = await page.evaluate(async () => {
+      const { clearRect } = CanvasRenderingContext2D.prototype;
+      let count = 0;
+      CanvasRenderingContext2D.prototype.clearRect = function (...area) {
+        count++;
+        clearRect.apply(this, area);
+      };
+      const stage = document.querySelector('flow-name .stage')!;
+      for (let x = 100; x < 900; x += 20) {
+        stage.dispatchEvent(
+          new PointerEvent('pointermove', { pointerType: 'mouse', clientX: x, clientY: 200 }),
+        );
+      }
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return count;
+    });
+    expect(redraws).toBe(1);
+
     const bench = page.locator('flow-bench canvas');
     const queued = await drawing(bench);
     await page.getByRole('button', { name: 'Reforçar regra de negócio' }).click();
@@ -206,6 +427,7 @@ test.describe('no toque', () => {
     const after = await width();
     await page.waitForTimeout(600);
     expect(await width()).toBeGreaterThanOrEqual(after - 1);
+    await expect(page.getByRole('slider', { name: 'Letra com mais espaço' })).toHaveValue('7');
   });
 
   test('todo alvo de toque tem pelo menos 44px de altura', async ({ page }) => {

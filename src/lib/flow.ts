@@ -23,8 +23,14 @@ export interface Gate {
 /** Marcas que uma passagem ociosa consegue liberar de uma vez. */
 const BURST = 4;
 const MAX_STEP = 1 / 30;
-/** Primo que não divide a quantidade de marcas: visita todas, saltando de faixa em faixa sem formar desenho. */
-const STRIDE = 101;
+
+/** Salto que visita todas as marcas, de faixa em faixa e sem formar desenho: não tem divisor comum com o total. */
+function strideFor(count: number): number {
+  const divisor = (a: number, b: number): number => (b ? divisor(b, a % b) : a);
+  let stride = 101;
+  while (divisor(stride, count) > 1) stride += 2;
+  return stride;
+}
 
 export class Flow {
   readonly count: number;
@@ -33,6 +39,7 @@ export class Flow {
   readonly next: Uint8Array;
   private readonly laps: Uint32Array;
   private readonly credit: number[] = [];
+  private readonly stride: number;
   private seed = 7;
 
   constructor(
@@ -41,6 +48,7 @@ export class Flow {
   ) {
     const { lanes, marksPerLane, start, end } = config;
     this.count = lanes * marksPerLane;
+    this.stride = strideFor(this.count);
     this.position = new Float64Array(this.count);
     this.next = new Uint8Array(this.count);
     this.laps = new Uint32Array(this.count);
@@ -69,7 +77,7 @@ export class Flow {
 
     const offset = Math.floor(this.random() * this.count);
     for (let i = 0; i < this.count; i++) {
-      const mark = (offset + i * STRIDE) % this.count;
+      const mark = (offset + i * this.stride) % this.count;
       const index = this.next[mark] as number;
       const gate = gates[index];
       const credit = this.credit[index] ?? 0;

@@ -82,6 +82,12 @@ const [initial = []] = runSaga(steps.length, null);
     text-decoration: line-through;
   }
 
+  @media (forced-colors: active) {
+    li {
+      border: 1px solid;
+    }
+  }
+
   .status {
     font-weight: 400;
     font-size: var(--size-support);

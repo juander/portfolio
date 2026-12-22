@@ -1,7 +1,7 @@
 import { Exhibit, find, fitCanvas, onResize } from '../../lib/dom';
 import { ease } from '../../lib/ease';
 import type { Flow } from '../../lib/flow';
-import { motionAllowed, runWhileVisible } from '../../lib/motion';
+import { motionAllowed, onMotionChange, runWhileVisible } from '../../lib/motion';
 import {
   MARK_SIZE,
   STACKED,
@@ -23,7 +23,7 @@ const RETURN = 0.5;
 const SETTLED = 0.05;
 
 class FlowName extends Exhibit {
-  private readonly stacked = window.matchMedia('(max-width: 719.98px)');
+  private readonly stacked = window.matchMedia('(max-width: 44.99em)');
   private readonly band = find<HTMLElement>(this, '.band');
   private readonly stage = find<HTMLElement>(this, '.stage');
   private readonly line = find<HTMLElement>(this, '.line');
@@ -37,14 +37,23 @@ class FlowName extends Exhibit {
   private targets: number[] = [];
   private placed: Placed[] = [];
   private flow!: Flow;
-  private context!: CanvasRenderingContext2D;
+  private context: CanvasRenderingContext2D | null = null;
+  private settling = 0;
   private size = { width: 0, height: 0, left: 0, top: 0, em: 0 };
 
   protected start(signal: AbortSignal): void {
+    // O navegador pode restaurar a posição do controle ao voltar para a página.
     this.arrange();
-    this.stacked.addEventListener('change', () => this.arrange(), { signal });
+    if (this.context) this.querySelectorAll('.still').forEach((still) => still.remove());
+    this.stacked.addEventListener(
+      'change',
+      () => {
+        this.slider.value = '0';
+        this.arrange();
+      },
+      { signal },
+    );
     onResize(this.band, () => this.measure(), signal);
-    this.querySelectorAll('.still').forEach((still) => still.remove());
 
     this.stage.addEventListener(
       'pointermove',
@@ -56,30 +65,29 @@ class FlowName extends Exhibit {
     this.stage.addEventListener(
       'pointerleave',
       (event) => {
-        if (event.pointerType === 'mouse') this.attend(null);
+        if (event.pointerType === 'mouse') this.attend(this.chosen());
       },
       { signal },
     );
     this.stage.addEventListener(
       'click',
       (event) => {
-        if (event.pointerType !== 'mouse') this.attend(Math.round(this.letterAt(event)));
+        if (event.pointerType === 'mouse') return;
+        this.slider.value = String(Math.round(this.letterAt(event)) + 1);
+        this.choose();
       },
       { signal },
     );
     this.slider.hidden = false;
-    this.slider.addEventListener(
-      'input',
-      () => this.attend(this.slider.valueAsNumber ? this.slider.valueAsNumber - 1 : null),
-      { signal },
-    );
-    this.describeSlider();
+    this.slider.addEventListener('input', () => this.choose(), { signal });
+    onMotionChange(() => !motionAllowed() && !this.isSettled() && this.settle(), signal);
     runWhileVisible(this.band, (dt) => this.tick(dt), signal);
   }
 
   private arrange(): void {
     this.arrangement = this.stacked.matches ? STACKED : WIDE;
-    this.focusAt = null;
+    this.focusAt = this.chosen();
+    this.describeSlider();
     this.settle();
     this.measure();
   }
@@ -111,26 +119,45 @@ class FlowName extends Exhibit {
     return index - 0.5 + Math.min((x - placed.x) / placed.advance, 1);
   }
 
+  /** Letra escolhida no controle. O ponteiro só a substitui enquanto está sobre o nome. */
+  private chosen(): number | null {
+    return this.slider.valueAsNumber ? this.slider.valueAsNumber - 1 : null;
+  }
+
+  private choose(): void {
+    this.attend(this.chosen());
+    this.describeSlider();
+  }
+
   private attend(focus: number | null): void {
     this.focusAt = focus;
-    if (!motionAllowed()) {
+    if (motionAllowed() || this.settling) return;
+    // Acomodar as marcas é caro: uma vez por quadro basta, por mais que o ponteiro ande.
+    this.settling = requestAnimationFrame(() => {
+      this.settling = 0;
       this.settle();
-      this.draw();
-    }
-    this.describeSlider();
+    });
+  }
+
+  private isSettled(): boolean {
+    return targetsFor(this.arrangement, this.focusAt).every(
+      (target, i) => Math.abs(target - (this.targets[i] ?? 0)) <= SETTLED,
+    );
   }
 
   private settle(): void {
     this.targets = targetsFor(this.arrangement, this.focusAt);
     this.placeLetters();
     this.flow = settledMarks(this.arrangement, this.placed);
+    this.draw();
   }
 
   private tick(dt: number): void {
-    const goal = targetsFor(this.arrangement, this.focusAt);
-    const tau = this.focusAt === null ? RETURN : APPROACH;
-    if (goal.some((target, i) => Math.abs(target - (this.targets[i] ?? 0)) > SETTLED)) {
-      this.targets = goal.map((target, i) => ease(this.targets[i] ?? target, target, dt, tau));
+    if (!this.isSettled()) {
+      const tau = this.focusAt === null ? RETURN : APPROACH;
+      this.targets = targetsFor(this.arrangement, this.focusAt).map((target, i) =>
+        ease(this.targets[i] ?? target, target, dt, tau),
+      );
       this.placeLetters();
     }
     this.flow.advance(gatesFor(this.arrangement, this.placed), dt);
@@ -150,9 +177,10 @@ class FlowName extends Exhibit {
   }
 
   private describeSlider(): void {
-    const goal = place(this.arrangement, targetsFor(this.arrangement, this.focusAt));
+    const chosen = this.chosen();
+    const goal = place(this.arrangement, targetsFor(this.arrangement, chosen));
     const jam = whereItJams(this.arrangement, bottleneckOf(goal.map(({ width }) => width)));
-    const letter = this.focusAt === null ? undefined : this.arrangement.letters[Math.round(this.focusAt)];
+    const letter = chosen === null ? undefined : this.arrangement.letters[chosen];
     this.slider.setAttribute(
       'aria-valuetext',
       `${letter ? `“${letter.glyph}” de ${letter.word}` : 'Nenhuma'}. O fluxo trava ${jam}.`,
@@ -162,6 +190,7 @@ class FlowName extends Exhibit {
   private draw(): void {
     const { width, height, left, top, em } = this.size;
     const { context, flow, arrangement } = this;
+    if (!context) return;
     const size = Math.round(MARK_SIZE * em);
     context.clearRect(0, 0, width, height);
     for (let mark = 0; mark < flow.count; mark++) {

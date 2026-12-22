@@ -68,6 +68,12 @@ import { describe, explain, sample } from './model';
     background: var(--bg);
   }
 
+  @media (forced-colors: active) {
+    li {
+      border: 1px solid;
+    }
+  }
+
   li[data-new] {
     animation: deliver var(--state) var(--ease-out);
   }
@@ -83,6 +89,8 @@ import { describe, explain, sample } from './model';
   }
 
   .caption {
+    /* Cabe a frase mais longa: o primeiro envio não empurra a página. */
+    min-height: 4.65em;
     margin-top: 16px;
     font-weight: 600;
   }

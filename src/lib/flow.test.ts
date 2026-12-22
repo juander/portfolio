@@ -49,6 +49,22 @@ describe('Flow', () => {
     expect(new Set(places).size).toBe(flow.count);
   });
 
+  it.each([1, 5, 14, 20, 24, 97, 100, 101, 103, 202, 303])(
+    'com %i marcas por faixa, só a passagem lenta forma fila',
+    (marksPerLane) => {
+      const end = 4 * marksPerLane + 100;
+      const flowConfig = { lanes: 6, marksPerLane, speed: end / 4, pitch: 1, start: 0, end };
+      const passages = [
+        { at: end * 0.25, rate: 1e6 },
+        { at: end * 0.5, rate: (6 * marksPerLane) / 20 },
+        { at: end * 0.75, rate: 1e6 },
+      ];
+      const flow = new Flow(flowConfig, passages);
+      flow.advance(passages, 60);
+      expect(heading(flow, 1)).toBeGreaterThan(flow.count * 0.6);
+    },
+  );
+
   it('é determinístico', () => {
     const [a, b] = [new Flow(config, gates), new Flow(config, gates)];
     a.advance(gates, 5);

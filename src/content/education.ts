@@ -13,6 +13,14 @@ export const fundamentals: Fundamental[] = [
     where: 'A mesma votação escrita em TCP e em UDP, para medir perda e bloqueio.',
   },
   {
+    name: 'Sistemas Distribuídos',
+    where: 'Eventos entre os serviços do FitCore.',
+  },
+  {
+    name: 'Banco de Dados',
+    where: 'Ranking, chat e trava com Redis.',
+  },
+  {
     name: 'Matemática Discreta',
     where: 'Fui monitor bolsista da disciplina.',
   },
@@ -37,6 +45,6 @@ export const education: Education = {
   period: 'fevereiro de 2024 até hoje',
   notes: [
     'Português nativo e inglês intermediário (B2).',
-    'Na JVM, minha prática é em Kotlin com Spring Boot, em projeto acadêmico. Java é aprendizado em andamento.',
+    'Na JVM, minha prática é em Kotlin com Spring Boot, em projeto acadêmico. Java vem do mesmo ecossistema, ainda sem uso profissional.',
   ],
 };

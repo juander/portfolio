@@ -10,13 +10,14 @@ export const projects: Project[] = [
     problem:
       'Cadastro, treino, finanças e análise mudam em ritmos diferentes. Um cadastro não pode falhar porque o financeiro está fora do ar.',
     contribution:
-      'Escrevi os serviços de usuários, treinos, finanças, análise de dados e IA, a maior parte da infraestrutura e metade do serviço de autenticação. Gateway, pagamento e reconhecimento facial foram feitos principalmente por colegas.',
+      'Escrevi os serviços de usuários, treinos, finanças, análise de dados e IA, a maior parte da infraestrutura e parte do serviço de autenticação. Gateway, pagamento e reconhecimento facial foram feitos principalmente por colegas.',
     decisions: [
       'RabbitMQ entre usuários, finanças e análise: quem publica não espera quem consome.',
-      'Kotlin com Spring Boot nos serviços de negócio e Python com FastAPI onde estão as bibliotecas de dados.',
-      'Um banco analítico separado do transacional, alimentado por eventos e lido pelo Grafana.',
+      'Kotlin com Spring Boot em usuários, autenticação e treinos; Python com FastAPI em finanças, análise e IA.',
+      'Um banco analítico separado do transacional, lido pelo Grafana. O serviço de análise o alimenta a partir dos eventos.',
       'Modelos simples na parte de IA: regressão logística para o sentimento dos comentários e Prophet para a previsão de lucro, com dados simulados.',
     ],
+    outcome: 'Oito serviços de backend sobem juntos com Docker Compose.',
     technologies: [
       'Kotlin',
       'Spring Boot',
@@ -37,10 +38,10 @@ export const projects: Project[] = [
   },
   {
     id: 'votacao',
-    name: 'Uma votação, três redes',
+    name: 'Uma votação, três protocolos',
     kind: 'Projeto acadêmico em dupla',
     period: 'novembro e dezembro de 2025',
-    summary: 'O mesmo problema resolvido em TCP, em UDP e com RabbitMQ, para comparar o custo de cada escolha.',
+    summary: 'O mesmo problema resolvido em TCP, em UDP e em AMQP com RabbitMQ, para comparar o custo de cada escolha.',
     problem:
       'Vários clientes votam ao mesmo tempo e todos precisam ver o resultado. Um cliente lento não pode travar os outros.',
     contribution:
@@ -69,11 +70,11 @@ export const projects: Project[] = [
       'Desenvolvi parte do backend, com destaque para cache, arquivos no S3, injeção de dependência e Docker, e fui o Product Owner da equipe.',
     decisions: [
       'Módulos em camadas de domínio, aplicação e infraestrutura, com injeção de dependência.',
-      'URLs pré-assinadas para os arquivos no S3.',
-      'Cache em dois níveis, memória local antes do Redis, só para leitura.',
+      'Arquivos enviados ao S3 pelo backend, com nome único.',
+      'Cache só para leitura. Testamos Redis, e a versão final usa memória local.',
     ],
     outcome: 'Testes dos controladores com Jest rodando a cada mudança no GitHub Actions.',
-    technologies: ['Node.js', 'TypeScript', 'Fastify', 'Prisma', 'MongoDB', 'Redis', 'AWS S3', 'Jest'],
+    technologies: ['Node.js', 'TypeScript', 'Fastify', 'Prisma', 'MongoDB', 'AWS S3', 'Jest'],
     links: [
       { label: 'Código', href: 'https://github.com/juander/cinbora-impactar-transparencia' },
     ],
@@ -85,12 +86,12 @@ export const projects: Project[] = [
     period: 'julho de 2025',
     summary: 'Um terminal em Python para entender quando o Redis é a resposta certa e quando não é.',
     problem:
-      'Redis costuma ser tratado como sinônimo de cache. Eu queria ver na prática o que mais ele resolve e quanto custa.',
+      'Redis costuma ser tratado como sinônimo de cache. O projeto explora o que mais ele resolve e quanto custa.',
     contribution: 'Projeto feito por mim durante a disciplina de Banco de Dados.',
     decisions: [
       'Ranking em tempo real com Sorted Sets e chat com Pub/Sub.',
       'Trava com expiração para controlar acesso concorrente, contando com a atomicidade dos comandos.',
-      'Registro do que se paga por isso: memória cara, dado volátil e consistência com o banco principal.',
+      'Avaliação do que se paga por isso: memória cara, dado volátil e consistência com o banco principal.',
     ],
     technologies: ['Python', 'Redis', 'Docker'],
     links: [{ label: 'Código', href: 'https://github.com/juander/redis-applications' }],
@@ -107,6 +108,7 @@ export const projects: Project[] = [
       'Entidades em hierarquia de classes e comunicação entre janelas com sinais e slots.',
       'SQLite com consultas parametrizadas.',
     ],
+    outcome: 'Tem instalador e página publicada.',
     technologies: ['C++', 'Qt', 'CMake', 'SQLite'],
     links: [
       { label: 'Código', href: 'https://github.com/juander/medicalsoft' },
@@ -118,7 +120,7 @@ export const projects: Project[] = [
 /** Topologia conferida no código dos serviços. Só entram eventos que têm publicador e consumidor. */
 export const fitcoreTopology: Topology = {
   nodes: [
-    { id: 'gateway', label: 'Gateway', group: 'borda', language: 'Kotlin', note: 'Entrada do sistema. Valida o JWT antes de encaminhar.' },
+    { id: 'gateway', label: 'Gateway', group: 'borda', language: 'Kotlin', note: 'Encaminha autenticação e finanças, entre outros. Confere o JWT, menos no login e no pagamento.' },
     { id: 'auth', label: 'Autenticação', group: 'dominio', language: 'Kotlin', note: 'Emite o JWT.' },
     { id: 'user', label: 'Usuários', group: 'dominio', language: 'Kotlin', note: 'Alunos e funcionários. É quem mais publica eventos.' },
     { id: 'training', label: 'Treinos', group: 'dominio', language: 'Kotlin', note: 'Treinos e exercícios. Não usa mensageria.' },

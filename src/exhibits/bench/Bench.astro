@@ -11,8 +11,8 @@ const patternId = 'fila-da-bancada';
 ---
 
 <flow-bench>
-  <div class="page">
-    <p class="result" aria-live="polite">
+  <div class="verdict">
+    <p class="result page" aria-live="polite">
       {describe(state)}
     </p>
   </div>
@@ -70,14 +70,33 @@ const patternId = 'fila-da-bancada';
     display: block;
   }
 
+  .verdict {
+    margin-bottom: 16px;
+    background: var(--bg);
+  }
+
+  /* A altura é a da frase mais longa: trocar de frase não move os botões. */
   .result {
     display: grid;
     align-items: end;
     max-width: none;
-    min-height: 5.75em;
-    margin-bottom: 28px;
-    font: 600 var(--size-subtitle) / 1.15 var(--text);
+    min-height: calc(4.6em + 24px);
+    padding-block: 12px;
+    font: 600 1.3125rem / 1.15 var(--text);
     text-wrap: balance;
+  }
+
+  /* Empilhada, a bancada é mais alta que a tela: a frase acompanha quem toca nos últimos botões. */
+  @media (max-width: 74.99em) and (min-height: 30em) {
+    .verdict {
+      position: sticky;
+      z-index: 1;
+      top: 0;
+    }
+
+    button {
+      scroll-margin-top: 10rem;
+    }
   }
 
   .line {
@@ -109,8 +128,7 @@ const patternId = 'fila-da-bancada';
 
   .name {
     font: 750 1.25rem / 1.1 var(--display);
-    font-stretch: calc(52% + 60% * var(--capacity));
-    white-space: nowrap;
+    font-stretch: calc(52% + 52% * var(--capacity));
     contain: layout;
     transition: font-stretch var(--shift) var(--ease-in-out);
   }
@@ -167,8 +185,9 @@ const patternId = 'fila-da-bancada';
     width: calc(60% * var(--capacity));
     height: 100%;
     color: var(--bg);
-    font: 800 1.0625rem / 1 var(--display);
-    font-stretch: 56%;
+    font: 800 clamp(0.8125rem, 4.35vw, 1.0625rem) / 1 var(--display);
+    font-stretch: 50%;
+    visibility: hidden;
     opacity: 0;
     transition: opacity var(--state) var(--ease-out);
   }
@@ -179,6 +198,7 @@ const patternId = 'fila-da-bancada';
   }
 
   [data-jam='true'] .jam {
+    visibility: visible;
     opacity: 1;
   }
 
@@ -195,29 +215,42 @@ const patternId = 'fila-da-bancada';
     margin-top: 32px;
   }
 
-  @media (min-width: 1200px) {
+  @media (min-width: 75em) {
+    .verdict {
+      margin-bottom: 28px;
+    }
+
     .result {
-      min-height: 2.3em;
-      max-width: 60ch;
-      margin-bottom: 40px;
+      min-height: calc(2.3em + 24px);
+      font-size: var(--size-subtitle);
     }
 
     ol {
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: var(--gutter);
+      gap: 0 var(--gutter);
     }
 
+    /* As linhas são da lista: se um nome quebrar, as faixas continuam alinhadas. */
     li {
-      display: block;
+      grid-row: span 4;
+      grid-template: subgrid / minmax(0, 1fr);
+    }
+
+    .name {
+      align-self: end;
+      font-size: clamp(1.5rem, 1.95vw, 1.75rem);
+    }
+
+    button {
+      grid-row: 4;
+      grid-column: 1;
+      align-self: start;
+      justify-self: start;
     }
 
     .target {
       position: static;
       clip-path: none;
-    }
-
-    .name {
-      font-size: clamp(1.5rem, 1.95vw, 1.75rem);
     }
 
     .strip {
@@ -226,7 +259,7 @@ const patternId = 'fila-da-bancada';
     }
 
     .jam {
-      font-size: 2.25rem;
+      font-size: min(2.4vw, 2.25rem);
       font-stretch: 100%;
       writing-mode: vertical-rl;
       rotate: 180deg;

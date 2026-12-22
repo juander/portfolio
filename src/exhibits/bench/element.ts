@@ -1,27 +1,25 @@
 import { Exhibit, find, fitCanvas, onResize } from '../../lib/dom';
 import { ease } from '../../lib/ease';
-import { Flow, type Gate } from '../../lib/flow';
-import { motionAllowed, runWhileVisible } from '../../lib/motion';
-import { DEMAND, MAX_CAPACITY, describe, evaluate, type LineState } from './model';
+import type { Flow } from '../../lib/flow';
+import { motionAllowed, onMotionChange, runWhileVisible } from '../../lib/motion';
+import {
+  BLOCK_SHARE,
+  MARK,
+  MAX_CAPACITY,
+  PITCH,
+  TRANSITION,
+  blockWidth,
+  describe,
+  evaluate,
+  gatesFor,
+  locate,
+  paceAt,
+  settledFlow,
+  type Layout,
+} from './model';
 
-const MARK = 5;
-const PITCH = 9;
-/**
- * Marcas por segundo, com as etapas em linha ou empilhadas. O quadrado exagera só no desenho a diferença
- * entre as etapas, para a fila mudar de lugar em segundos; os números da frase vêm do modelo.
- */
-const rateOf = (capacity: number, stacked: boolean) => capacity ** 2 * (stacked ? 0.4 : 0.8);
-/** Parte da etapa que o bloco ocupa na capacidade máxima; o resto é espaço para a fila. */
-const BLOCK_SHARE = 0.6;
-/** Depois de uma escolha o tempo corre mais depressa, para o efeito aparecer em segundos. */
-const FAST_FORWARD = 5;
 const APPROACH = 0.12;
-
-interface Row {
-  left: number;
-  right: number;
-  top: number;
-}
+const initial = evaluate(null);
 
 class FlowBench extends Exhibit {
   private readonly line = find<HTMLElement>(this, '.line');
@@ -36,14 +34,13 @@ class FlowBench extends Exhibit {
     button: find<HTMLButtonElement>(item, 'button'),
   }));
 
-  private state: LineState = evaluate(null);
-  private shown = [...this.state.capacities];
-  private rows: Row[] = [];
-  private stacked = false;
-  private width = 0;
+  private state = initial;
+  /** Capacidades desenhadas, que se aproximam das escolhidas. */
+  private shown = [...initial.capacities];
+  private sinceChoice = Infinity;
+  private layout!: Layout;
   private flow!: Flow;
-  private context!: CanvasRenderingContext2D;
-  private haste = 0;
+  private context: CanvasRenderingContext2D | null = null;
 
   protected start(signal: AbortSignal): void {
     this.items.forEach(({ button }, index) => {
@@ -59,13 +56,15 @@ class FlowBench extends Exhibit {
       },
       { signal },
     );
-    this.querySelectorAll('.still').forEach((still) => still.remove());
-    onResize(this.line, () => this.measure(), signal);
     this.measure();
+    if (this.context) this.querySelectorAll('.still').forEach((still) => still.remove());
+    onResize(this.line, () => this.measure(), signal);
+    onMotionChange(() => !motionAllowed() && this.sinceChoice < TRANSITION && this.settle(), signal);
     runWhileVisible(this.line, (dt) => this.tick(dt), signal);
   }
 
   private reinforce(index: number | null): void {
+    const queueHadMoved = this.state.bottleneck !== initial.bottleneck;
     this.state = evaluate(index);
     this.result.textContent = describe(this.state);
     this.reset.disabled = index === null;
@@ -76,42 +75,37 @@ class FlowBench extends Exhibit {
       capacity.textContent = String(value);
       button.setAttribute('aria-pressed', String(i === index));
     });
-    if (motionAllowed()) this.haste = FAST_FORWARD;
-    else this.settle();
+    if (!motionAllowed()) {
+      this.settle();
+      return;
+    }
+    // Só um reforço vale por vez: a comparação parte sempre da linha original.
+    if (queueHadMoved) this.flow = settledFlow(this.layout, initial.capacities);
+    this.sinceChoice = 0;
   }
 
   private measure(): void {
     const line = this.line.getBoundingClientRect();
     const strips = this.items.map(({ strip }) => strip.getBoundingClientRect());
-    this.rows = strips.map(({ left, right, top }) => ({
-      left: left - line.left,
-      right: right - line.left,
-      top: top - line.top,
-    }));
-    this.width = line.width;
-    this.stacked = strips.length > 1 && strips[0]?.top !== strips[1]?.top;
+    this.layout = {
+      rows: strips.map(({ left, right, top }) => ({
+        left: left - line.left,
+        right: right - line.left,
+        top: top - line.top,
+      })),
+      width: line.width,
+      stacked: strips[0]?.top !== strips[1]?.top,
+      lanes: Math.floor(((strips[0]?.height ?? 0) + PITCH - MARK) / PITCH),
+    };
     this.context = fitCanvas(this.canvas, line.width, line.height);
-
-    const lanes = Math.floor(((strips[0]?.height ?? 0) + PITCH - MARK) / PITCH);
-    const pathLength = this.stacked ? line.width * strips.length : line.width;
-    this.flow = new Flow(
-      {
-        lanes,
-        marksPerLane: this.stacked ? Math.round(line.width / 11) : Math.min(24, Math.round(line.width / 62)),
-        speed: this.stacked ? 200 : 240,
-        pitch: PITCH,
-        start: -60,
-        end: pathLength + 10,
-      },
-      this.gates(),
-    );
     this.settle();
   }
 
   private settle(): void {
+    this.sinceChoice = Infinity;
     this.shown = [...this.state.capacities];
     this.resizeBlocks();
-    this.flow.advance(this.gates(), 30);
+    this.flow = settledFlow(this.layout, this.shown);
     this.draw();
   }
 
@@ -121,8 +115,8 @@ class FlowBench extends Exhibit {
       this.shown = this.shown.map((value, i) => ease(value, capacities[i] ?? value, dt, APPROACH));
       this.resizeBlocks();
     }
-    this.haste *= Math.exp(-dt / 1.2);
-    this.flow.advance(this.gates(), dt * (1 + this.haste));
+    this.flow.advance(gatesFor(this.layout, this.shown), dt * paceAt(this.sinceChoice));
+    this.sinceChoice += dt;
     this.draw();
   }
 
@@ -132,38 +126,20 @@ class FlowBench extends Exhibit {
     });
   }
 
-  private blockWidth(index: number): number {
-    const row = this.rows[index];
-    return row ? ((row.right - row.left) * BLOCK_SHARE * (this.shown[index] ?? 0)) / MAX_CAPACITY : 0;
-  }
-
-  /** A primeira passagem fica fora da tela e representa a chegada de pedidos. */
-  private gates(): Gate[] {
-    return [
-      { at: -20, rate: rateOf(DEMAND, this.stacked) },
-      ...this.rows.map((row, i) => ({
-        at: (this.stacked ? i * this.width : 0) + row.right - this.blockWidth(i) - PITCH,
-        rate: rateOf(this.shown[i] ?? 0, this.stacked),
-      })),
-    ];
-  }
-
   private draw(): void {
-    const { context, flow, rows, width, stacked } = this;
+    const { context, flow, layout } = this;
+    if (!context) return;
     // Dentro do gargalo a marca não é desenhada: passaria por cima da palavra escrita no bloco.
     const jam = this.state.bottleneck;
-    const jamRow = stacked ? jam : 0;
-    const jamEnd = rows[jam]?.right ?? 0;
-    const jamStart = jamEnd - this.blockWidth(jam);
+    const jamRow = layout.stacked ? jam : 0;
+    const jamEnd = layout.rows[jam]?.right ?? 0;
+    const jamStart = jamEnd - blockWidth(layout, jam, this.shown[jam] ?? 0);
 
     context.clearRect(0, 0, this.canvas.width, this.canvas.height);
     for (let mark = 0; mark < flow.count; mark++) {
-      const position = flow.position[mark] ?? 0;
-      const row = stacked ? Math.min(Math.max(Math.floor(position / width), 0), rows.length - 1) : 0;
-      const top = rows[row]?.top ?? 0;
-      const x = position - row * width;
+      const { x, row } = locate(layout, flow.position[mark] ?? 0);
       if (row === jamRow && x > jamStart - MARK && x < jamEnd) continue;
-      context.fillRect(x, top + flow.laneOf(mark) * PITCH, MARK, MARK);
+      context.fillRect(x, (layout.rows[row]?.top ?? 0) + flow.laneOf(mark) * PITCH, MARK, MARK);
     }
   }
 }

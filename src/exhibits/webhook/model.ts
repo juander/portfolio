@@ -2,6 +2,7 @@ export type Outcome = 'processado' | 'repetido' | 'recusado';
 
 export interface Delivery {
   event: number;
+  signed: boolean;
   outcome: Outcome;
 }
 
@@ -22,11 +23,15 @@ export function receive(receiver: Receiver, event: number, signed: boolean): Rec
       : 'processado';
   return {
     applied: outcome === 'processado' ? [...receiver.applied, event] : receiver.applied,
-    deliveries: [...receiver.deliveries, { event, outcome }],
+    deliveries: [...receiver.deliveries, { event, signed, outcome }],
   };
 }
 
-export const lastApplied = (receiver: Receiver): number | undefined => receiver.applied.at(-1);
+/** Repete o último envio como ele foi: mesmo evento, mesma assinatura. */
+export function resendLast(receiver: Receiver): Receiver {
+  const last = receiver.deliveries.at(-1);
+  return last ? receive(receiver, last.event, last.signed) : receiver;
+}
 
 export const nextEvent = (receiver: Receiver): number =>
   Math.max(0, ...receiver.deliveries.map(({ event }) => event)) + 1;

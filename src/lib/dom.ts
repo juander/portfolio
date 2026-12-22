@@ -26,17 +26,17 @@ export function onResize(element: Element, listener: () => void, signal: AbortSi
   signal.addEventListener('abort', () => observer.disconnect());
 }
 
-/** Contexto 2D do canvas, com a densidade da tela limitada a 2. */
+/** Contexto 2D do canvas, com a densidade da tela limitada a 2. Nulo quando o navegador não oferece um. */
 export function fitCanvas(
   canvas: HTMLCanvasElement,
   width: number,
   height: number,
-): CanvasRenderingContext2D {
+): CanvasRenderingContext2D | null {
   const density = Math.min(window.devicePixelRatio, 2);
   canvas.width = Math.round(width * density);
   canvas.height = Math.round(height * density);
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('Canvas 2D indisponível');
+  if (!context) return null;
   context.scale(density, density);
   context.fillStyle = '#fff';
   return context;

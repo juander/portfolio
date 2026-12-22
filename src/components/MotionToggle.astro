@@ -3,13 +3,28 @@
 </motion-toggle>
 
 <style>
+  motion-toggle {
+    display: block;
+  }
+
+  motion-toggle[hidden] {
+    display: none;
+  }
+
   button {
-    min-width: 9.75rem;
     padding: 0;
     border: 0;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
+  }
+
+  /* Lugar para “Retomar movimento”: a troca do rótulo não desloca o menu. */
+  @media (min-width: 56.25em) {
+    button {
+      min-width: 8.9rem;
+      text-align: right;
+    }
   }
 
   button:hover,

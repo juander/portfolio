@@ -23,6 +23,18 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
         GitHub
       </a>
     </div>
+    <nav class="support" aria-label="Seções, no fim da página">
+      <ul>
+        {nav.map(({ id, label }) => (
+          <li>
+            <a href={`#${id}`}>{label}</a>
+          </li>
+        ))}
+        <li class="top">
+          <a href="#topo">Voltar ao topo</a>
+        </li>
+      </ul>
+    </nav>
   </div>
 </section>
 
@@ -39,7 +51,7 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
     margin-top: 40px;
     font: 700 calc(100cqw / 13) / 1.1 var(--display);
     font-stretch: 78%;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     text-decoration-thickness: 2px;
   }
 
@@ -56,6 +68,33 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
     align-items: center;
     min-height: 44px;
     font-weight: 500;
+  }
+
+  nav {
+    margin-top: clamp(72px, 9vw, 136px);
+    color: var(--muted);
+  }
+
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration-line: none;
+  }
+
+  nav a:hover {
+    color: var(--fg);
+    text-decoration-line: underline;
+  }
+
+  .top {
+    margin-left: auto;
   }
 
   button {

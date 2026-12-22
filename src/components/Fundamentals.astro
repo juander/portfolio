@@ -8,7 +8,7 @@ const title = nav.find(({ id }) => id === 'fundamentos')?.label ?? '';
 <section class="section" id="fundamentos" data-tone="ink">
   <div class="page">
     <SectionTitle text={title} />
-    <p class="intro">{fundamentalsIntro}</p>
+    <p class="section-intro">{fundamentalsIntro}</p>
     <dl>
       {fundamentals.map(({ name, where }) => (
         <div class="grid">
@@ -39,12 +39,6 @@ const title = nav.find(({ id }) => id === 'fundamentos')?.label ?? '';
     padding-bottom: 0;
   }
 
-  .intro {
-    margin-block: 48px clamp(56px, 6vw, 88px);
-    font-size: var(--size-lead);
-    line-height: 1.3;
-  }
-
   dl .grid {
     row-gap: 4px;
     align-items: baseline;
@@ -66,7 +60,7 @@ const title = nav.find(({ id }) => id === 'fundamentos')?.label ?? '';
     color: var(--muted);
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 56.25em) {
     dl .grid {
       min-height: 5.5rem;
     }

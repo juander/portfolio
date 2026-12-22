@@ -1,5 +1,5 @@
 import { Exhibit, find } from '../../lib/dom';
-import { describe, explain, lastApplied, nextEvent, receive, sample, type Delivery } from './model';
+import { describe, explain, nextEvent, receive, resendLast, sample, type Delivery } from './model';
 
 const VISIBLE = 4;
 
@@ -20,8 +20,10 @@ class FlowWebhook extends Exhibit {
   }
 
   private send(action: string): void {
-    const repeated = action === 'again' ? lastApplied(this.receiver) : undefined;
-    this.receiver = receive(this.receiver, repeated ?? nextEvent(this.receiver), action !== 'forged');
+    this.receiver =
+      action === 'again'
+        ? resendLast(this.receiver)
+        : receive(this.receiver, nextEvent(this.receiver), action !== 'forged');
     const delivery = this.receiver.deliveries.at(-1);
     if (delivery) this.list.prepend(this.row(delivery));
     while (this.list.children.length > VISIBLE) this.list.lastElementChild?.remove();

@@ -7,8 +7,8 @@ import SectionTitle from './SectionTitle.astro';
 const title = nav.find(({ id }) => id === 'projetos')?.label ?? '';
 const [featured, ...others] = projects;
 
-/** Largura do nome aberto: a maior que ainda cabe na coluna, que mede cerca de 9,9 vezes o corpo. */
-const openWidth = (name: string) => `${Math.min(100, Math.round(9.9 / (name.length * 0.0063)))}%`;
+/** Largura do nome aberto: a maior que ainda cabe na coluna, que mede cerca de 11,3 vezes o corpo. */
+const openWidth = (name: string) => `${Math.min(100, Math.round(11.3 / (name.length * 0.0063)))}%`;
 ---
 
 <section class="section" id="projetos" data-tone="gray">
@@ -31,7 +31,7 @@ const openWidth = (name: string) => `${Math.min(100, Math.round(9.9 / (name.leng
 
     <div class="others">
       {others.map((project) => (
-        <details name="projeto" id={project.id} style={{ '--open': openWidth(project.name) }}>
+        <details id={project.id} style={{ '--open': openWidth(project.name) }}>
           <summary>
             <h3 class="name">{project.name}</h3>
             <span class="about">
@@ -98,8 +98,8 @@ const openWidth = (name: string) => `${Math.min(100, Math.round(9.9 / (name.leng
 
   /* Largura é atenção: o nome abre dentro de uma caixa que não muda de altura. */
   summary .name {
-    font-stretch: 54%;
-    white-space: nowrap;
+    font-size: clamp(1.75rem, 4.4vw, 4rem);
+    font-stretch: 50%;
     contain: layout;
     transition: font-stretch var(--state) var(--ease-out);
   }
@@ -135,7 +135,7 @@ const openWidth = (name: string) => `${Math.min(100, Math.round(9.9 / (name.leng
     padding-block: 16px 64px;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 56.25em) {
     summary {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: var(--gutter);
@@ -144,6 +144,7 @@ const openWidth = (name: string) => `${Math.min(100, Math.round(9.9 / (name.leng
 
     summary .name {
       grid-column: 1 / 8;
+      white-space: nowrap;
     }
 
     .about {

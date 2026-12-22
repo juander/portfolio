@@ -1,29 +1,29 @@
 import type { Evidence } from './types';
 
 export const aiIntro =
-  'IA é uma parte do sistema, com custo, latência e falha como qualquer outra. Separei aqui pelo que cada frente realmente é: o que roda em produção, o que construí por conta própria e o que ainda estudo.';
+  'IA é uma parte do sistema, com custo, latência e falha como qualquer outra. Em cada item digo se está em produção, se é projeto meu ou se ainda estudo.';
 
 export const aiEvidence: Evidence[] = [
   {
     level: 'Em produção',
     title: 'LLM como dependência que falha',
     paragraphs: [
-      'No trabalho, integrei recursos de IA por API com o padrão Saga, tratando falha e tempo esgotado do provedor. O sistema segue funcionando quando o provedor não responde.',
+      'É o caso contado em Trabalho: a chamada ao provedor é uma etapa que pode falhar, estourar o tempo e ser compensada, como qualquer integração externa.',
     ],
   },
   {
     level: 'Projeto pessoal, em uso',
     title: 'Um servidor MCP para as minhas finanças',
     paragraphs: [
-      'Controlo meus gastos conversando com um assistente. Ele usa um servidor MCP que escrevi em Python com FastAPI: 32 ferramentas, autenticação OAuth 2.1 e dados isolados por usuário.',
+      'Controlo meus gastos conversando com um assistente. Ele usa um servidor MCP, o protocolo que liga assistentes a ferramentas, que escrevi em Python com FastAPI: 32 ferramentas, autenticação OAuth 2.1 e dados isolados por usuário.',
       'Uma regra protege os dados: nenhuma consulta escreve em disco. O agente pode perguntar o quanto quiser sem mudar nada.',
     ],
   },
   {
-    level: 'Desafio técnico, código público',
+    level: 'Desafio técnico',
     title: 'Proteções em volta do modelo',
     paragraphs: [
-      'Um hub de recursos educacionais em Laravel e React que usa o Gemini para sugerir descrição e tags. A resposta é validada antes de entrar no sistema, a chamada tem tempo limite e nova tentativa, e um circuit breaker para de insistir depois de três falhas. Tokens e latência ficam registrados.',
+      'Um hub de recursos educacionais em Laravel e React que usa o Gemini para sugerir descrição e tags. A resposta é validada antes de entrar no sistema, a chamada tem tempo limite e um circuit breaker para de insistir depois de três falhas. Tokens e latência ficam registrados.',
     ],
   },
   {
@@ -43,7 +43,7 @@ export const aiEvidence: Evidence[] = [
     level: 'No dia a dia',
     title: 'Desenvolver com vários agentes',
     paragraphs: [
-      'Uso agentes com papéis separados: um pesquisa, um implementa, outro revisa com um modelo diferente. O esforço de cada um segue a dificuldade da tarefa. Apontamento de revisor é hipótese até eu reproduzir, e nada sai para fora sem aprovação humana.',
+      'Uso agentes com papéis separados: um pesquisa, um implementa, outro revisa com um modelo diferente. O esforço de cada um segue a dificuldade da tarefa. Apontamento de revisor é hipótese até eu reproduzir, e nada é publicado sem aprovação humana.',
     ],
   },
   {

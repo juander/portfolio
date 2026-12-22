@@ -8,7 +8,7 @@ Sem framework de interface, sem biblioteca de animação e sem dependência em p
 
 ## Rodar
 
-Requer Node 22 ou mais novo e, para os testes de ponta a ponta, o Google Chrome instalado.
+Requer Node 22.23.4 ou mais novo (o projeto usa a versão de `.node-version`) e, para os testes de ponta a ponta, o Google Chrome instalado.
 
 ```sh
 npm install

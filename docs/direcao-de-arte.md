@@ -1,6 +1,6 @@
 # Direção de arte e especificação
 
-Decisão do orquestrador a partir de `design-research.md`. É a referência do implementador e dos revisores.
+Referência para quem for mexer no visual, nas interações ou nos textos do site.
 
 ## 1. Ideia
 

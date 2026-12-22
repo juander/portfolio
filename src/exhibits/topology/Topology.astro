@@ -75,6 +75,9 @@ const versions = [
         <i class="consumer"></i>recebe
       </span>
       <span>
+        <i class="idle"></i>troca eventos, mas não este
+      </span>
+      <span>
         <i class="silent"></i>não troca eventos
       </span>
     </p>
@@ -143,6 +146,12 @@ const versions = [
     text-underline-offset: 0.2em;
   }
 
+  @media (forced-colors: active) {
+    label {
+      border: 1px solid;
+    }
+  }
+
   label:has(:checked) {
     background: var(--fg);
     color: var(--bg);
@@ -185,7 +194,7 @@ const versions = [
 
   .edge polyline {
     fill: none;
-    stroke: #767676;
+    stroke: var(--edge);
     stroke-width: 1;
   }
 
@@ -205,8 +214,8 @@ const versions = [
 
   .node rect {
     fill: var(--surface);
-    stroke: transparent;
-    stroke-width: 4;
+    stroke: var(--edge);
+    stroke-width: 1;
     transition: fill var(--state) var(--ease-out);
   }
 
@@ -230,12 +239,12 @@ const versions = [
 
   .node[data-role='consome'] rect {
     stroke: var(--fg);
+    stroke-width: 4;
   }
 
   .node[data-silent='true'] rect {
     fill: none;
-    stroke: #767676;
-    stroke-width: 1;
+    stroke-dasharray: 4 4;
   }
 
   .legend {
@@ -258,8 +267,12 @@ const versions = [
     background: var(--surface);
   }
 
+  .legend .idle {
+    border: 1px solid var(--edge);
+  }
+
   .legend .silent {
-    border: 1px solid #767676;
+    border: 1px dashed var(--edge);
     background: none;
   }
 
@@ -295,7 +308,7 @@ const versions = [
     margin: 0;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 45em) {
     .wide {
       display: block;
     }
@@ -317,7 +330,7 @@ const versions = [
     }
   }
 
-  @media (min-width: 1200px) {
+  @media (min-width: 75em) {
     flow-topology {
       grid-template-columns: repeat(12, minmax(0, 1fr));
     }

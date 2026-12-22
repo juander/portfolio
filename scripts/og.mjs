@@ -1,4 +1,4 @@
-// Gera public/og.png a partir da própria abertura do site. Rode depois de `npm run build`.
+// Gera public/og.png a partir da própria abertura do site. Use `npm run og`, que refaz o build antes.
 import { chromium } from '@playwright/test';
 import { preview } from 'astro';
 

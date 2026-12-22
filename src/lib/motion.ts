@@ -62,8 +62,9 @@ export function runWhileVisible(element: Element, tick: (dt: number) => void, si
     }
   };
 
-  const observer = new IntersectionObserver(([entry]) => {
-    onScreen = entry?.isIntersecting ?? false;
+  const observer = new IntersectionObserver((entries) => {
+    // Um lote pode trazer várias mudanças do mesmo elemento; vale a mais recente.
+    onScreen = entries.at(-1)?.isIntersecting ?? false;
     update();
   });
   observer.observe(element);

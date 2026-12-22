@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { describe, emptyReceiver, lastApplied, nextEvent, receive } from './model';
+import { describe, emptyReceiver, nextEvent, receive, resendLast } from './model';
 
 it('nunca processa o mesmo evento duas vezes, em qualquer sequência de entregas', () => {
   let seed = 11;
@@ -21,7 +21,13 @@ it('recusar uma assinatura inválida não impede a entrega legítima depois', ()
 it('numera os eventos e resume o que aconteceu', () => {
   let receiver = receive(emptyReceiver, 1, true);
   receiver = receive(receiver, 1, true);
-  expect(lastApplied(receiver)).toBe(1);
   expect(nextEvent(receiver)).toBe(2);
   expect(describe(receiver)).toBe('2 eventos recebidos, 1 efeito aplicado.');
+});
+
+it('reenviar repete o último envio como ele foi, inclusive a assinatura', () => {
+  const repeated = resendLast(receive(emptyReceiver, 1, true));
+  expect(repeated.deliveries.at(-1)).toEqual({ event: 1, signed: true, outcome: 'repetido' });
+  const refused = resendLast(receive(repeated, 2, false));
+  expect(refused.deliveries.at(-1)).toEqual({ event: 2, signed: false, outcome: 'recusado' });
 });

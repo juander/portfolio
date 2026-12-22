@@ -107,10 +107,14 @@ const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)
     contain: layout style;
   }
 
+  /* Centrada numa caixa de altura fixa: quem aumenta a entrelinha não desloca o nome. */
   .letter {
     position: absolute;
     top: -0.0925em;
     left: 0;
+    display: grid;
+    align-content: center;
+    height: 1em;
     font-stretch: var(--w-stacked);
     transform: translateX(var(--x-stacked));
   }
@@ -172,7 +176,7 @@ const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)
     font-weight: 600;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 45em) {
     .line {
       height: 0.695em;
       font-size: calc(100cqw / 4.05);
@@ -196,7 +200,7 @@ const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)
     }
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 56.25em) {
     .intro {
       grid-column: 1 / 8;
     }

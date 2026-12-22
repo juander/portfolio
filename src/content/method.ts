@@ -3,7 +3,7 @@ import type { Intro, Method } from './types';
 export const intro: Intro = {
   lead: 'Engenheiro de software. Trabalho com PHP e TypeScript em arquitetura, evolução de sistemas legados e sistemas com IA.',
   body: 'Hoje sou Tech Lead em um laboratório de software da UFPE e engenheiro back-end em uma empresa de software, onde levo um sistema legado em produção para uma arquitetura mais modular, parte por parte.',
-  hint: 'Cada letra é uma etapa e o espaço é finito: alargar uma aperta as outras.',
+  hint: 'Cada letra é uma etapa e o espaço é finito. Passe o ponteiro ou toque em uma: ela alarga e aperta as outras.',
 };
 
 export const method: Method = {

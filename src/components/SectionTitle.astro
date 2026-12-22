@@ -27,7 +27,7 @@ const words = text.split(' ');
     letter-spacing: -0.01em;
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 30em) {
     .title {
       font-stretch: 88%;
     }
@@ -36,18 +36,22 @@ const words = text.split(' ');
   .word {
     position: relative;
     display: inline-block;
+    max-width: 100%;
     contain: layout;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .word::before {
+    /* A primeira forma é para navegadores que não conhecem a alternativa em texto depois da barra. */
+    content: attr(data-word);
     content: attr(data-word) / '';
     visibility: hidden;
   }
 
   .word > span {
     position: absolute;
-    inset: 0 auto auto 0;
+    /* A folga evita que um arredondamento quebre a palavra que cabe justa. */
+    inset: 0 -0.05em auto 0;
   }
 
   @supports (animation-timeline: view()) {

@@ -1,5 +1,5 @@
 ---
-import { experiences, nav, type ExhibitId } from '../content';
+import { experiences, nav, workIntro, type ExhibitId } from '../content';
 import Saga from '../exhibits/saga/Saga.astro';
 import Strangler from '../exhibits/strangler/Strangler.astro';
 import Webhook from '../exhibits/webhook/Webhook.astro';
@@ -13,13 +13,14 @@ const title = nav.find(({ id }) => id === 'trabalho')?.label ?? '';
 <section class="section" id="trabalho" data-tone="paper">
   <div class="page">
     <SectionTitle text={title} />
+    <p class="section-intro">{workIntro}</p>
     {experiences.map(({ role, organization, period, summary, highlights, technologies }) => (
       <article>
         <header class="grid">
           <h3>
             {role.split(' ').map((word) => (
               <>
-                <span class="word">{word}</span>{' '}
+                <span class:list={{ whole: word.includes('-') }}>{word}</span>{' '}
               </>
             ))}
           </h3>
@@ -81,7 +82,7 @@ const title = nav.find(({ id }) => id === 'trabalho')?.label ?? '';
   }
 
   /* “back-end” não pode quebrar no hífen. */
-  .word {
+  .whole {
     white-space: nowrap;
   }
 
@@ -115,7 +116,7 @@ const title = nav.find(({ id }) => id === 'trabalho')?.label ?? '';
     margin-top: 40px;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 56.25em) {
     h3 {
       grid-column: 1 / 9;
     }

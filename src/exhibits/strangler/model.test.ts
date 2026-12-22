@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { PARTS, describe, homeOf } from './model';
+import { DESTINATION, LANES_PER_PART, PARTS, describe, heightOfMark, homeOf } from './model';
 
 const parts = Array.from({ length: PARTS }, (_, part) => part);
 
@@ -21,4 +21,22 @@ it('descreve o começo, o meio e o fim', () => {
   expect(describe(1)).toBe('1 de 8 partes migrada. O legado ainda atende 7.');
   expect(describe(3)).toBe('3 de 8 partes migradas. O legado ainda atende 5.');
   expect(describe(8)).toBe('As 8 partes migradas. O legado pode ser desligado.');
+});
+
+it('cada marca passa do legado e chega ao serviço novo só se a parte dela já migrou', () => {
+  const pastLegacy = (DESTINATION.legado + DESTINATION.novo) / 2;
+  for (let migrated = 0; migrated <= PARTS; migrated++) {
+    const reaching = Array.from({ length: PARTS * LANES_PER_PART }, (_, lane) => lane).filter(
+      (lane) => heightOfMark(pastLegacy, lane, migrated) !== null,
+    );
+    expect(reaching).toHaveLength(migrated * LANES_PER_PART);
+    for (const lane of reaching) expect(homeOf(Math.floor(lane / LANES_PER_PART), migrated)).toBe('novo');
+  }
+});
+
+it('depois da fachada, a marca anda na altura da própria parte', () => {
+  for (let lane = 0; lane < PARTS * LANES_PER_PART; lane++) {
+    const height = heightOfMark(0.3, lane, 0)!;
+    expect(Math.floor(height * PARTS)).toBe(Math.floor(lane / LANES_PER_PART));
+  }
 });

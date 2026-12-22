@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const WIDTHS = [360, 390, 768, 900, 1024, 1200, 1280, 1440];
 
@@ -51,6 +51,192 @@ for (const width of WIDTHS) {
     }
   });
 }
+
+const topOf = (locator: Locator) => locator.evaluate((element) => element.getBoundingClientRect().top);
+
+for (const width of [1440, 390]) {
+  test(`o foco do teclado é visível na página inteira, em ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const stops: string[] = [];
+    const invisible: string[] = [];
+    for (let i = 0; i < 120; i++) {
+      await page.keyboard.press('Tab');
+      const stop = await page.evaluate(() => {
+        const focused = document.activeElement;
+        if (!focused || focused === document.body) return null;
+        const outlined = (element: Element | null) => {
+          if (!element) return false;
+          const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(element);
+          let around = element.parentElement;
+          while (around && getComputedStyle(around).backgroundColor === 'rgba(0, 0, 0, 0)') {
+            around = around.parentElement;
+          }
+          const background = getComputedStyle(around ?? document.body).backgroundColor;
+          return outlineStyle !== 'none' && parseFloat(outlineWidth) > 0 && outlineColor !== background;
+        };
+        // Controles transparentes que cobrem a peça mostram o foco no que está embaixo deles.
+        const shown = getComputedStyle(focused).opacity === '0' ? focused.closest('label, .band') : focused;
+        return { name: focused.outerHTML.slice(0, 90), visible: outlined(shown) };
+      });
+      if (!stop) break;
+      stops.push(stop.name);
+      if (!stop.visible) invisible.push(stop.name);
+    }
+    expect(stops.length).toBeGreaterThan(30);
+    expect(invisible).toEqual([]);
+  });
+
+  test(`abrir um projeto não tira o título clicado do lugar, em ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    for (const summary of await page.locator('.others summary').all()) {
+      await summary.scrollIntoViewIfNeeded();
+      const before = await topOf(summary);
+      await summary.press('Enter');
+      expect(Math.abs((await topOf(summary)) - before)).toBeLessThan(1);
+    }
+    expect(await page.locator('.others details[open]').count()).toBeGreaterThan(1);
+  });
+}
+
+/** Espaçamento de texto que a WCAG 1.4.12 manda suportar. */
+const spaceText = (page: Page) =>
+  page.evaluate(() => {
+    for (const element of document.querySelectorAll<HTMLElement>('body *')) {
+      element.style.setProperty('letter-spacing', '0.12em', 'important');
+      element.style.setProperty('word-spacing', '0.16em', 'important');
+      element.style.setProperty('line-height', '1.5', 'important');
+    }
+  });
+
+test('a palavra “gargalo” cabe no bloco em toda largura', async ({ page }) => {
+  const overflow = () =>
+    page.locator('flow-bench li[data-jam="true"]').evaluate((item) => {
+      const range = document.createRange();
+      range.selectNodeContents(item.querySelector('.jam')!);
+      const text = range.getBoundingClientRect();
+      const block = item.querySelector('.block')!.getBoundingClientRect();
+      return Math.max(block.left - text.left, text.right - block.right);
+    });
+  for (const width of [320, ...WIDTHS]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    expect(await overflow(), `${width}px`).toBeLessThanOrEqual(0.5);
+  }
+  await page.setViewportSize({ width: 320, height: 800 });
+  await spaceText(page);
+  expect(await overflow(), '320px com texto espaçado').toBeLessThanOrEqual(0.5);
+});
+
+test('o nome não é cortado quando a pessoa aumenta o espaçamento do texto', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  const centers = () =>
+    page.locator('.letter').evaluateAll((letters) =>
+      letters.map((letter) => {
+        const range = document.createRange();
+        range.selectNodeContents(letter);
+        const { top, bottom } = range.getBoundingClientRect();
+        return (top + bottom) / 2 - document.querySelector('.band')!.getBoundingClientRect().top;
+      }),
+    );
+  const before = await centers();
+  await spaceText(page);
+  (await centers()).forEach((center, i) => expect(Math.abs(center - before[i]!)).toBeLessThan(1));
+});
+
+test('sem rolagem horizontal com o espaçamento de texto ampliado em 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await spaceText(page);
+  for (const summary of await page.locator('.others summary').all()) await summary.press('Enter');
+  const wide = await page.evaluate(() =>
+    [...document.querySelectorAll('h1, h2, h3, h4, p, li, a, button, summary, label, dt, dd')]
+      .filter((element) => element.getBoundingClientRect().right > innerWidth + 1)
+      .map((element) => element.outerHTML.slice(0, 90)),
+  );
+  expect(wide).toEqual([]);
+  expect(await noOverflow(page)).toBe(true);
+});
+
+test('com a fonte padrão do navegador em 32px, nada transborda nem se cobre', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const session = await page.context().newCDPSession(page);
+  await session.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+  await page.goto('/');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px');
+  expect(await noOverflow(page)).toBe(true);
+  const covered = await page.evaluate(() => {
+    const boxes = [...document.querySelectorAll('body > header a, body > header button, flow-bench .name')]
+      .filter((element) => element.getClientRects().length > 0)
+      .map((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return { text: element.textContent!.trim(), box: range.getBoundingClientRect() };
+      });
+    return boxes.flatMap(({ text, box }, i) =>
+      boxes
+        .slice(i + 1)
+        .filter(
+          (other) =>
+            box.left < other.box.right - 1 &&
+            other.box.left < box.right - 1 &&
+            box.top < other.box.bottom - 1 &&
+            other.box.top < box.bottom - 1,
+        )
+        .map((other) => `${text} / ${other.text}`),
+    );
+  });
+  expect(covered).toEqual([]);
+});
+
+test('o cabeçalho segue a grade: uma linha no desktop, no máximo duas no celular', async ({ page }) => {
+  const rows = () =>
+    page
+      .locator('body > header :is(a, button):visible')
+      .evaluateAll(
+        (elements) =>
+          new Set(elements.map((element) => Math.round(element.getBoundingClientRect().bottom / 12))).size,
+      );
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    expect(await rows()).toBeLessThanOrEqual(2);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const edges = await page.evaluate(() => {
+    const text = (selector: string) => {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector(selector)!);
+      return range.getBoundingClientRect();
+    };
+    const header = document.querySelector('body > header')!.getBoundingClientRect();
+    const [toggle, link] = [text('body > header motion-toggle button'), text('body > header li a')];
+    return { margin: header.right - toggle.right, baseline: toggle.bottom - link.bottom };
+  });
+  expect(Math.abs(edges.margin)).toBeLessThan(1.5);
+  expect(Math.abs(edges.baseline)).toBeLessThan(1.5);
+});
+
+test('os títulos funcionam onde o texto alternativo de content não existe', async ({ page, request }) => {
+  await page.goto('/');
+  const sheets = await page
+    .locator('link[rel="stylesheet"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
+  const css = (await Promise.all(sheets.map(async (href) => (await request.get(href)).text()))).join('');
+  expect(css).toMatch(/content:\s*attr\(data-word\);\s*content:\s*attr\(data-word\)\s*\/\s*(""|'')/);
+});
+
+test('o contato repete as seções e leva de volta ao topo', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.getByRole('navigation', { name: 'Seções, no fim da página' });
+  await expect(footer.getByRole('link')).toHaveCount(
+    (await page.getByRole('navigation', { name: 'Seções', exact: true }).getByRole('link').count()) + 1,
+  );
+  await footer.getByRole('link', { name: 'Voltar ao topo' }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
+});
 
 test('a navegação leva a cada seção', async ({ page }) => {
   await page.goto('/');
@@ -113,4 +299,27 @@ test('copia o e-mail e avisa', async ({ page, context }) => {
   await expect(page.getByRole('button', { name: 'E-mail copiado' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('juan.henrique.paes@gmail.com');
   await expect(page.getByRole('button', { name: 'Copiar e-mail' })).toBeVisible();
+});
+
+test('sem acesso à área de transferência, deixa o e-mail selecionado', async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(Navigator.prototype, 'clipboard'));
+  const errors = collectErrors(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Copiar e-mail' }).click();
+  await expect(page.getByRole('button', { name: 'E-mail selecionado, é só copiar' })).toBeVisible();
+  expect(await page.evaluate(() => getSelection()?.toString().trim())).toBe('juan.henrique.paes@gmail.com');
+  expect(errors).toEqual([]);
+});
+
+test('sem canvas 2D, a fila estática continua e nada quebra', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  const errors = collectErrors(page);
+  await page.goto('/');
+  await expect(page.locator('.still.for-wide')).toBeVisible();
+  await expect(page.locator('flow-bench .still').nth(1)).toBeVisible();
+  await page.getByRole('button', { name: 'Reforçar código' }).click();
+  await scrollThrough(page);
+  expect(errors).toEqual([]);
 });

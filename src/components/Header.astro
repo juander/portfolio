@@ -3,7 +3,7 @@ import { nav, site } from '../content';
 import MotionToggle from './MotionToggle.astro';
 ---
 
-<header class="page">
+<header class="page" id="topo">
   <a class="brand" href="#conteudo">
     {site.name}
   </a>
@@ -14,15 +14,15 @@ import MotionToggle from './MotionToggle.astro';
           <a href={`#${id}`}>{label}</a>
         </li>
       ))}
+      <li class="motion">
+        <MotionToggle />
+      </li>
     </ul>
   </nav>
-  <MotionToggle />
 </header>
 
 <style>
   header {
-    display: grid;
-    grid-template-columns: 1fr auto;
     padding-block: 8px;
     font-size: var(--size-support);
   }
@@ -46,20 +46,25 @@ import MotionToggle from './MotionToggle.astro';
     white-space: nowrap;
   }
 
-  nav {
-    grid-column: 1 / -1;
-  }
-
+  /* A folga entre os itens é a que deixa tudo em duas linhas a partir de 360px. */
   ul {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: space-between;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: min(24px, 5.3vw);
   }
 
-  @media (min-width: 900px) {
+  .motion {
+    margin-left: auto;
+  }
+
+  @media (min-width: 56.25em) {
     header {
-      grid-template-columns: 1fr auto auto;
-      column-gap: clamp(20px, 3.3vw, 48px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      column-gap: 20px;
       padding-block: 16px;
     }
 
@@ -67,13 +72,12 @@ import MotionToggle from './MotionToggle.astro';
       display: inline-flex;
     }
 
-    nav {
-      grid-column: auto;
+    ul {
+      column-gap: clamp(16px, 2vw, 28px);
     }
 
-    ul {
-      display: flex;
-      gap: clamp(16px, 2vw, 28px);
+    .motion {
+      padding-left: 12px;
     }
   }
 </style>

@@ -83,6 +83,12 @@ const { problem, contribution, decisions, outcome, technologies, links } = Astro
     background: var(--fg);
   }
 
+  @media (forced-colors: active) {
+    .side > div li::before {
+      forced-color-adjust: none;
+    }
+  }
+
   .links {
     display: flex;
     flex-wrap: wrap;
@@ -96,7 +102,7 @@ const { problem, contribution, decisions, outcome, technologies, links } = Astro
     font-weight: 600;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 56.25em) {
     .side {
       grid-column: span 6;
     }
