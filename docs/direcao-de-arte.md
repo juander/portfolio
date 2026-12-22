@@ -96,6 +96,7 @@ Formação em duas linhas. E-mail em corpo grande como link `mailto:` com botão
 | Marcas | contínuo | linear |
 
 - **Títulos de seção**: abrem de `wdth` 50 até a largura natural conforme entram na tela, só com CSS (`animation-timeline: view()` dentro de `@supports`), caixa de altura fixa, sem empurrar layout. É a única animação ligada à rolagem.
+- **Links do menu** rolam até a seção (`scroll-behavior`, só CSS). Com o movimento pausado ou reduzido, vão direto. A rolagem do visitante continua nativa.
 - `transform` e `opacity` para o resto. Largura de fonte só em caixas contidas (`contain: layout paint`).
 - Loops param fora da tela (IntersectionObserver) e com a aba oculta. Botão global "Pausar movimento" (WCAG 2.2.2), com estado lembrado.
 - `prefers-reduced-motion: reduce`: nenhum loop; cada demonstração mostra o estado final imediatamente, com a mesma informação.

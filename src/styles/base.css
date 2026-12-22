@@ -13,6 +13,13 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Os links do menu rolam até a seção. Com o movimento pausado ou reduzido, vão direto. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]) {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background: var(--paper);
   color: var(--ink);

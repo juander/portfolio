@@ -15,7 +15,7 @@ const noOverflow = (page: Page) =>
 const scrollThrough = async (page: Page) => {
   const height = await page.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y < height; y += 1200) {
-    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
     await page.waitForTimeout(40);
   }
 };
@@ -240,6 +240,60 @@ test('o contato repete as seções e leva de volta ao topo', async ({ page }) =>
   );
   await footer.getByRole('link', { name: 'Voltar ao topo' }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
+});
+
+/** Clica no link e devolve as posições de rolagem distintas, quadro a quadro, até a página parar. */
+const scrollPath = async (page: Page, link: Locator) => {
+  const path = page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const seen = [scrollY];
+        let still = 0;
+        const watch = () => {
+          if (scrollY === seen.at(-1)) still += seen.length > 1 ? 1 : 0;
+          else {
+            seen.push(scrollY);
+            still = 0;
+          }
+          if (still > 20) resolve(seen);
+          else requestAnimationFrame(watch);
+        };
+        requestAnimationFrame(watch);
+      }),
+  );
+  await link.click();
+  return path;
+};
+
+test('o menu rola até a seção em vez de saltar, na ida e na volta', async ({ page }) => {
+  await page.goto('/');
+  const down = await scrollPath(page, page.locator('header nav').getByRole('link', { name: 'Projetos' }));
+  expect(down.length).toBeGreaterThan(10);
+  expect(down).toEqual([...down].sort((a, b) => a - b));
+  const top = await page.locator('#projetos').evaluate((section) => section.getBoundingClientRect().top);
+  expect(Math.abs(top)).toBeLessThan(2);
+
+  await page.locator('#contato').evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
+  const up = await scrollPath(page, page.getByRole('link', { name: 'Voltar ao topo' }));
+  expect(up.length).toBeGreaterThan(10);
+  expect(up.at(-1)).toBe(0);
+});
+
+test('com o movimento pausado, o menu vai direto à seção', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('header').getByRole('button', { name: 'Pausar movimento' }).click();
+  const path = await scrollPath(page, page.locator('header nav').getByRole('link', { name: 'Projetos' }));
+  expect(path).toHaveLength(2);
+});
+
+test.describe('movimento reduzido no sistema', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('o menu vai direto à seção', async ({ page }) => {
+    await page.goto('/');
+    const path = await scrollPath(page, page.locator('header nav').getByRole('link', { name: 'Projetos' }));
+    expect(path).toHaveLength(2);
+  });
 });
 
 test('a navegação leva a cada seção', async ({ page }) => {
