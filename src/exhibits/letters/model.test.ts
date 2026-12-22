@@ -10,8 +10,8 @@ import {
   place,
   settledMarks,
   targetsFor,
-  whereItJams,
 } from './model';
+import { whereItJams } from './text';
 
 const arrangements = [
   ['uma linha', WIDE],
@@ -92,6 +92,6 @@ it('muda o gargalo conforme o ponteiro', () => {
 });
 
 it('distingue as duas letras “a” na frase', () => {
-  expect(whereItJams(WIDE, 1)).toBe('no “u”');
-  expect(whereItJams(WIDE, 5)).toBe('no “a” de Paes');
+  expect(whereItJams(WIDE, 1, 'pt')).toBe('no “u”');
+  expect(whereItJams(WIDE, 5, 'pt')).toBe('no “a” de Paes');
 });

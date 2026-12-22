@@ -23,6 +23,22 @@ for (const [name, viewport] of [
   });
 }
 
+test('axe sem violações em inglês e no impasse das travas', async ({ page }) => {
+  await page.goto('/en/');
+  await page.getByRole('button', { name: 'Advance the charge' }).dblclick();
+  await page.getByRole('button', { name: 'Advance the refund' }).click();
+  await page.getByRole('button', { name: 'Start over' }).last().click();
+  for (const name of ['charge', 'refund', 'charge', 'refund']) {
+    await page.getByRole('button', { name: `Advance the ${name}` }).click();
+  }
+  await expect(page.locator('flow-locks')).toHaveAttribute('data-jam', 'true');
+  await page.getByLabel('Cloud is down').check();
+  await page.getByRole('button', { name: 'Peak' }).click();
+  await page.getByRole('button', { name: 'Got stuck' }).click();
+  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  expect(violations).toEqual([]);
+});
+
 test('axe sem violações na página 404', async ({ page }) => {
   await page.goto('/nao-existe');
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();

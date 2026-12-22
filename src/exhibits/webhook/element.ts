@@ -1,11 +1,13 @@
 import { Exhibit, find } from '../../lib/dom';
-import { describe, explain, nextEvent, receive, resendLast, sample, type Delivery } from './model';
+import { nextEvent, receive, resendLast, sample, type Delivery } from './model';
+import { describe, text } from './text';
 
 const VISIBLE = 4;
 
 class FlowWebhook extends Exhibit {
   private readonly list = find<HTMLOListElement>(this, 'ol');
   private readonly caption = find<HTMLElement>(this, '.caption');
+  private readonly words = text[this.locale];
   private receiver = sample;
 
   protected start(signal: AbortSignal): void {
@@ -27,7 +29,9 @@ class FlowWebhook extends Exhibit {
     const delivery = this.receiver.deliveries.at(-1);
     if (delivery) this.list.prepend(this.row(delivery));
     while (this.list.children.length > VISIBLE) this.list.lastElementChild?.remove();
-    this.caption.textContent = `${delivery ? `Evento ${delivery.event} ${explain[delivery.outcome]}. ` : ''}${describe(this.receiver)}`;
+    const { event, outcomes } = this.words;
+    const last = delivery ? `${event} ${delivery.event} ${outcomes[delivery.outcome]}. ` : '';
+    this.caption.textContent = last + describe(this.receiver, this.locale);
   }
 
   /** Copia uma linha que veio do servidor, com os estilos dela. */
@@ -35,8 +39,8 @@ class FlowWebhook extends Exhibit {
     const row = find<HTMLElement>(this.list, 'li').cloneNode(true) as HTMLElement;
     row.dataset['new'] = '';
     row.dataset['outcome'] = outcome;
-    find(row, '.event').textContent = `Evento ${event}`;
-    find(row, '.outcome').textContent = explain[outcome];
+    find(row, '.event').textContent = `${this.words.event} ${event}`;
+    find(row, '.outcome').textContent = this.words.outcomes[outcome];
     return row;
   }
 }

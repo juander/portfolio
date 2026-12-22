@@ -5,7 +5,6 @@ import {
   DEMAND,
   MAX_CAPACITY,
   TRANSITION,
-  describe,
   evaluate,
   gatesFor,
   paceAt,
@@ -13,6 +12,7 @@ import {
   stations,
   type Layout,
 } from './model';
+import { describe } from './text';
 
 const base = evaluate(null);
 const others = stations.map((_, index) => index).filter((index) => index !== base.bottleneck);
@@ -28,14 +28,16 @@ group('bancada do gargalo', () => {
     expect(after.throughput).toBe(base.throughput);
     expect(after.bottleneck).toBe(base.bottleneck);
     expect(after.growth[base.bottleneck]).toBeGreaterThanOrEqual(base.growth[base.bottleneck]!);
-    expect(describe(after)).toContain(`continua em ${base.throughput}`);
+    expect(describe(after, 'pt')).toContain(`continua em ${base.throughput}`);
   });
 
   it('reforçar o gargalo aumenta a vazão e muda o gargalo de lugar', () => {
     const after = evaluate(base.bottleneck);
     expect(after.throughput).toBeGreaterThan(base.throughput);
     expect(after.bottleneck).not.toBe(base.bottleneck);
-    expect(describe(after)).toBe('A vazão subiu de 4 para 6 por semana. Agora quem limita é a revisão.');
+    expect(describe(after, 'pt')).toBe(
+      'A vazão subiu de 4 para 6 por semana. Agora quem limita é a revisão.',
+    );
   });
 
   it('a primeira etapa dá conta do que entra: a fila de chegada não fica escondida', () => {

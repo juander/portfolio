@@ -1,4 +1,4 @@
-import type { Evidence } from './types';
+import type { Evidence } from '../types';
 
 export const aiIntro =
   'IA é uma parte do sistema, com custo, latência e falha como qualquer outra. Em cada item digo se está em produção, se é projeto meu ou se ainda estudo.';
@@ -10,6 +10,15 @@ export const aiEvidence: Evidence[] = [
     paragraphs: [
       'É o caso contado em Trabalho: a chamada ao provedor pode falhar ou estourar o tempo e, quando isso acontece, as etapas já feitas são compensadas.',
     ],
+  },
+  {
+    level: 'No trabalho',
+    title: 'O silêncio também é falha',
+    paragraphs: [
+      'Recurso de IA tem cota, custo e histórico, e rotinas automáticas conferem tudo isso de madrugada. A rotina que dá erro aparece no log. A que parou de rodar não aparece em lugar nenhum.',
+      'Escrevi um vigia que olha o que deveria ter acontecido, e não só os erros, e avisa a equipe por e-mail. O modelo abaixo é ilustrativo.',
+    ],
+    exhibit: 'watch',
   },
   {
     level: 'Projeto pessoal, em uso',

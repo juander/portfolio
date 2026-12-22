@@ -1,27 +1,31 @@
 ---
-import { describe, labelOf, runSaga, steps } from './model';
+import { langOf } from '../../lib/lang';
+import { STEPS, runSaga } from './model';
+import { describe, labelOf, text } from './text';
 
-const [initial = []] = runSaga(steps.length, null);
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
+const [initial = []] = runSaga(STEPS, null);
 ---
 
 <flow-saga>
   <ol>
-    {steps.map(({ label }, index) => (
+    {words.steps.map(({ label }, index) => (
       <li data-state="waiting">
-        <span>{label}</span> <span class="status">{labelOf(index, 'waiting')}</span>
+        <span>{label}</span> <span class="status">{labelOf(index, 'waiting', lang)}</span>
       </li>
     ))}
   </ol>
   <div class="actions" data-js>
     <button type="button" data-run="ok">
-      Executar
+      {words.run}
     </button>
     <button type="button" data-run="fail">
-      Executar com o provedor fora do ar
+      {words.runFailing}
     </button>
   </div>
   <p class="caption" aria-live="polite">
-    {describe(initial)}
+    {describe(initial, lang)}
   </p>
 </flow-saga>
 

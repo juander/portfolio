@@ -36,18 +36,6 @@ export function resendLast(receiver: Receiver): Receiver {
 export const nextEvent = (receiver: Receiver): number =>
   Math.max(0, ...receiver.deliveries.map(({ event }) => event)) + 1;
 
-export const explain: Record<Outcome, string> = {
-  processado: 'processado',
-  repetido: 'ignorado, já tinha sido processado',
-  recusado: 'recusado, assinatura inválida',
-};
-
-export function describe({ applied, deliveries }: Receiver): string {
-  const received = deliveries.length === 1 ? '1 evento recebido' : `${deliveries.length} eventos recebidos`;
-  const effects = applied.length === 1 ? '1 efeito aplicado' : `${applied.length} efeitos aplicados`;
-  return `${received}, ${effects}.`;
-}
-
 /** Estado inicial da demonstração: um evento de cada desfecho e, depois da recusa, a entrega legítima. */
 export const sample: Receiver = [
   { event: 1, signed: true },

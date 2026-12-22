@@ -1,0 +1,127 @@
+---
+import { langOf } from '../../lib/lang';
+import { outcomes, sample } from './model';
+import { describeAlert, describeWatch, text } from './text';
+
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
+---
+
+<flow-watch>
+  <ol aria-label={words.history}>
+    {sample.map((night) => (
+      <li class="night" data-night={night}>
+        <span class="sr-only">{words.nights[night]}</span>
+      </li>
+    ))}
+  </ol>
+  <dl aria-live="polite">
+    <div>
+      <dt>{words.errorAlert}</dt>
+      <dd data-alert>{describeAlert(sample, lang)}</dd>
+    </div>
+    <div>
+      <dt>{words.watcher}</dt>
+      <dd data-watcher>{describeWatch(sample, lang)}</dd>
+    </div>
+  </dl>
+  <div role="group" aria-labelledby="proxima-noite" data-js>
+    <p class="support" id="proxima-noite">
+      {words.next}
+    </p>
+    <div class="actions">
+      {outcomes.map((night) => (
+        <button type="button" data-next={night}>
+          <i class="night" data-night={night}></i>
+          {words.nights[night]}
+        </button>
+      ))}
+    </div>
+  </div>
+</flow-watch>
+
+<style>
+  flow-watch {
+    display: block;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  li {
+    height: 96px;
+  }
+
+  /* Quanto da rotina aconteceu: a altura cheia é uma execução completa. */
+  .night {
+    --done: 100%;
+    border: 2px solid currentcolor;
+    background: linear-gradient(to top, currentcolor var(--done), transparent var(--done));
+  }
+
+  .night[data-night='partial'] {
+    --done: 65%;
+  }
+
+  .night[data-night='stuck'] {
+    --done: 30%;
+    border-top-style: dashed;
+  }
+
+  .night[data-night='missing'] {
+    --done: 0%;
+    border-style: dashed;
+  }
+
+  .night[data-night='error'] {
+    background: repeating-linear-gradient(135deg, currentcolor 0 3px, transparent 3px 8px);
+  }
+
+  dl {
+    display: grid;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  dt {
+    font-size: var(--size-support);
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  [role='group'] {
+    margin-top: 24px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  i {
+    width: 14px;
+    height: 20px;
+  }
+
+  @media (min-width: 45em) {
+    dl {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gutter);
+    }
+  }
+</style>

@@ -9,7 +9,6 @@ import {
   PITCH,
   TRANSITION,
   blockWidth,
-  describe,
   evaluate,
   gatesFor,
   locate,
@@ -17,6 +16,7 @@ import {
   settledFlow,
   type Layout,
 } from './model';
+import { describe } from './text';
 
 const APPROACH = 0.12;
 const initial = evaluate(null);
@@ -66,7 +66,7 @@ class FlowBench extends Exhibit {
   private reinforce(index: number | null): void {
     const queueHadMoved = this.state.bottleneck !== initial.bottleneck;
     this.state = evaluate(index);
-    this.result.textContent = describe(this.state);
+    this.result.textContent = describe(this.state, this.locale);
     this.reset.disabled = index === null;
     this.items.forEach(({ item, capacity, button }, i) => {
       const value = this.state.capacities[i] ?? 0;

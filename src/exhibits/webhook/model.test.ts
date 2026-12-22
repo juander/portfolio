@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { describe, emptyReceiver, nextEvent, receive, resendLast } from './model';
+import { emptyReceiver, nextEvent, receive, resendLast } from './model';
+import { describe } from './text';
 
 it('nunca processa o mesmo evento duas vezes, em qualquer sequência de entregas', () => {
   let seed = 11;
@@ -22,7 +23,7 @@ it('numera os eventos e resume o que aconteceu', () => {
   let receiver = receive(emptyReceiver, 1, true);
   receiver = receive(receiver, 1, true);
   expect(nextEvent(receiver)).toBe(2);
-  expect(describe(receiver)).toBe('2 eventos recebidos, 1 efeito aplicado.');
+  expect(describe(receiver, 'pt')).toBe('2 eventos recebidos, 1 efeito aplicado.');
 });
 
 it('reenviar repete o último envio como ele foi, inclusive a assinatura', () => {

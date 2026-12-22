@@ -1,19 +1,28 @@
 ---
-import { nav, site } from '../content';
+import { contentFor } from '../content';
+import { langOf, languages } from '../lib/lang';
 import MotionToggle from './MotionToggle.astro';
+
+const { nav, site, ui } = contentFor(Astro.currentLocale);
+const other = languages[langOf(Astro.currentLocale) === 'pt' ? 'en' : 'pt'];
 ---
 
 <header class="page" id="topo">
   <a class="brand" href="#conteudo">
     {site.name}
   </a>
-  <nav aria-label="Seções">
+  <nav aria-label={ui.sections}>
     <ul>
       {nav.map(({ id, label }) => (
         <li>
           <a href={`#${id}`}>{label}</a>
         </li>
       ))}
+      <li class="language">
+        <a href={other.path} lang={other.tag} hreflang={other.tag}>
+          {other.name}
+        </a>
+      </li>
       <li class="motion">
         <MotionToggle />
       </li>
@@ -56,6 +65,17 @@ import MotionToggle from './MotionToggle.astro';
 
   .motion {
     margin-left: auto;
+  }
+
+  /* No celular fica só o verbo na tela; o nome completo continua para leitores de tela. */
+  @media (max-width: 56.24em) {
+    .motion :global(.object) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
 
   @media (min-width: 56.25em) {

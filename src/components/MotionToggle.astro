@@ -1,5 +1,13 @@
-<motion-toggle data-js hidden>
-  <button type="button">Pausar movimento</button>
+---
+import { contentFor } from '../content';
+
+const { ui } = contentFor(Astro.currentLocale);
+---
+
+<motion-toggle data-js hidden data-pause={ui.pause} data-resume={ui.resume}>
+  <button type="button">
+    <span data-verb>{ui.pause}</span> <span class="object">{ui.motion}</span>
+  </button>
 </motion-toggle>
 
 <style>

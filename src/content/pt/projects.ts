@@ -1,4 +1,4 @@
-import type { Project, Topology } from './types';
+import type { Project, Topology } from '../types';
 
 export const projects: Project[] = [
   {

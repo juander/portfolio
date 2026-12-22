@@ -1,12 +1,24 @@
 ---
-import { experiences, nav, workIntro, type ExhibitId } from '../content';
+import { contentFor, type ExhibitId } from '../content';
+import Lanes from '../exhibits/lanes/Lanes.astro';
+import Locks from '../exhibits/locks/Locks.astro';
+import Overflow from '../exhibits/overflow/Overflow.astro';
 import Saga from '../exhibits/saga/Saga.astro';
 import Strangler from '../exhibits/strangler/Strangler.astro';
 import Webhook from '../exhibits/webhook/Webhook.astro';
+import { langOf } from '../lib/lang';
 import { enumerate } from '../lib/text';
 import SectionTitle from './SectionTitle.astro';
 
-const exhibits: Record<ExhibitId, typeof Saga> = { saga: Saga, strangler: Strangler, webhook: Webhook };
+const exhibits: Record<ExhibitId, typeof Saga> = {
+  saga: Saga,
+  strangler: Strangler,
+  webhook: Webhook,
+  lanes: Lanes,
+  overflow: Overflow,
+  locks: Locks,
+};
+const { experiences, nav, workIntro } = contentFor(Astro.currentLocale);
 const title = nav.find(({ id }) => id === 'trabalho')?.label ?? '';
 ---
 
@@ -63,7 +75,9 @@ const title = nav.find(({ id }) => id === 'trabalho')?.label ?? '';
             ))}
         </div>
 
-        {technologies.length > 0 && <p class="tools support muted">{enumerate(technologies)}.</p>}
+        {technologies.length > 0 && (
+          <p class="tools support muted">{enumerate(technologies, langOf(Astro.currentLocale))}.</p>
+        )}
       </article>
     ))}
   </div>

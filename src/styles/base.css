@@ -98,6 +98,70 @@ button:disabled {
   cursor: default;
 }
 
+/* Controle deslizante das demonstrações: o rótulo envolve o campo. */
+.slider {
+  display: block;
+  font-size: var(--size-support);
+  font-weight: 500;
+}
+
+.slider input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slider input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--fg);
+}
+
+.slider input::-moz-range-track {
+  height: 2px;
+  background: var(--fg);
+}
+
+.slider input::-webkit-slider-thumb {
+  width: 16px;
+  height: 32px;
+  margin-top: -15px;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--fg);
+}
+
+.slider input::-moz-range-thumb {
+  width: 16px;
+  height: 32px;
+  border: 0;
+  border-radius: 0;
+  background: var(--fg);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: var(--size-support);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.check input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--fg);
+}
+
 .page {
   width: min(100% - 2 * var(--margin), var(--page));
   margin-inline: auto;
@@ -174,9 +238,13 @@ button:disabled {
 @media (forced-colors: active) {
   button,
   flow-bench,
+  flow-lanes,
+  flow-locks,
+  flow-overflow,
   flow-saga,
   flow-strangler,
   flow-topology,
+  flow-watch,
   flow-webhook {
     forced-color-adjust: none;
   }

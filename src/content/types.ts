@@ -16,6 +16,29 @@ export interface NavItem {
   label: string;
 }
 
+/** Textos de interface que não pertencem a uma demonstração. */
+export interface Ui {
+  skip: string;
+  presentation: string;
+  sections: string;
+  sectionsAtEnd: string;
+  backToTop: string;
+  /** O botão junta o verbo e o complemento: "Pausar movimento". */
+  pause: string;
+  resume: string;
+  motion: string;
+  copyEmail: string;
+  emailCopied: string;
+  emailSelected: string;
+  problem: string;
+  contribution: string;
+  outcome: string;
+  decisions: string;
+  openProject: string;
+  closeProject: string;
+  education: string;
+}
+
 export interface Intro {
   lead: string;
   body: string;
@@ -32,7 +55,7 @@ export interface Method {
 }
 
 /** Demonstrações interativas que podem acompanhar um fato da experiência. */
-export type ExhibitId = 'strangler' | 'saga' | 'webhook';
+export type ExhibitId = 'strangler' | 'saga' | 'webhook' | 'lanes' | 'overflow' | 'locks';
 
 export interface Highlight {
   title: string;
@@ -95,6 +118,7 @@ export interface Evidence {
   level: string;
   title: string;
   paragraphs: string[];
+  exhibit?: 'watch';
   links?: ProjectLink[];
 }
 
@@ -109,4 +133,22 @@ export interface Education {
   institution: string;
   period: string;
   notes: string[];
+}
+
+/** Tudo o que a página diz em um idioma. */
+export interface Content {
+  site: Site;
+  nav: NavItem[];
+  ui: Ui;
+  intro: Intro;
+  method: Method;
+  workIntro: string;
+  experiences: Experience[];
+  aiIntro: string;
+  aiEvidence: Evidence[];
+  projects: Project[];
+  fitcoreTopology: Topology;
+  fundamentalsIntro: string;
+  fundamentals: Fundamental[];
+  education: Education;
 }

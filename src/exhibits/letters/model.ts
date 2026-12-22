@@ -128,12 +128,6 @@ export function bottleneckOf(widths: readonly number[]): number {
   return widths.indexOf(Math.min(...widths));
 }
 
-export function whereItJams({ letters }: Arrangement, index: number): string {
-  const { glyph, word } = letters[index] as Letter;
-  const repeated = letters.filter((letter) => letter.glyph === glyph).length > 1;
-  return `no “${glyph}”${repeated ? ` de ${word}` : ''}`;
-}
-
 /* Marcas */
 
 /** Folga de cada lado da linha, para as marcas entrarem e saírem fora da tela. */

@@ -1,28 +1,36 @@
 ---
-import { describe, explain, sample } from './model';
+import { langOf } from '../../lib/lang';
+import { sample } from './model';
+import { describe, text } from './text';
+
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
 ---
 
 <flow-webhook>
   <ol>
     {sample.deliveries.toReversed().map(({ event, outcome }) => (
       <li data-outcome={outcome}>
-        <span class="event tabular">Evento {event}</span> <span class="outcome">{explain[outcome]}</span>
+        <span class="event tabular">
+          {words.event} {event}
+        </span>{' '}
+        <span class="outcome">{words.outcomes[outcome]}</span>
       </li>
     ))}
   </ol>
   <div class="actions" data-js>
     <button type="button" data-send="new">
-      Enviar evento novo
+      {words.sendNew}
     </button>
     <button type="button" data-send="again">
-      Reenviar o último
+      {words.sendAgain}
     </button>
     <button type="button" data-send="forged">
-      Enviar com assinatura inválida
+      {words.sendForged}
     </button>
   </div>
   <p class="caption tabular" aria-live="polite">
-    {describe(sample)}
+    {describe(sample, lang)}
   </p>
 </flow-webhook>
 

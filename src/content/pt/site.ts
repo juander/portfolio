@@ -1,4 +1,4 @@
-import type { NavItem, Site } from './types';
+import type { NavItem, Site, Ui } from '../types';
 
 export const site: Site = {
   name: 'Juan Paes',
@@ -15,8 +15,29 @@ export const site: Site = {
 export const nav: NavItem[] = [
   { id: 'metodo', label: 'Método' },
   { id: 'trabalho', label: 'Trabalho' },
-  { id: 'projetos', label: 'Projetos' },
   { id: 'ia', label: 'IA e agentes' },
+  { id: 'projetos', label: 'Projetos' },
   { id: 'fundamentos', label: 'Fundamentos' },
   { id: 'contato', label: 'Contato' },
 ];
+
+export const ui: Ui = {
+  skip: 'Ir para o conteúdo',
+  presentation: 'Apresentação',
+  sections: 'Seções',
+  sectionsAtEnd: 'Seções, no fim da página',
+  backToTop: 'Voltar ao topo',
+  pause: 'Pausar',
+  resume: 'Retomar',
+  motion: 'movimento',
+  copyEmail: 'Copiar e-mail',
+  emailCopied: 'E-mail copiado',
+  emailSelected: 'E-mail selecionado, é só copiar',
+  problem: 'Problema',
+  contribution: 'O que fiz',
+  outcome: 'Resultado',
+  decisions: 'Decisões',
+  openProject: 'Ver decisões',
+  closeProject: 'Fechar',
+  education: 'Formação',
+};

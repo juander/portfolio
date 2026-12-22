@@ -8,14 +8,6 @@ export function homeOf(part: number, migrated: number): Home {
   return part < migrated ? 'novo' : 'legado';
 }
 
-export function describe(migrated: number): string {
-  const legacy = PARTS - migrated;
-  if (migrated === 0) return `Nada migrado. O legado atende as ${PARTS} partes.`;
-  if (legacy === 0) return `As ${PARTS} partes migradas. O legado pode ser desligado.`;
-  const done = migrated === 1 ? `1 de ${PARTS} partes migrada` : `${migrated} de ${PARTS} partes migradas`;
-  return `${done}. O legado ainda atende ${legacy}.`;
-}
-
 /* Desenho. As medidas são frações da cena, as mesmas do CSS. */
 
 export const LANES_PER_PART = 3;

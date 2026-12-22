@@ -16,19 +16,19 @@ npm run dev        # desenvolvimento
 npm run build      # gera dist/
 npm run preview    # serve dist/
 npm run verify     # tipos, lint, testes de unidade e de ponta a ponta
-npm run og         # refaz public/og.png a partir da abertura do site
+npm run og         # refaz public/og.png e public/og-en.png a partir da abertura do site
 ```
 
 ## Onde fica cada coisa
 
-| Pasta             | O que tem                                                                                                                           |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `src/content/`    | Todo o texto, tipado por `types.ts`. Para mudar conteúdo, edite só aqui.                                                            |
-| `src/components/` | Seções da página                                                                                                                    |
-| `src/exhibits/`   | Demonstrações. Em cada uma, `model.ts` é a regra pura e testada, `element.ts` só desenha e o `.astro` traz o estado inicial no HTML |
-| `src/lib/`        | Fluxo de marcas, controle de movimento e utilitários                                                                                |
-| `tests/`          | Testes de ponta a ponta e de acessibilidade                                                                                         |
-| `public/_headers` | CSP, cabeçalhos de segurança e cache do Cloudflare Pages                                                                            |
+| Pasta             | O que tem                                                                                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/content/`    | Todo o texto, em `pt/` e `en/`, com a mesma forma (`types.ts`). Mudou um idioma, mude o outro.                                                                                |
+| `src/components/` | Seções da página                                                                                                                                                              |
+| `src/exhibits/`   | Demonstrações. Em cada uma, `model.ts` é a regra pura e testada, `text.ts` tem as frases nos dois idiomas, `element.ts` só desenha e o `.astro` traz o estado inicial no HTML |
+| `src/lib/`        | Fluxo de marcas, controle de movimento e utilitários                                                                                                                          |
+| `tests/`          | Testes de ponta a ponta e de acessibilidade                                                                                                                                   |
+| `public/_headers` | CSP, cabeçalhos de segurança e cache do Cloudflare Pages                                                                                                                      |
 
 A direção de arte está em [`docs/direcao-de-arte.md`](docs/direcao-de-arte.md).
 
@@ -49,5 +49,5 @@ Depois, confira o que está no ar:
 BASE_URL=https://juanpaes.pages.dev npm run test:e2e
 ```
 
-O endereço canônico, o sitemap e a imagem de compartilhamento usam `url` em `src/content/site.ts`. Ao mudar de
+O endereço canônico, o sitemap e a imagem de compartilhamento usam `url` em `src/content/pt/site.ts` e `src/content/en/site.ts`. Ao mudar de
 domínio, atualize esse campo.

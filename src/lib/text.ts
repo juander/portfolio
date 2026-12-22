@@ -1,3 +1,4 @@
-const list = new Intl.ListFormat('pt-BR');
+import { languages, type Lang } from './lang';
 
-export const enumerate = (items: readonly string[]): string => list.format(items);
+export const enumerate = (items: readonly string[], lang: Lang): string =>
+  new Intl.ListFormat(languages[lang].tag).format(items);

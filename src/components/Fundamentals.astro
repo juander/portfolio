@@ -1,7 +1,8 @@
 ---
-import { education, fundamentals, fundamentalsIntro, nav } from '../content';
+import { contentFor } from '../content';
 import SectionTitle from './SectionTitle.astro';
 
+const { education, fundamentals, fundamentalsIntro, nav, ui } = contentFor(Astro.currentLocale);
 const title = nav.find(({ id }) => id === 'fundamentos')?.label ?? '';
 ---
 
@@ -19,7 +20,7 @@ const title = nav.find(({ id }) => id === 'fundamentos')?.label ?? '';
     </dl>
 
     <div class="education grid">
-      <h3 class="subtitle">Formação</h3>
+      <h3 class="subtitle">{ui.education}</h3>
       <div class="flow-text">
         <p>
           <strong>{education.course}</strong>

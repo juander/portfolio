@@ -1,0 +1,108 @@
+---
+import { langOf } from '../../lib/lang';
+import { CLOUD, LOCAL, sample } from './model';
+import { describe, text } from './text';
+
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
+const rows = [
+  { id: 'local', label: words.local, cells: LOCAL, busy: sample.local },
+  { id: 'cloud', label: words.cloud, cells: CLOUD, busy: sample.cloud },
+  { id: 'waiting', label: words.waiting, cells: 12, busy: sample.waiting },
+];
+---
+
+<flow-overflow data-open="false">
+  <div class="scene" aria-hidden="true">
+    {rows.map(({ id, label, cells, busy }) => (
+      <div data-row={id}>
+        <p class="support">{label}</p>
+        <div class="cells">
+          {Array.from({ length: cells }, (_, index) => (
+            <i data-state={index < busy ? 'busy' : 'free'}></i>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="caption tabular" aria-live="polite">
+    {describe(sample, lang)}
+  </p>
+  <label class="check" data-js>
+    <input type="checkbox" />
+    {words.down}
+  </label>
+  <div class="actions" data-js>
+    <button type="button" data-send="peak">
+      {words.send.peak}
+    </button>
+    <button type="button" data-send="calm">
+      {words.send.calm}
+    </button>
+  </div>
+</flow-overflow>
+
+<style>
+  flow-overflow {
+    display: block;
+  }
+
+  .scene {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px var(--gutter);
+  }
+
+  [data-row='waiting'] {
+    grid-column: 1 / -1;
+  }
+
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  [data-row='waiting'] .cells {
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  i {
+    height: 72px;
+    border: 1px solid var(--edge);
+    transition: background-color var(--state) var(--ease-out);
+  }
+
+  [data-row='waiting'] i {
+    height: 28px;
+  }
+
+  [data-state='busy'] {
+    border-color: var(--fg);
+    background: var(--fg);
+  }
+
+  [data-state='failed'] {
+    border: 2px solid var(--fg);
+    background: repeating-linear-gradient(135deg, var(--fg) 0 3px, transparent 3px 9px);
+  }
+
+  /* Circuito aberto: a nuvem sai do caminho. */
+  [data-open='true'] [data-row='cloud'] i {
+    border-style: dashed;
+  }
+
+  .caption {
+    min-height: 3.1em;
+    margin-top: 16px;
+    font-weight: 600;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+</style>

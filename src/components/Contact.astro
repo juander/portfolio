@@ -1,7 +1,8 @@
 ---
-import { nav, site } from '../content';
+import { contentFor } from '../content';
 import SectionTitle from './SectionTitle.astro';
 
+const { nav, site, ui } = contentFor(Astro.currentLocale);
 const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
 ---
 
@@ -12,8 +13,13 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
       {site.email}
     </a>
     <div class="ways">
-      <copy-email data-js data-email={site.email}>
-        <button type="button">Copiar e-mail</button>
+      <copy-email
+        data-js
+        data-email={site.email}
+        data-copied={ui.emailCopied}
+        data-selected={ui.emailSelected}
+      >
+        <button type="button">{ui.copyEmail}</button>
         <span class="sr-only" role="status"></span>
       </copy-email>
       <a href={site.linkedin} rel="me">
@@ -23,7 +29,7 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
         GitHub
       </a>
     </div>
-    <nav class="support" aria-label="Seções, no fim da página">
+    <nav class="support" aria-label={ui.sectionsAtEnd}>
       <ul>
         {nav.map(({ id, label }) => (
           <li>
@@ -31,7 +37,7 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
           </li>
         ))}
         <li class="top">
-          <a href="#topo">Voltar ao topo</a>
+          <a href="#topo">{ui.backToTop}</a>
         </li>
       </ul>
     </nav>

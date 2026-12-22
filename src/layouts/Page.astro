@@ -4,7 +4,8 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import anybody from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
-import { site } from '../content';
+import { contentFor } from '../content';
+import { langOf, languages } from '../lib/lang';
 
 interface Props {
   title?: string;
@@ -12,9 +13,11 @@ interface Props {
   hidden?: boolean;
 }
 
+const { site } = contentFor(Astro.currentLocale);
+const language = languages[langOf(Astro.currentLocale)];
 const { title = site.title, hidden = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const image = new URL('/og.png', Astro.site);
+const image = new URL(language.image, Astro.site);
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -28,18 +31,27 @@ const person = {
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang={language.tag}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={site.description} />
-    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {hidden ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonical} />
+        {Object.values(languages).map(({ tag, path }) => (
+          <link rel="alternate" hreflang={tag} href={new URL(path, Astro.site)} />
+        ))}
+      </>
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={anybody} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale" content={language.ogLocale} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={site.description} />

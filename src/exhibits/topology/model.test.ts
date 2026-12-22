@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { fitcoreTopology } from '../../content';
+import { contentFor } from '../../content';
+
 import { TALL, WIDE, placeNodes, pointAlong, routeEdges } from './model';
 
+const { fitcoreTopology } = contentFor('pt');
 const ids = new Set(fitcoreTopology.nodes.map(({ id }) => id));
 
 it('todo evento sai de um nó existente e chega a nós existentes', () => {

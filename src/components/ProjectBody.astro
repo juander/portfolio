@@ -1,41 +1,43 @@
 ---
-import type { Project } from '../content';
+import { contentFor, type Project } from '../content';
+import { langOf } from '../lib/lang';
 import { enumerate } from '../lib/text';
 
 interface Props {
   project: Project;
 }
 
+const { ui } = contentFor(Astro.currentLocale);
 const { problem, contribution, decisions, outcome, technologies, links } = Astro.props.project;
 ---
 
 <div class="grid body">
   <div class="side">
     <div>
-      <h4>Problema</h4>
+      <h4>{ui.problem}</h4>
       <p>{problem}</p>
     </div>
     <div>
-      <h4>O que fiz</h4>
+      <h4>{ui.contribution}</h4>
       <p>{contribution}</p>
     </div>
     {outcome && (
       <div>
-        <h4>Resultado</h4>
+        <h4>{ui.outcome}</h4>
         <p>{outcome}</p>
       </div>
     )}
   </div>
   <div class="side">
     <div>
-      <h4>Decisões</h4>
+      <h4>{ui.decisions}</h4>
       <ul>
         {decisions.map((decision) => (
           <li>{decision}</li>
         ))}
       </ul>
     </div>
-    <p class="support muted">{enumerate(technologies)}.</p>
+    <p class="support muted">{enumerate(technologies, langOf(Astro.currentLocale))}.</p>
     <ul class="links">
       {links.map(({ label, href }) => (
         <li>

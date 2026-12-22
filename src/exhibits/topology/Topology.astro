@@ -1,11 +1,14 @@
 ---
 import type { Topology } from '../../content';
+import { langOf } from '../../lib/lang';
 import { TALL, WIDE, placeNodes, routeEdges } from './model';
+import { text } from './text';
 
 interface Props {
   topology: Topology;
 }
 
+const words = text[langOf(Astro.currentLocale)];
 const { topology } = Astro.props;
 const { nodes, events } = topology;
 const [selected] = events;
@@ -23,7 +26,7 @@ const versions = [
 <flow-topology data-events={JSON.stringify(events)}>
   <div class="picker">
     <fieldset data-js>
-      <legend class="support muted">Escolha um evento</legend>
+      <legend class="support muted">{words.choose}</legend>
       {events.map(({ id, label }) => (
         <label>
           <input type="radio" name="evento" value={id} checked={id === selected.id} />
@@ -69,22 +72,26 @@ const versions = [
     ))}
     <p class="legend support muted">
       <span>
-        <i class="publisher"></i>publica
+        <i class="publisher"></i>
+        {words.publishes}
       </span>
       <span>
-        <i class="consumer"></i>recebe
+        <i class="consumer"></i>
+        {words.receives}
       </span>
       <span>
-        <i class="idle"></i>troca eventos, mas não este
+        <i class="idle"></i>
+        {words.idle}
       </span>
       <span>
-        <i class="silent"></i>não troca eventos
+        <i class="silent"></i>
+        {words.silent}
       </span>
     </p>
   </div>
 
   <details>
-    <summary>As partes do sistema e os eventos, em texto</summary>
+    <summary>{words.written}</summary>
     <div class="written">
       <dl>
         {nodes.map(({ label, language, note }) => (

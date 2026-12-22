@@ -1,9 +1,10 @@
 ---
-import { fitcoreTopology, nav, projects } from '../content';
+import { contentFor } from '../content';
 import Topology from '../exhibits/topology/Topology.astro';
 import ProjectBody from './ProjectBody.astro';
 import SectionTitle from './SectionTitle.astro';
 
+const { fitcoreTopology, nav, projects, ui } = contentFor(Astro.currentLocale);
 const title = nav.find(({ id }) => id === 'projetos')?.label ?? '';
 const [featured, ...others] = projects;
 
@@ -39,7 +40,10 @@ const openWidth = (name: string) => `${Math.min(100, Math.round(11.3 / (name.len
               <span class="support muted">
                 {project.kind}, {project.period}.
               </span>
-              <span class="toggle support" />
+              <span class="toggle support">
+                <span class="when-closed">{ui.openProject}</span>
+                <span class="when-open">{ui.closeProject}</span>
+              </span>
             </span>
           </summary>
           <div class="content">
@@ -123,12 +127,13 @@ const openWidth = (name: string) => `${Math.min(100, Math.round(11.3 / (name.len
     text-underline-offset: 0.2em;
   }
 
-  .toggle::before {
-    content: 'Ver decisões';
+  .when-open,
+  details[open] .when-closed {
+    display: none;
   }
 
-  details[open] .toggle::before {
-    content: 'Fechar';
+  details[open] .when-open {
+    display: inline;
   }
 
   .content {

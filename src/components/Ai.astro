@@ -1,17 +1,19 @@
 ---
-import { aiEvidence, aiIntro, nav } from '../content';
+import { contentFor } from '../content';
+import Watch from '../exhibits/watch/Watch.astro';
 import SectionTitle from './SectionTitle.astro';
 
+const { aiEvidence, aiIntro, nav } = contentFor(Astro.currentLocale);
 const title = nav.find(({ id }) => id === 'ia')?.label ?? '';
 ---
 
-<section class="section" id="ia" data-tone="paper">
+<section class="section" id="ia" data-tone="ink">
   <div class="page">
     <SectionTitle text={title} />
     <div class="grid">
       <p class="intro section-intro">{aiIntro}</p>
     </div>
-    {aiEvidence.map(({ level, title, paragraphs, links }) => (
+    {aiEvidence.map(({ level, title, paragraphs, exhibit, links }) => (
       <article class="grid">
         <h3 class="subtitle">{title}</h3>
         <div class="flow-text">
@@ -19,6 +21,11 @@ const title = nav.find(({ id }) => id === 'ia')?.label ?? '';
           {paragraphs.map((text) => (
             <p>{text}</p>
           ))}
+          {exhibit === 'watch' && (
+            <div class="exhibit">
+              <Watch />
+            </div>
+          )}
           {links?.map(({ label, href }) => (
             <a href={href}>{label}</a>
           ))}
@@ -37,6 +44,10 @@ const title = nav.find(({ id }) => id === 'ia')?.label ?? '';
 
   .level {
     font-weight: 600;
+  }
+
+  .exhibit {
+    margin-top: 32px;
   }
 
   a {

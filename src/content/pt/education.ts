@@ -1,4 +1,4 @@
-import type { Education, Fundamental } from './types';
+import type { Education, Fundamental } from '../types';
 
 export const fundamentalsIntro =
   'Esta é a base que estudo na graduação e, quando já aconteceu, onde ela apareceu fora da sala.';
@@ -6,15 +6,15 @@ export const fundamentalsIntro =
 export const fundamentals: Fundamental[] = [
   {
     name: 'Arquitetura de Software',
-    where: 'Strangler Fig, Saga e Repository no trabalho.',
+    where: 'Strangler Fig, Saga, Circuit Breaker e Repository no trabalho.',
   },
   {
     name: 'Sistemas Operacionais',
-    where: 'Primeira leitura lenta no Ext4, em diretórios com mais de um milhão de arquivos.',
+    where: 'Divisão de vagas entre tarefas, travas que o kernel solta quando o processo morre e leitura lenta no Ext4 com mais de um milhão de arquivos.',
   },
   {
     name: 'Redes',
-    where: 'A mesma votação escrita em TCP e em UDP, para medir perda e bloqueio.',
+    where: 'Webhooks assinados e prazo de resposta entre serviços, no trabalho. A mesma votação em TCP e em UDP, para medir perda e bloqueio.',
   },
   {
     name: 'Sistemas Distribuídos',
@@ -22,7 +22,7 @@ export const fundamentals: Fundamental[] = [
   },
   {
     name: 'Banco de Dados',
-    where: 'Ranking, chat e trava com Redis.',
+    where: 'Ordem de travas em transações simultâneas no MariaDB. Ranking, chat e trava com Redis.',
   },
   {
     name: 'Matemática Discreta',

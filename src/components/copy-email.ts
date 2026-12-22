@@ -24,11 +24,11 @@ class CopyEmail extends Exhibit {
       async () => {
         try {
           await navigator.clipboard.writeText(this.dataset['email'] ?? '');
-          show('E-mail copiado');
+          show(this.dataset['copied'] ?? '');
         } catch {
           // Sem permissão, ou fora de HTTPS: deixa o endereço selecionado para a pessoa copiar.
           getSelection()?.selectAllChildren(find(document, '.email'));
-          show('E-mail selecionado, é só copiar');
+          show(this.dataset['selected'] ?? '');
         }
       },
       { signal },

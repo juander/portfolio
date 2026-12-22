@@ -1,11 +1,15 @@
 ---
 import MotionToggle from '../../components/MotionToggle.astro';
-import { MAX_CAPACITY, describe, evaluate, stations } from './model';
+import { langOf, languages } from '../../lib/lang';
+import { MAX_CAPACITY, evaluate, stations } from './model';
+import { describe, text } from './text';
 
 interface Props {
   note: string;
 }
 
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
 const state = evaluate(null);
 const patternId = 'fila-da-bancada';
 ---
@@ -13,19 +17,20 @@ const patternId = 'fila-da-bancada';
 <flow-bench>
   <div class="verdict">
     <p class="result page" aria-live="polite">
-      {describe(state)}
+      {describe(state, lang)}
     </p>
   </div>
 
   <div class="line">
     <ol class="page">
-      {stations.map(({ id, label }, index) => {
+      {stations.map(({ id }, index) => {
+        const { label } = words.stations[id];
         const capacity = state.capacities[index] ?? 0;
         return (
           <li data-jam={index === state.bottleneck} style={{ '--capacity': capacity / MAX_CAPACITY }}>
             <p class="name">{label}</p>
             <p class="capacity support tabular">
-              até <span data-capacity>{capacity}</span> por semana
+              {words.capacity[0]} <span data-capacity>{capacity}</span> {words.capacity[1]}
             </p>
             <div class="strip">
               <svg
@@ -42,10 +47,10 @@ const patternId = 'fila-da-bancada';
                 <rect width="100%" height="100%" fill={`url(#${patternId}-${id})`} />
               </svg>
               <div class="block" />
-              <span class="jam">gargalo</span>
+              <span class="jam">{words.jam}</span>
             </div>
             <button type="button" aria-pressed="false" data-js>
-              Reforçar <span class="target">{label.toLocaleLowerCase('pt-BR')}</span>
+              {words.reinforce} <span class="target">{label.toLocaleLowerCase(languages[lang].tag)}</span>
             </button>
           </li>
         );
@@ -58,7 +63,7 @@ const patternId = 'fila-da-bancada';
     <p class="muted">{Astro.props.note}</p>
     <div class="controls" data-js>
       <button type="button" data-reset disabled>
-        Recomeçar
+        {words.reset}
       </button>
       <MotionToggle />
     </div>

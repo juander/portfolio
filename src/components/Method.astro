@@ -1,7 +1,9 @@
 ---
-import { method } from '../content';
+import { contentFor } from '../content';
 import Bench from '../exhibits/bench/Bench.astro';
 import SectionTitle from './SectionTitle.astro';
+
+const { method } = contentFor(Astro.currentLocale);
 ---
 
 <section class="section" id="metodo" data-tone="ink">

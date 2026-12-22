@@ -1,0 +1,124 @@
+---
+import { langOf } from '../../lib/lang';
+import { HORIZON, MAX_RESERVED, SLOTS, schedule } from './model';
+import { describe, text } from './text';
+
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
+const initial = describe(0, lang);
+---
+
+<flow-lanes style={{ '--horizon': HORIZON }}>
+  <div class="scene" aria-hidden="true">
+    {Array.from({ length: SLOTS }, () => (
+      <div class="slot" data-reserved="false" />
+    ))}
+    {schedule(0).map(({ kind, slot, start, end }) => (
+      <div
+        class="task"
+        data-kind={kind}
+        style={{ '--slot': slot, '--start': start, '--length': end - start }}
+      />
+    ))}
+  </div>
+  <p class="axis support muted tabular" aria-hidden="true">
+    <span>0 s</span>
+    <span>{HORIZON} s</span>
+  </p>
+  <p class="legend support muted" aria-hidden="true">
+    <span>
+      <i data-kind="heavy"></i>
+      {words.heavy}
+    </span>
+    <span>
+      <i data-kind="short"></i>
+      {words.short}
+    </span>
+    <span>
+      <i class="reserved"></i>
+      {words.reserved}
+    </span>
+  </p>
+  <label class="slider" data-js>
+    {words.slider}
+    <input type="range" min="0" max={MAX_RESERVED} step="1" value="0" aria-valuetext={initial} />
+  </label>
+  <p class="caption tabular">{initial}</p>
+</flow-lanes>
+
+<style>
+  flow-lanes {
+    display: block;
+    --row: 48px;
+    --gap: 6px;
+  }
+
+  .scene {
+    position: relative;
+    display: grid;
+    gap: var(--gap);
+    container-type: inline-size;
+  }
+
+  .slot {
+    height: var(--row);
+    background: var(--surface);
+  }
+
+  .slot[data-reserved='true'],
+  .reserved {
+    background: repeating-linear-gradient(135deg, var(--edge) 0 2px, transparent 2px 6px);
+  }
+
+  /* Uma unidade da cena é um segundo. O recuo de 1px separa tarefas vizinhas. */
+  .task {
+    --second: calc(100cqw / var(--horizon));
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: calc(var(--length) * var(--second) - 1px);
+    height: var(--row);
+    transform: translate(calc(var(--start) * var(--second)), calc(var(--slot) * (var(--row) + var(--gap))));
+    transition: transform var(--shift) var(--ease-in-out);
+  }
+
+  [data-kind='heavy'] {
+    background: var(--fg);
+  }
+
+  [data-kind='short'] {
+    border: 2px solid var(--fg);
+    background: var(--bg);
+  }
+
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    max-width: none;
+    margin-top: 6px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 8px;
+  }
+
+  i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    vertical-align: -2px;
+  }
+
+  .slider {
+    margin-top: 16px;
+  }
+
+  .caption {
+    min-height: 4.65em;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+</style>

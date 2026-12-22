@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { DESTINATION, LANES_PER_PART, PARTS, describe, heightOfMark, homeOf } from './model';
+import { DESTINATION, LANES_PER_PART, PARTS, heightOfMark, homeOf } from './model';
+import { describe } from './text';
 
 const parts = Array.from({ length: PARTS }, (_, part) => part);
 
@@ -17,10 +18,10 @@ it('uma parte migrada nunca volta ao legado nos passos seguintes', () => {
 });
 
 it('descreve o começo, o meio e o fim', () => {
-  expect(describe(0)).toBe('Nada migrado. O legado atende as 8 partes.');
-  expect(describe(1)).toBe('1 de 8 partes migrada. O legado ainda atende 7.');
-  expect(describe(3)).toBe('3 de 8 partes migradas. O legado ainda atende 5.');
-  expect(describe(8)).toBe('As 8 partes migradas. O legado pode ser desligado.');
+  expect(describe(0, 'pt')).toBe('Nada migrado. O legado atende as 8 partes.');
+  expect(describe(1, 'pt')).toBe('1 de 8 partes migrada. O legado ainda atende 7.');
+  expect(describe(3, 'pt')).toBe('3 de 8 partes migradas. O legado ainda atende 5.');
+  expect(describe(8, 'pt')).toBe('As 8 partes migradas. O legado pode ser desligado.');
 });
 
 it('cada marca passa do legado e chega ao serviço novo só se a parte dela já migrou', () => {

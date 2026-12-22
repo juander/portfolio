@@ -13,10 +13,10 @@ import {
   place,
   settledMarks,
   targetsFor,
-  whereItJams,
   type Arrangement,
   type Placed,
 } from './model';
+import { text, whereItJams } from './text';
 
 const APPROACH = 0.15;
 const RETURN = 0.5;
@@ -171,19 +171,20 @@ class FlowName extends Exhibit {
       letter.style.fontStretch = `${width.toFixed(2)}%`;
       letter.style.transform = `translateX(${x.toFixed(4)}em)`;
     });
-    const jam = whereItJams(this.arrangement, bottleneckOf(this.placed.map(({ width }) => width)));
+    const jam = whereItJams(
+      this.arrangement,
+      bottleneckOf(this.placed.map(({ width }) => width)),
+      this.locale,
+    );
     if (this.jam.textContent !== jam) this.jam.textContent = jam;
   }
 
   private describeSlider(): void {
     const chosen = this.chosen();
     const goal = place(this.arrangement, targetsFor(this.arrangement, chosen));
-    const jam = whereItJams(this.arrangement, bottleneckOf(goal.map(({ width }) => width)));
+    const jam = whereItJams(this.arrangement, bottleneckOf(goal.map(({ width }) => width)), this.locale);
     const letter = chosen === null ? undefined : this.arrangement.letters[chosen];
-    this.slider.setAttribute(
-      'aria-valuetext',
-      `${letter ? `“${letter.glyph}” de ${letter.word}` : 'Nenhuma'}. O fluxo trava ${jam}.`,
-    );
+    this.slider.setAttribute('aria-valuetext', text[this.locale].value(letter, jam));
   }
 
   private draw(): void {

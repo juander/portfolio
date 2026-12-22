@@ -1,5 +1,10 @@
 ---
-import { INITIAL, PARTS, describe, homeOf } from './model';
+import { langOf } from '../../lib/lang';
+import { INITIAL, PARTS, homeOf } from './model';
+import { describe, text } from './text';
+
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
 ---
 
 <flow-strangler>
@@ -11,15 +16,22 @@ import { INITIAL, PARTS, describe, homeOf } from './model';
     <canvas></canvas>
   </div>
   <div class="names support muted" aria-hidden="true">
-    <span>Fachada</span>
-    <span>Legado</span>
-    <span>Serviços novos</span>
+    <span>{words.facade}</span>
+    <span>{words.legacy}</span>
+    <span>{words.services}</span>
   </div>
-  <label data-js>
-    Partes migradas
-    <input type="range" min="0" max={PARTS} step="1" value={INITIAL} aria-valuetext={describe(INITIAL)} />
+  <label class="slider" data-js>
+    {words.slider}
+    <input
+      type="range"
+      min="0"
+      max={PARTS}
+      step="1"
+      value={INITIAL}
+      aria-valuetext={describe(INITIAL, lang)}
+    />
   </label>
-  <p class="caption">{describe(INITIAL)}</p>
+  <p class="caption">{describe(INITIAL, lang)}</p>
 </flow-strangler>
 
 <style>
@@ -96,53 +108,12 @@ import { INITIAL, PARTS, describe, homeOf } from './model';
     }
   }
 
-  label {
-    display: block;
+  .slider {
     margin-top: 24px;
-    font-size: var(--size-support);
-    font-weight: 500;
   }
 
   .caption {
     margin-top: 4px;
     font-weight: 600;
-  }
-
-  input {
-    display: block;
-    width: 100%;
-    height: 44px;
-    margin: 0;
-    appearance: none;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  input::-webkit-slider-runnable-track {
-    height: 2px;
-    background: var(--fg);
-  }
-
-  input::-moz-range-track {
-    height: 2px;
-    background: var(--fg);
-  }
-
-  input::-webkit-slider-thumb {
-    width: 16px;
-    height: 32px;
-    margin-top: -15px;
-    appearance: none;
-    border: 0;
-    border-radius: 0;
-    background: var(--fg);
-  }
-
-  input::-moz-range-thumb {
-    width: 16px;
-    height: 32px;
-    border: 0;
-    border-radius: 0;
-    background: var(--fg);
   }
 </style>

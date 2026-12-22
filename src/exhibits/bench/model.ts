@@ -1,13 +1,10 @@
 import { Flow, type Gate } from '../../lib/flow';
 
+export type StationId = 'pedido' | 'regra' | 'codigo' | 'revisao' | 'producao';
+
 /** Linha de trabalho com cinco etapas. As unidades são pedidos por semana. */
 export interface Station {
-  id: string;
-  label: string;
-  /** Com artigo, para as frases: "a revisão". */
-  named: string;
-  /** Com preposição: "na revisão". */
-  at: string;
+  id: StationId;
   capacity: number;
 }
 
@@ -17,17 +14,11 @@ export const BOOST = 5;
 export const MAX_CAPACITY = 15;
 
 export const stations: Station[] = [
-  { id: 'pedido', label: 'Pedido', named: 'o pedido', at: 'no pedido', capacity: 10 },
-  {
-    id: 'regra',
-    label: 'Regra de negócio',
-    named: 'a regra de negócio',
-    at: 'na regra de negócio',
-    capacity: 4,
-  },
-  { id: 'codigo', label: 'Código', named: 'o código', at: 'no código', capacity: 9 },
-  { id: 'revisao', label: 'Revisão', named: 'a revisão', at: 'na revisão', capacity: 6 },
-  { id: 'producao', label: 'Produção', named: 'a produção', at: 'na produção', capacity: 10 },
+  { id: 'pedido', capacity: 10 },
+  { id: 'regra', capacity: 4 },
+  { id: 'codigo', capacity: 9 },
+  { id: 'revisao', capacity: 6 },
+  { id: 'producao', capacity: 10 },
 ];
 
 export interface LineState {
@@ -55,19 +46,6 @@ export function evaluate(reinforced: number | null): LineState {
     bottleneck: capacities.indexOf(Math.min(...capacities)),
     growth,
   };
-}
-
-export function describe(state: LineState): string {
-  const before = evaluate(null);
-  const jam = stations[state.bottleneck] as Station;
-  const queue = state.growth[state.bottleneck] ?? 0;
-  if (state.reinforced === null) {
-    return `Entram ${DEMAND} pedidos por semana e saem\u00a0${state.throughput}. O trabalho para ${jam.at}.`;
-  }
-  if (state.throughput > before.throughput) {
-    return `A vazão subiu de ${before.throughput} para ${state.throughput} por semana. Agora quem limita é ${jam.named}.`;
-  }
-  return `A vazão continua em ${state.throughput} por semana. A fila ${jam.at} segue crescendo ${queue} por semana.`;
 }
 
 /* Desenho. As medidas são em px, relativas à área da linha. */

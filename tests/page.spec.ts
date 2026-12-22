@@ -236,7 +236,7 @@ test('o contato repete as seções e leva de volta ao topo', async ({ page }) =>
   await page.goto('/');
   const footer = page.getByRole('navigation', { name: 'Seções, no fim da página' });
   await expect(footer.getByRole('link')).toHaveCount(
-    (await page.getByRole('navigation', { name: 'Seções', exact: true }).getByRole('link').count()) + 1,
+    (await page.locator('header nav a[href^="#"]').count()) + 1,
   );
   await footer.getByRole('link', { name: 'Voltar ao topo' }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
@@ -298,7 +298,7 @@ test.describe('movimento reduzido no sistema', () => {
 
 test('a navegação leva a cada seção', async ({ page }) => {
   await page.goto('/');
-  const links = page.getByRole('navigation').getByRole('link');
+  const links = page.locator('nav a[href^="#"]');
   expect(await links.count()).toBeGreaterThan(4);
   for (const link of await links.all()) {
     await link.click();

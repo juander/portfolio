@@ -1,0 +1,123 @@
+---
+import { langOf } from '../../lib/lang';
+import { begin, cellOf } from './model';
+import { describe, text } from './text';
+
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
+const initial = begin(false);
+const pair = [0, 1] as const;
+---
+
+<flow-locks data-jam="false">
+  <table>
+    <caption class="sr-only">{words.table}</caption>
+    <thead class="support">
+      <tr>
+        <th scope="col">
+          <span class="sr-only">{words.operation}</span>
+        </th>
+        {words.resources.map((resource) => (
+          <th scope="col">{resource}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {pair.map((operation) => (
+        <tr>
+          <th scope="row">{words.operations[operation]}</th>
+          {pair.map((resource) => {
+            const cell = cellOf(initial, operation, resource);
+            return <td data-cell={cell}>{words.cells[cell]}</td>;
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="caption" aria-live="polite">
+    {describe(initial, lang)}
+  </p>
+  <label class="check" data-js>
+    <input type="checkbox" />
+    {words.sameOrder}
+  </label>
+  <div class="actions" data-js>
+    {words.steps.map((label, operation) => (
+      <button type="button" data-step={operation}>
+        {label}
+      </button>
+    ))}
+    <button type="button" data-reset>
+      {words.reset}
+    </button>
+  </div>
+</flow-locks>
+
+<style>
+  flow-locks {
+    display: block;
+  }
+
+  table {
+    width: 100%;
+    border-spacing: 4px;
+    table-layout: fixed;
+  }
+
+  th {
+    font-weight: 600;
+    text-align: left;
+  }
+
+  td {
+    height: 88px;
+    padding: 12px;
+    background: var(--surface);
+    font-size: var(--size-support);
+    line-height: 1.3;
+    vertical-align: bottom;
+    transition: background-color var(--state) var(--ease-out);
+  }
+
+  td[data-cell='held'] {
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  td[data-cell='waiting'] {
+    outline: 3px dashed var(--fg);
+    outline-offset: -3px;
+    background: var(--bg);
+    font-weight: 600;
+  }
+
+  /* Impasse: o quadro inteiro inverte, como todo gargalo do site. */
+  [data-jam='true'] table {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-jam='true'] td[data-cell='held'] {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  [data-jam='true'] td[data-cell='waiting'] {
+    outline-color: var(--bg);
+    background: var(--fg);
+  }
+
+  .caption {
+    min-height: 3.1em;
+    margin-top: 16px;
+    font-weight: 600;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+</style>

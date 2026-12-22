@@ -72,7 +72,7 @@ test('bancada: reforçar fora do gargalo não adianta; reforçar o gargalo muda 
   await expect(page.locator('flow-bench [aria-pressed="true"]')).toHaveCount(1);
   await expect(page.locator('flow-bench li[data-jam="true"]')).toContainText('Revisão');
 
-  await page.getByRole('button', { name: 'Recomeçar' }).focus();
+  await page.locator('flow-bench').getByRole('button', { name: 'Recomeçar' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('flow-bench li[data-jam="true"]')).toContainText('Regra de negócio');
   await expect(page.getByRole('button', { name: 'Reforçar pedido' })).toBeFocused();
@@ -203,7 +203,7 @@ test('bancada: pausar logo depois de reforçar mostra o estado final', async ({ 
   await pause.click();
   await boost.click();
   const settled = await drawing(canvas);
-  await page.getByRole('button', { name: 'Recomeçar' }).click();
+  await page.locator('flow-bench').getByRole('button', { name: 'Recomeçar' }).click();
   await pause.click();
   await boost.click();
   await page.waitForTimeout(150);
@@ -436,7 +436,10 @@ test.describe('no toque', () => {
       .evaluateAll((elements) =>
         elements
           .filter(
-            (element) => !element.classList.contains('skip') && element.getBoundingClientRect().height < 43.5,
+            // Numa caixa de seleção, o alvo é o rótulo inteiro.
+            (element) =>
+              !element.classList.contains('skip') &&
+              (element.closest('label.check') ?? element).getBoundingClientRect().height < 43.5,
           )
           .map((element) => `${element.outerHTML.slice(0, 80)} ${element.getBoundingClientRect().height}`),
       );

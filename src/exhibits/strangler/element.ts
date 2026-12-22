@@ -1,7 +1,8 @@
 import { Exhibit, find, fitCanvas, onResize } from '../../lib/dom';
 import { Flow } from '../../lib/flow';
 import { runWhileVisible } from '../../lib/motion';
-import { INITIAL, LANES_PER_PART, PARTS, describe, heightOfMark, homeOf } from './model';
+import { INITIAL, LANES_PER_PART, PARTS, heightOfMark, homeOf } from './model';
+import { describe } from './text';
 
 const MARK = 5;
 
@@ -40,8 +41,8 @@ class FlowStrangler extends Exhibit {
     this.parts.forEach((element, part) => {
       element.dataset['home'] = homeOf(part, migrated);
     });
-    this.caption.textContent = describe(migrated);
-    this.slider.setAttribute('aria-valuetext', describe(migrated));
+    this.caption.textContent = describe(migrated, this.locale);
+    this.slider.setAttribute('aria-valuetext', describe(migrated, this.locale));
     this.draw();
   }
 

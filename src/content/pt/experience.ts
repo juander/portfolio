@@ -1,7 +1,7 @@
-import type { Experience } from './types';
+import type { Experience } from '../types';
 
 export const workIntro =
-  'Padrão de projeto entra quando resolve um problema que já existe: Strangler Fig para migrar sem parar, Saga para desfazer, Repository para isolar o banco. As demonstrações desta seção são modelos ilustrativos e não reproduzem os sistemas reais.';
+  'Padrão de projeto entra quando resolve um problema que já existe: Strangler Fig para migrar sem parar, Saga para desfazer, Circuit Breaker para parar de insistir, Repository para isolar o banco. As demonstrações desta seção são modelos ilustrativos e não reproduzem os sistemas reais.';
 
 export const experiences: Experience[] = [
   {
@@ -70,6 +70,30 @@ export const experiences: Experience[] = [
         exhibit: 'saga',
       },
       {
+        title: 'O rápido não espera atrás do lento',
+        paragraphs: [
+          'Com uma fila só, uma mensagem de poucos segundos espera atrás de tarefas de meio minuto. Separei as vagas: as tarefas curtas ganharam quatro só para elas. Em ambiente de teste, vinte mensagens que chegavam atrás de oito tarefas pesadas passaram de 77 para 15 segundos.',
+          'O processo que distribui o trabalho também passou a parar sem abandonar tarefa. Ao voltar, ele decide o que refazer e deixa de fora o que teria efeito duplicado. Em dezembro de 2026, as duas mudanças estão em revisão pela equipe.',
+        ],
+        exhibit: 'lanes',
+      },
+      {
+        title: 'Quando uma máquina não basta',
+        paragraphs: [
+          'Uma máquina só tem teto. O que passa dele vai para um contêiner na nuvem, sem que a nuvem vire uma dependência: depois de duas falhas do serviço em um minuto, um circuit breaker para de chamá-lo por dois minutos e o trabalho volta para a máquina local. Erro do próprio pedido não conta como falha do serviço.',
+          'As vagas são travas de arquivo (flock), porque o kernel as solta quando o processo morre, até por SIGKILL. Nenhuma fica presa e não há mais um serviço para operar. Em dezembro de 2026, está em revisão, desligado por padrão.',
+        ],
+        exhibit: 'overflow',
+      },
+      {
+        title: 'Duas operações, uma ordem só',
+        paragraphs: [
+          'Créditos de uso vencem em datas diferentes. O consumo começa pelo que vence antes, e um estorno devolve cada unidade ao lote de onde ela saiu. O consumo travava a conta e depois os lotes; o estorno fazia o contrário, e duas operações simultâneas da mesma pessoa podiam ficar uma esperando a outra.',
+          'Escrevi primeiro o teste que mostrava a inversão. A correção foi uma convenção: todo fluxo trava na mesma ordem.',
+        ],
+        exhibit: 'locks',
+      },
+      {
         title: 'Escalar só o que precisa',
         paragraphs: [
           'Montei um cluster Kubernetes (K3s) com rede, ingress e monitoramento de CPU, memória e E/S, e desacoplei módulos críticos do monólito em serviços que ganham ou perdem réplicas conforme a carga (HPA).',
@@ -79,6 +103,12 @@ export const experiences: Experience[] = [
         title: 'Mais de um milhão de arquivos',
         paragraphs: [
           'Diretórios com mais de um milhão de arquivos deixavam lenta a primeira leitura no Ext4. Reestruturei a organização das pastas, o que reduziu esse gargalo e melhorou as rotinas de backup com rsync.',
+        ],
+      },
+      {
+        title: 'Um processo em vez de 167',
+        paragraphs: [
+          'Nos envios em lote, cada mensagem enfileirada acordava um processo novo. Só um conseguia a trava da fila; os outros esperavam cinco segundos e saíam. Em simulação com 300 mensagens, isso chegou a 167 processos vivos e 4,1 GB de memória. Passei a enfileirar tudo e acordar a fila uma vez, no fim: 1 processo e 24 MB.',
         ],
       },
       {
@@ -107,14 +137,5 @@ export const experiences: Experience[] = [
       'Desenvolvi, com a equipe, a API REST do CInbora Transparecer, portal de transparência de ONGs, em Node.js e TypeScript: autenticação JWT, validação de dados, arquivos no Amazon S3, testes com Jest, documentação em Swagger e integração contínua no GitHub Actions. Como Product Owner, cuidei das sprints e das tarefas.',
     highlights: [],
     technologies: ['Node.js', 'TypeScript', 'Fastify', 'Prisma', 'MongoDB', 'JWT', 'Jest', 'Swagger', 'AWS S3'],
-  },
-  {
-    role: 'Monitor de Matemática Discreta',
-    organization: 'Centro de Informática da UFPE',
-    period: 'novembro de 2024 a abril de 2025',
-    summary:
-      'Bolsista da disciplina. Tirei dúvidas de teoria e prática, elaborei materiais e atividades avaliativas e conduzi aulas em equipe.',
-    highlights: [],
-    technologies: [],
   },
 ];

@@ -33,7 +33,7 @@ Rótulo em caixa-alta acima de título; numeração 01/02/03 decorativa; metadad
 
 ## 3. Página
 
-Fundo alterna para dar profundidade e marcar capítulos: abertura branca, método preto, trabalho branco, projetos cinza-claro, IA branco, fundamentos preto, contato preto.
+Fundo alterna para dar profundidade e marcar capítulos: abertura branca, método preto, trabalho branco, IA preto, projetos cinza-claro, fundamentos preto, contato preto. IA vem antes de projetos.
 
 ### 3.1 Abertura
 ```
@@ -67,17 +67,23 @@ Título: **Processos vêm antes da tecnologia.** Texto curto e a bancada:
 - Ao lado, as quatro perguntas que vêm antes da escolha (problema, gargalo, regra, restrição), em frases, sem numeração.
 
 ### 3.3 Trabalho (branco)
-Experiências em ordem do currículo, empregadores na forma genérica. Cada uma: contexto, o que decidi, efeito comprovado. Três demonstrações pequenas, cada uma ao lado do fato que ela explica:
+Experiências em ordem do currículo, empregadores na forma genérica. Cada uma: contexto, o que decidi, efeito comprovado. Demonstrações pequenas, cada uma ao lado do fato que ela explica. Só entram casos de back-end, arquitetura, redes e sistema operacional:
 
 1. **Legado sem parar a produção** (Strangler Fig): `input type="range"` com 8 passos. Um bloco sólido de 8 fatias (legado) vai cedendo fatias para serviços novos; as marcas continuam entrando por uma fachada única e são roteadas. Legenda: "3 de 8 partes migradas. O legado ainda atende 5."
 2. **Provedor de IA fora do ar** (Saga): etapas em sequência; botões "Executar" e "Executar com o provedor fora do ar". Na falha, as etapas já feitas são compensadas de trás para frente, uma a uma, com o rótulo mudando ("reservado", "desfeito").
 3. **Evento repetido** (webhook assinado e idempotente): botões "Enviar evento novo", "Reenviar o último" e "Enviar com assinatura inválida"; lista curta mostra processado, ignorado por já ter sido processado, ou recusado.
 
+4. **Vagas da fila** (`lanes`): linha do tempo de quatro vagas; largura = duração. Reservar vaga encurta a espera das tarefas curtas e atrasa as pesadas.
+5. **Excedente para a nuvem** (`overflow`): vagas locais, vagas na nuvem e circuit breaker, em rodadas.
+6. **Ordem de travas** (`locks`): duas operações e duas travas. No impasse o quadro inverte. O teste percorre todas as intercalações.
+
 ### 3.4 Projetos (cinza-claro)
 - **FitCore** abre com a topologia real num diagrama SVG: escolher um evento acende quem publica e quem consome; uma marca percorre o caminho. Alternativa em texto para leitor de tela.
 - Os demais em lista tipográfica com `<details>` nativo: nome em Anybody grande, uma linha de contexto; ao abrir, problema, contribuição, decisões, resultado, link do repositório. No hover e no foco, o nome alarga (largura = atenção), em caixa de altura fixa.
 
-### 3.5 IA e agentes (branco)
+### 3.5 IA e agentes (preto)
+
+Tem uma demonstração, o **vigia** (`watch`): compara um alerta que só vê erro com um que também nota a rotina que não rodou.
 Separar em prosa o que já está em produção, o que é projeto pessoal, o que é contribuição em código aberto e o que está em estudo. O grau de evidência fica escrito no texto.
 
 ### 3.6 Fundamentos (preto)

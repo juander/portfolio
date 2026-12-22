@@ -1,3 +1,5 @@
+import { langOf } from './lang';
+
 export function find<T extends Element>(root: ParentNode, selector: string): T {
   const element = root.querySelector<T>(selector);
   if (!element) throw new Error(`Elemento ausente: ${selector}`);
@@ -6,6 +8,8 @@ export function find<T extends Element>(root: ParentNode, selector: string): T {
 
 /** Custom element cujos ouvintes e laços terminam quando ele sai da página. */
 export abstract class Exhibit extends HTMLElement {
+  /** Idioma da página, para escolher as frases da demonstração. */
+  protected readonly locale = langOf(document.documentElement.lang);
   private lifetime = new AbortController();
 
   connectedCallback(): void {

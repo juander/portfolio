@@ -1,7 +1,11 @@
+import { langOf, type Lang } from '../lib/lang';
+import { en } from './en';
+import { pt } from './pt';
+import type { Content } from './types';
+
 export * from './types';
-export { site, nav } from './site';
-export { intro, method } from './method';
-export { experiences, workIntro } from './experience';
-export { projects, fitcoreTopology } from './projects';
-export { aiEvidence, aiIntro } from './ai';
-export { fundamentals, fundamentalsIntro, education } from './education';
+
+const contents: Record<Lang, Content> = { pt, en };
+
+/** Conteúdo no idioma da página: `contentFor(Astro.currentLocale)`. */
+export const contentFor = (locale: string | undefined): Content => contents[langOf(locale)];

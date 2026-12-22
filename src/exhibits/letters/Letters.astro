@@ -1,5 +1,6 @@
 ---
-import { intro } from '../../content';
+import { contentFor } from '../../content';
+import { langOf } from '../../lib/lang';
 import {
   MARK_SIZE,
   STACKED,
@@ -11,9 +12,13 @@ import {
   place,
   settledMarks,
   targetsFor,
-  whereItJams,
   type Arrangement,
 } from './model';
+import { text, whereItJams } from './text';
+
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
+const { intro } = contentFor(lang);
 
 const thousandths = (value: number) => Math.round(value * 1000);
 
@@ -34,7 +39,7 @@ const still = (arrangement: Arrangement) => {
 
 const wide = still(WIDE);
 const stacked = still(STACKED);
-const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)));
+const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)), lang);
 ---
 
 <flow-name>
@@ -60,7 +65,7 @@ const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)
           </svg>
         ))}
       </div>
-      <input type="range" min="0" max="8" value="0" aria-label="Letra com mais espaço" data-js hidden />
+      <input type="range" min="0" max="8" value="0" aria-label={words.slider} data-js hidden />
     </div>
     <canvas aria-hidden="true"></canvas>
   </div>
@@ -73,7 +78,8 @@ const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)
     <div class="hint flow-text">
       <p>{intro.hint}</p>
       <p class="jam">
-        O fluxo está travando <span data-jam>{jam}</span>.
+        {words.jammed[0]} <span data-jam>{jam}</span>
+        {words.jammed[1]}
       </p>
     </div>
   </div>

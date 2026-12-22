@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { PROVIDER, describe, runSaga, steps } from './model';
+import { PROVIDER, STEPS, runSaga } from './model';
+import { describe } from './text';
 
 it('sem falha, conclui todas as etapas em ordem', () => {
   const frames = runSaga(4, null);
@@ -27,7 +28,7 @@ it.each([0, 1, 2, 3, 4, 5])(
 );
 
 it('explica o fim da falha no provedor', () => {
-  expect(describe(runSaga(steps.length, PROVIDER).at(-1)!)).toContain(
+  expect(describe(runSaga(STEPS, PROVIDER).at(-1)!, 'pt')).toContain(
     'As 2 etapas anteriores foram desfeitas',
   );
 });

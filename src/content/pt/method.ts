@@ -1,4 +1,4 @@
-import type { Intro, Method } from './types';
+import type { Intro, Method } from '../types';
 
 export const intro: Intro = {
   lead: 'Engenheiro de software. Trabalho com PHP e TypeScript em arquitetura, evolução de sistemas legados e sistemas com IA.',
