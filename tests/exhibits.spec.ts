@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { ADVANCES } from '../src/exhibits/letters/model';
+import { TRANSITION } from '../src/exhibits/bench/model';
 
 /** Impressão do canvas: muda se, e só se, o desenho mudou. */
 const drawing = (canvas: Locator) => canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL());
@@ -285,7 +286,7 @@ for (const width of [1440, 390]) {
       ['Reforçar revisão', 1],
     ] as const) {
       await page.getByRole('button', { name }).press('Enter');
-      await page.waitForTimeout(3000);
+      await page.waitForTimeout(TRANSITION * 1000);
       expect(await longestQueue(), name).toBe(jam);
     }
   });

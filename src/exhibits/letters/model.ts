@@ -139,8 +139,11 @@ export const LANES = 22;
  * Marcas por segundo para cada unidade de largura. Quem limita é sempre a letra mais estreita; as outras
  * têm folga, para a fila chegar em poucos segundos à letra que a frase aponta.
  */
-const JAMMED_RATE = 0.75;
-const FREE_RATE = 2.6;
+const JAMMED_RATE = 0.57;
+const FREE_RATE = 2;
+
+/** O ritmo é calmo, e mais ainda na tela estreita, onde o nome ocupa duas linhas. */
+const paceOf = ({ rows }: Arrangement): number => (rows > 1 ? 0.7 : 0.83);
 
 const rowSpan = (arrangement: Arrangement) => arrangement.lineLength + 2 * MARGIN;
 
@@ -148,7 +151,7 @@ export function gatesFor(arrangement: Arrangement, placed: readonly Placed[]): G
   const jam = bottleneckOf(placed.map(({ width }) => width));
   return placed.map(({ x, width }, index) => ({
     at: x + (arrangement.letters[index] as Letter).row * rowSpan(arrangement) - MARK_SIZE,
-    rate: (width * (index === jam ? JAMMED_RATE : FREE_RATE)) / arrangement.rows,
+    rate: (width * (index === jam ? JAMMED_RATE : FREE_RATE) * paceOf(arrangement)) / arrangement.rows,
   }));
 }
 
@@ -164,8 +167,8 @@ export function settledMarks(arrangement: Arrangement, placed: readonly Placed[]
   const flow = new Flow(
     {
       lanes: LANES,
-      marksPerLane: arrangement.rows > 1 ? 14 : 20,
-      speed: 1.25,
+      marksPerLane: arrangement.rows > 1 ? 8 : 12,
+      speed: 0.95 * paceOf(arrangement),
       pitch: MARK_PITCH,
       start: -MARGIN,
       end: rowSpan(arrangement) * arrangement.rows - MARGIN,

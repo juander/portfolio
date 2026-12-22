@@ -54,8 +54,8 @@ export const MARK = 5;
 export const PITCH = 9;
 /** Parte da etapa que o bloco ocupa na capacidade máxima; o resto é espaço para a fila. */
 export const BLOCK_SHARE = 0.6;
-/** Segundos para uma marca livre atravessar a linha inteira, em qualquer largura de tela. */
-const LAP = 7;
+/** Segundos para uma marca livre atravessar a linha inteira. Empilhada, a linha é bem mais comprida. */
+const lapOf = ({ stacked }: Layout): number => (stacked ? 16 : 11);
 /** Fração das marcas em trânsito quando a etapa que limita tem a capacidade inicial da regra de negócio. */
 const IN_TRANSIT = 0.17;
 
@@ -69,7 +69,7 @@ export interface Layout {
 }
 
 const marksPerLane = ({ width, stacked }: Layout) =>
-  stacked ? Math.round(width / 11) : Math.min(24, Math.round(width / 62));
+  stacked ? Math.round(width / 19) : Math.min(15, Math.round(width / 98));
 
 export function blockWidth(layout: Layout, index: number, capacity: number): number {
   const row = layout.rows[index];
@@ -84,7 +84,7 @@ export function blockWidth(layout: Layout, index: number, capacity: number): num
 export function gatesFor(layout: Layout, capacities: readonly number[]): Gate[] {
   const marks = marksPerLane(layout) * layout.lanes;
   const slowest = Math.min(...stations.map(({ capacity }) => capacity));
-  const rateOf = (capacity: number) => ((capacity / slowest) ** 2 * marks * IN_TRANSIT) / LAP;
+  const rateOf = (capacity: number) => ((capacity / slowest) ** 2 * marks * IN_TRANSIT) / lapOf(layout);
   return [
     { at: -20, rate: rateOf(DEMAND) },
     ...layout.rows.map(({ right }, index) => {
@@ -104,14 +104,14 @@ export function settledFlow(layout: Layout, capacities: readonly number[]): Flow
     {
       lanes: layout.lanes,
       marksPerLane: marksPerLane(layout),
-      speed: (end - start) / LAP,
+      speed: (end - start) / lapOf(layout),
       pitch: PITCH,
       start,
       end,
     },
     gates,
   );
-  flow.advance(gates, 5 * LAP);
+  flow.advance(gates, 5 * lapOf(layout));
   return flow;
 }
 
@@ -121,8 +121,8 @@ export function locate({ width, stacked, rows }: Layout, position: number): { x:
 }
 
 /** Em até este tempo depois de uma escolha a fila já está onde a frase diz. */
-export const TRANSITION = 3;
+export const TRANSITION = 6;
 
 /** Depois de uma escolha o tempo corre mais depressa e volta aos poucos ao normal. */
 export const paceAt = (sinceChoice: number): number =>
-  1 + 9 * Math.exp(-Math.max(0, sinceChoice - 1.7) / 0.35);
+  1 + 2 * Math.exp(-Math.max(0, sinceChoice - 4.7) / 0.35);

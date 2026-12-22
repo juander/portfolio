@@ -45,6 +45,7 @@ test('axe sem violações em inglês e no impasse das travas', async ({ page }) 
   await page.getByLabel('Cloud is down').check();
   await page.getByRole('button', { name: 'Peak' }).click();
   await page.getByRole('button', { name: 'Got stuck' }).click();
+  await settled(page);
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(violations).toEqual([]);
 });

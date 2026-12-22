@@ -85,7 +85,7 @@ group.each(layouts)('desenho da bancada em %i px, empilhada: %s', (width, stacke
     expect(longestQueue(settledFlow(layout, state.capacities))).toBe(state.bottleneck);
   });
 
-  it.each(choices)('ao escolher %s, a fila muda de lugar em até 3 segundos', (choice) => {
+  it.each(choices)(`ao escolher %s, a fila muda de lugar em até ${TRANSITION} segundos`, (choice) => {
     const state = evaluate(choice);
     const flow = settledFlow(layout, base.capacities);
     const gates = gatesFor(layout, state.capacities);

@@ -5,6 +5,8 @@ import { INITIAL, LANES_PER_PART, PARTS, heightOfMark, homeOf } from './model';
 import { describe } from './text';
 
 const MARK = 5;
+/** Na tela estreita, menos marcas e mais devagar. */
+const NARROW = '(max-width: 44.99em)';
 
 class FlowStrangler extends Exhibit {
   private readonly scene = find<HTMLElement>(this, '.scene');
@@ -16,7 +18,14 @@ class FlowStrangler extends Exhibit {
   private size = { width: 0, height: 0 };
   private context: CanvasRenderingContext2D | null = null;
   private readonly flow = new Flow(
-    { lanes: PARTS * LANES_PER_PART, marksPerLane: 5, speed: 0.16, pitch: 0.02, start: -0.05, end: 0.9 },
+    {
+      lanes: PARTS * LANES_PER_PART,
+      marksPerLane: matchMedia(NARROW).matches ? 2 : 3,
+      speed: matchMedia(NARROW).matches ? 0.08 : 0.1,
+      pitch: 0.02,
+      start: -0.05,
+      end: 0.9,
+    },
     [],
   );
 
