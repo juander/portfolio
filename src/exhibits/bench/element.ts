@@ -39,6 +39,7 @@ class FlowBench extends Exhibit {
   private shown = [...initial.capacities];
   private sinceChoice = Infinity;
   private layout!: Layout;
+  private height = 0;
   private flow!: Flow;
   private context: CanvasRenderingContext2D | null = null;
 
@@ -97,6 +98,7 @@ class FlowBench extends Exhibit {
       stacked: strips[0]?.top !== strips[1]?.top,
       lanes: Math.floor(((strips[0]?.height ?? 0) + PITCH - MARK) / PITCH),
     };
+    this.height = line.height;
     this.context = fitCanvas(this.canvas, line.width, line.height);
     this.settle();
   }
@@ -135,7 +137,7 @@ class FlowBench extends Exhibit {
     const jamEnd = layout.rows[jam]?.right ?? 0;
     const jamStart = jamEnd - blockWidth(layout, jam, this.shown[jam] ?? 0);
 
-    context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    context.clearRect(0, 0, layout.width, this.height);
     for (let mark = 0; mark < flow.count; mark++) {
       const { x, row } = locate(layout, flow.position[mark] ?? 0);
       if (row === jamRow && x > jamStart - MARK && x < jamEnd) continue;

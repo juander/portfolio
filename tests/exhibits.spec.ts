@@ -483,3 +483,28 @@ test.describe('no toque', () => {
     expect(small).toEqual([]);
   });
 });
+
+test.describe('com o zoom abaixo de 100%', () => {
+  test.use({ viewport: { width: 1800, height: 900 }, deviceScaleFactor: 0.67 });
+
+  test('bancada: as marcas não deixam rastro na direita', async ({ page }) => {
+    const canvas = page.locator('flow-bench canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    // Uma marca solta tem poucos px de largura; um trecho contínuo comprido é rastro que não foi apagado.
+    const longest = await canvas.evaluate((element) => {
+      const { width, height } = element as HTMLCanvasElement;
+      const { data } = (element as HTMLCanvasElement).getContext('2d')!.getImageData(0, 0, width, height);
+      let longest = 0;
+      for (let y = 0; y < height; y++) {
+        let run = 0;
+        for (let x = 0; x < width; x++) {
+          run = data[(y * width + x) * 4 + 3]! > 0 ? run + 1 : 0;
+          longest = Math.max(longest, run);
+        }
+      }
+      return longest;
+    });
+    expect(longest).toBeLessThan(30);
+  });
+});

@@ -114,20 +114,30 @@ const spaceText = (page: Page) =>
     }
   });
 
-test('a palavra “gargalo” cabe no bloco em toda largura', async ({ page }) => {
+test('a palavra escrita no gargalo cabe no bloco em toda largura, nos dois idiomas', async ({ page }) => {
   const overflow = () =>
     page.locator('flow-bench li[data-jam="true"]').evaluate((item) => {
       const range = document.createRange();
       range.selectNodeContents(item.querySelector('.jam')!);
       const text = range.getBoundingClientRect();
       const block = item.querySelector('.block')!.getBoundingClientRect();
-      return Math.max(block.left - text.left, text.right - block.right);
+      return Math.max(
+        block.left - text.left,
+        text.right - block.right,
+        block.top - text.top,
+        text.bottom - block.bottom,
+      );
     });
-  for (const width of [320, ...WIDTHS]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
-    expect(await overflow(), `${width}px`).toBeLessThanOrEqual(0.5);
+  for (const path of ['/', '/en/']) {
+    for (const width of [320, ...WIDTHS, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await overflow(), `${path} em ${width}px`).toBeLessThanOrEqual(0.5);
+    }
   }
+  // Só em português: a 320px com o espaçamento ampliado, “bottleneck” ainda passa do bloco.
+  await page.goto('/');
   await page.setViewportSize({ width: 320, height: 800 });
   await spaceText(page);
   expect(await overflow(), '320px com texto espaçado').toBeLessThanOrEqual(0.5);
