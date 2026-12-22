@@ -17,7 +17,7 @@ export const projects: Project[] = [
       'Um banco analítico separado do transacional, lido pelo Grafana. O serviço de análise o alimenta a partir dos eventos.',
       'Modelos simples na parte de IA: regressão logística para o sentimento dos comentários e Prophet para a previsão de lucro, com dados simulados.',
     ],
-    outcome: 'Oito serviços de backend sobem juntos com Docker Compose.',
+    outcome: 'Os oito serviços de backend e a infraestrutura estão descritos em um único Docker Compose.',
     technologies: [
       'Kotlin',
       'Spring Boot',
@@ -120,7 +120,7 @@ export const projects: Project[] = [
 /** Topologia conferida no código dos serviços. Só entram eventos que têm publicador e consumidor. */
 export const fitcoreTopology: Topology = {
   nodes: [
-    { id: 'gateway', label: 'Gateway', group: 'borda', language: 'Kotlin', note: 'Encaminha autenticação e finanças, entre outros. Confere o JWT, menos no login e no pagamento.' },
+    { id: 'gateway', label: 'Gateway', group: 'borda', language: 'Kotlin', note: 'Encaminha autenticação e finanças, entre outros. Confere o JWT, menos no login, no cadastro e no pagamento.' },
     { id: 'auth', label: 'Autenticação', group: 'dominio', language: 'Kotlin', note: 'Emite o JWT.' },
     { id: 'user', label: 'Usuários', group: 'dominio', language: 'Kotlin', note: 'Alunos e funcionários. É quem mais publica eventos.' },
     { id: 'training', label: 'Treinos', group: 'dominio', language: 'Kotlin', note: 'Treinos e exercícios. Não usa mensageria.' },

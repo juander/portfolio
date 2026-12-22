@@ -28,7 +28,7 @@ const MAX_STEP = 1 / 30;
 function strideFor(count: number): number {
   const divisor = (a: number, b: number): number => (b ? divisor(b, a % b) : a);
   let stride = 101;
-  while (divisor(stride, count) > 1) stride += 2;
+  while (count > 0 && divisor(stride, count) > 1) stride += 2;
   return stride;
 }
 

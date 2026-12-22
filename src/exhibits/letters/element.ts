@@ -42,7 +42,6 @@ class FlowName extends Exhibit {
   private size = { width: 0, height: 0, left: 0, top: 0, em: 0 };
 
   protected start(signal: AbortSignal): void {
-    // O navegador pode restaurar a posição do controle ao voltar para a página.
     this.arrange();
     if (this.context) this.querySelectorAll('.still').forEach((still) => still.remove());
     this.stacked.addEventListener(

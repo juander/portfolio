@@ -59,7 +59,7 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 32px;
+    gap: 12px clamp(20px, 6vw, 32px);
     margin-top: 40px;
   }
 

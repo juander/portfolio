@@ -11,6 +11,12 @@ const gates: Gate[] = [
 const heading = (flow: Flow, gate: number) => [...flow.next].filter((next) => next === gate).length;
 
 describe('Flow', () => {
+  it('aceita uma peça oculta, sem nenhuma marca', () => {
+    const flow = new Flow({ ...config, lanes: 0 }, gates);
+    flow.advance(gates, 1);
+    expect(flow.count).toBe(0);
+  });
+
   it('acumula as marcas antes da passagem mais lenta', () => {
     const flow = new Flow(config, gates);
     flow.advance(gates, 30);

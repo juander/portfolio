@@ -5,6 +5,10 @@ export const fundamentalsIntro =
 
 export const fundamentals: Fundamental[] = [
   {
+    name: 'Arquitetura de Software',
+    where: 'Strangler Fig, Saga e Repository no trabalho.',
+  },
+  {
     name: 'Sistemas Operacionais',
     where: 'Primeira leitura lenta no Ext4, em diretórios com mais de um milhão de arquivos.',
   },
@@ -45,6 +49,6 @@ export const education: Education = {
   period: 'fevereiro de 2024 até hoje',
   notes: [
     'Português nativo e inglês intermediário (B2).',
-    'Na JVM, minha prática é em Kotlin com Spring Boot, em projeto acadêmico. Java vem do mesmo ecossistema, ainda sem uso profissional.',
+    'Na JVM, minha prática é em Kotlin com Spring Boot, em projeto acadêmico. Java ainda é estudo, sem uso profissional.',
   ],
 };

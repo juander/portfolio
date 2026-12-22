@@ -8,7 +8,7 @@ export const aiEvidence: Evidence[] = [
     level: 'Em produção',
     title: 'LLM como dependência que falha',
     paragraphs: [
-      'É o caso contado em Trabalho: a chamada ao provedor é uma etapa que pode falhar, estourar o tempo e ser compensada, como qualquer integração externa.',
+      'É o caso contado em Trabalho: a chamada ao provedor pode falhar ou estourar o tempo e, quando isso acontece, as etapas já feitas são compensadas.',
     ],
   },
   {
