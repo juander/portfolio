@@ -34,11 +34,19 @@ A direção de arte está em [`docs/direcao-de-arte.md`](docs/direcao-de-arte.md
 
 ## Publicar
 
-O destino é o Cloudflare Pages: comando de build `npm run build`, pasta de saída `dist`. Pela linha de comando:
+O site está no Cloudflare Pages, projeto `juanpaes`, por upload direto (sem build na Cloudflare):
 
 ```sh
 npm run build
-npx wrangler pages deploy dist
+npx wrangler login   # só quando a sessão tiver vencido
+npx wrangler pages deploy dist --project-name juanpaes --branch main
+```
+
+Sem o Wrangler, dá para enviar um zip com o conteúdo de `dist` em Workers e Pages > juanpaes > Criar implantação.
+Depois, confira o que está no ar:
+
+```sh
+BASE_URL=https://juanpaes.pages.dev npm run test:e2e
 ```
 
 O endereço canônico, o sitemap e a imagem de compartilhamento usam `url` em `src/content/site.ts`. Ao mudar de
