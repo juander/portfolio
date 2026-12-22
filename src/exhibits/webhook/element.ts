@@ -1,47 +1,70 @@
 import { Exhibit, find } from '../../lib/dom';
-import { nextEvent, receive, resendLast, sample, type Delivery } from './model';
-import { describe, text } from './text';
+import { motionAllowed, onMotionChange } from '../../lib/motion';
+import { emptyReceiver, run, type Kind, type Receiver } from './model';
+import { view } from './text';
 
-const VISIBLE = 4;
+const FRAME_MS = 800;
 
 class FlowWebhook extends Exhibit {
-  private readonly list = find<HTMLOListElement>(this, 'ol');
-  private readonly caption = find<HTMLElement>(this, '.caption');
-  private readonly words = text[this.locale];
-  private receiver = sample;
+  private readonly items = [...this.querySelectorAll('li')];
+  private readonly coins = [...this.querySelectorAll<HTMLElement>('.coin')];
+  private readonly check = find<HTMLInputElement>(this, '[type="checkbox"]');
+  private readonly balance = find<HTMLElement>(this, '.balance');
+  private readonly verdict = find<HTMLElement>(this, '.caption');
+  private readonly hook = find<HTMLElement>(this, '.hook');
+  private kind: Kind | null = null;
+  private receiver: Receiver = emptyReceiver;
+  private timer = 0;
 
   protected start(signal: AbortSignal): void {
-    this.addEventListener(
-      'click',
-      ({ target }) => {
-        const action = (target as Element).closest<HTMLElement>('[data-send]')?.dataset['send'];
-        if (action) this.send(action);
-      },
-      { signal },
-    );
+    this.querySelectorAll<HTMLButtonElement>('[data-run]').forEach((button) => {
+      button.addEventListener('click', () => this.play(button.dataset['run'] as Kind), { signal });
+    });
+    const restart = () => this.play(null);
+    this.check.addEventListener('change', restart, { signal });
+    // O navegador pode restaurar a caixa ao voltar para a página.
+    restart();
+    onMotionChange(() => {
+      if (motionAllowed()) return;
+      clearTimeout(this.timer);
+      this.show(this.receiver.deliveries.length);
+    }, signal);
+    signal.addEventListener('abort', () => clearTimeout(this.timer));
   }
 
-  private send(action: string): void {
-    this.receiver =
-      action === 'again'
-        ? resendLast(this.receiver)
-        : receive(this.receiver, nextEvent(this.receiver), action !== 'forged');
-    const delivery = this.receiver.deliveries.at(-1);
-    if (delivery) this.list.prepend(this.row(delivery));
-    while (this.list.children.length > VISIBLE) this.list.lastElementChild?.remove();
-    const { event, outcomes } = this.words;
-    const last = delivery ? `${event} ${delivery.event} ${outcomes[delivery.outcome]}. ` : '';
-    this.caption.textContent = last + describe(this.receiver, this.locale);
+  /** Cada clique começa do zero. */
+  private play(kind: Kind | null): void {
+    clearTimeout(this.timer);
+    this.kind = kind;
+    this.receiver = kind ? run(kind, this.check.checked) : emptyReceiver;
+    const total = this.receiver.deliveries.length;
+    this.advance(motionAllowed() ? Math.min(1, total) : total);
   }
 
-  /** Copia uma linha que veio do servidor, com os estilos dela. */
-  private row({ event, outcome }: Delivery): HTMLElement {
-    const row = find<HTMLElement>(this.list, 'li').cloneNode(true) as HTMLElement;
-    row.dataset['new'] = '';
-    row.dataset['outcome'] = outcome;
-    find(row, '.event').textContent = `${this.words.event} ${event}`;
-    find(row, '.outcome').textContent = this.words.outcomes[outcome];
-    return row;
+  private advance(arrived: number): void {
+    this.show(arrived);
+    if (arrived < this.receiver.deliveries.length) {
+      this.timer = window.setTimeout(() => this.advance(arrived + 1), FRAME_MS);
+    }
+  }
+
+  private show(arrived: number): void {
+    const screen = view(this.kind, this.check.checked, this.receiver, arrived, this.locale);
+    this.items.forEach((item, index) => {
+      const notice = screen.notices[index];
+      if (!notice) return;
+      item.dataset['outcome'] = notice.outcome;
+      item.dataset['forged'] = String(notice.forged);
+      find(item, '.status').textContent = notice.status;
+    });
+    this.coins.forEach((coin, index) => {
+      coin.dataset['state'] =
+        index >= screen.credits ? 'empty' : index >= screen.credits - screen.excess ? 'excess' : 'paid';
+    });
+    this.balance.textContent = screen.balance;
+    this.dataset['damaged'] = String(screen.damaged);
+    if (this.verdict.textContent !== screen.verdict) this.verdict.textContent = screen.verdict;
+    this.hook.dataset['shown'] = String(screen.safe);
   }
 }
 

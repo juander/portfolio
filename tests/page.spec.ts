@@ -342,7 +342,7 @@ test.describe('sem JavaScript', () => {
     await expect(page.locator('flow-bench .result')).toContainText('O trabalho para na regra de negócio');
     await expect(page.locator('flow-strangler .caption')).toContainText('3 de 8 partes migradas');
     await expect(page.locator('flow-saga li')).toHaveCount(4);
-    await expect(page.locator('flow-webhook li')).toHaveCount(4);
+    await expect(page.locator('flow-webhook li')).toHaveCount(2);
     await expect(page.locator('flow-topology .description')).toBeVisible();
     await page.locator('#redis summary').click();
     await expect(page.locator('#redis h4').first()).toBeVisible();

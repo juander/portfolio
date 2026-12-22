@@ -38,6 +38,8 @@ npm run format   # Prettier
 ## Regras de conteúdo
 
 - Mudou um idioma, mude o outro.
+- Termo de engenharia consagrado em inglês fica em inglês também no português: webhook, lock, file lock,
+  deadlock, lock ordering, timeout, reverse proxy, facade, circuit breaker.
 - Afirmação técnica sobre um projeto só depois de conferida no código dele. O que está em revisão ou em estudo
   é escrito assim.
 - Nenhum nome de empregador ou de cliente, e nada de repositório privado de terceiros. Não linke a organização

@@ -50,6 +50,17 @@ export function step(state: State, operation: Operation): State {
 export const deadlocked = ({ waiting }: State): boolean => waiting[0] && waiting[1];
 export const finished = ({ done }: State): boolean => done[0] && done[1];
 
+/** As duas rodando juntas, um passo de cada vez, até terminarem ou travarem. Um quadro por mudança. */
+export function race(sameOrder: boolean): State[] {
+  let state = begin(sameOrder);
+  const frames = [state];
+  for (let turn = 0; !finished(state) && !deadlocked(state); turn++) {
+    const next = step(state, turn % 2 === 0 ? 0 : 1);
+    if (next !== state) frames.push((state = next));
+  }
+  return frames;
+}
+
 export type Cell = 'first' | 'second' | 'held' | 'waiting' | 'released';
 
 /** Situação de uma trava do ponto de vista de uma operação. */

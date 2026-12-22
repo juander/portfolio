@@ -13,7 +13,7 @@ interface StranglerText {
 
 export const text: Record<Lang, StranglerText> = {
   pt: {
-    facade: 'Fachada',
+    facade: 'Facade',
     legacy: 'Legado',
     services: 'Serviços novos',
     slider: 'Partes migradas',

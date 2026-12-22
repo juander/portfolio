@@ -76,11 +76,11 @@ Experiências em ordem do currículo, empregadores na forma genérica. Cada uma:
 
 1. **Legado sem parar a produção** (Strangler Fig): `input type="range"` com 8 passos. Um bloco sólido de 8 fatias (legado) vai cedendo fatias para serviços novos; as marcas continuam entrando por uma fachada única e são roteadas. Legenda: "3 de 8 partes migradas. O legado ainda atende 5."
 2. **Provedor de IA fora do ar** (Saga): etapas em sequência; botões "Executar" e "Executar com o provedor fora do ar". Na falha, as etapas já feitas são compensadas de trás para frente, uma a uma, com o rótulo mudando ("reservado", "desfeito").
-3. **Evento repetido** (webhook assinado e idempotente): botões "Enviar evento novo", "Reenviar o último" e "Enviar com assinatura inválida"; lista curta mostra processado, ignorado por já ter sido processado, ou recusado.
+3. **Evento repetido** (`webhook`): um pagamento avisa o sistema; botões "Repetir o aviso" e "Mandar um aviso falso", e uma caixa para conferir cada aviso. Sem ela, sobram créditos hachurados; com ela, o aviso fica tracejado. Os nomes (idempotência, assinatura) só aparecem depois.
 
 4. **Vagas da fila** (`lanes`): linha do tempo de quatro vagas; largura = duração. Reservar vaga encurta a espera das tarefas curtas e atrasa as pesadas.
 5. **Excedente para a nuvem** (`overflow`): vagas locais, vagas na nuvem e circuit breaker, em rodadas.
-6. **Ordem de travas** (`locks`): duas operações e duas travas. No impasse o quadro inverte. O teste percorre todas as intercalações.
+6. **Lock ordering** (`locks`): consumo e estorno rodam juntos num botão só; a grade mostra em que ordem cada um pede os locks. No deadlock o quadro inverte. O teste percorre todas as intercalações.
 
 ### 3.4 Projetos (cinza-claro)
 - **FitCore** abre com a topologia real num diagrama SVG: escolher um evento acende quem publica e quem consome; uma marca percorre o caminho. Alternativa em texto para leitor de tela.

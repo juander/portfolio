@@ -1,37 +1,55 @@
 ---
+import Pictogram from '../../components/Pictogram.astro';
 import { langOf } from '../../lib/lang';
-import { sample } from './model';
-import { describe, text } from './text';
+import { CREDITS, emptyReceiver } from './model';
+import { text, view } from './text';
 
 const lang = langOf(Astro.currentLocale);
 const words = text[lang];
+const screen = view(null, false, emptyReceiver, 0, lang);
 ---
 
-<flow-webhook>
+<flow-webhook data-damaged="false">
+  <p class="intro">{words.intro}</p>
   <ol>
-    {sample.deliveries.toReversed().map(({ event, outcome }) => (
-      <li data-outcome={outcome}>
-        <span class="event tabular">
-          {words.event} {event}
-        </span>{' '}
-        <span class="outcome">{words.outcomes[outcome]}</span>
+    {screen.notices.map(({ label, outcome, status }) => (
+      <li data-outcome={outcome} data-forged="false">
+        <span class="genuine">
+          <Pictogram name="third" />
+        </span>
+        <span class="impostor">
+          <Pictogram name="person" />
+        </span>
+        <span>
+          <span class="label">{label}</span> <span class="status">{status}</span>
+        </span>
       </li>
     ))}
   </ol>
+  <div class="wallet" aria-hidden="true">
+    {Array.from({ length: CREDITS * 2 }, () => (
+      <i class="coin" data-state="empty" />
+    ))}
+  </div>
+  <p class="balance tabular">{screen.balance}</p>
+  <label class="check" data-js>
+    <input type="checkbox" />
+    {words.check}
+  </label>
   <div class="actions" data-js>
-    <button type="button" data-send="new">
-      {words.sendNew}
+    <button type="button" data-run="repeat">
+      {words.buttons.repeat}
     </button>
-    <button type="button" data-send="again">
-      {words.sendAgain}
-    </button>
-    <button type="button" data-send="forged">
-      {words.sendForged}
+    <button type="button" data-run="forged">
+      {words.buttons.forged}
     </button>
   </div>
-  <p class="caption tabular" aria-live="polite">
-    {describe(sample, lang)}
-  </p>
+  <div aria-live="polite">
+    <p class="caption">{screen.verdict}</p>
+    <p class="hook" data-shown="false">
+      {words.hook}
+    </p>
+  </div>
 </flow-webhook>
 
 <style>
@@ -41,72 +59,130 @@ const words = text[lang];
 
   ol {
     display: grid;
-    align-content: start;
     gap: 4px;
-    min-height: 236px;
+    margin-top: 12px;
   }
 
   li {
-    display: grid;
-    grid-template-columns: 6.5rem 1fr;
+    display: flex;
     align-items: center;
-    min-height: 56px;
-    padding: 8px 16px;
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 12px;
+    border: 3px solid transparent;
     background: var(--surface);
-    font-size: var(--size-support);
     line-height: 1.3;
   }
 
-  .event {
+  .label {
+    display: block;
     font-weight: 600;
   }
 
-  [data-outcome='processado'] {
+  .status {
+    font-size: var(--size-support);
+  }
+
+  /* O aviso falso vem de uma pessoa, não de quem cobrou. */
+  .impostor,
+  li[data-forged='true'] .genuine {
+    display: none;
+  }
+
+  li[data-forged='true'] .impostor {
+    display: inline;
+  }
+
+  li[data-outcome='waiting'] {
+    color: var(--muted);
+  }
+
+  li[data-outcome='processado'] {
+    border-color: var(--fg);
     background: var(--fg);
     color: var(--bg);
   }
 
-  [data-outcome='repetido'] .event {
-    text-decoration: line-through;
-  }
-
-  [data-outcome='recusado'] {
-    outline: 3px solid var(--fg);
-    outline-offset: -3px;
+  /* Tracejado é desfeito: o aviso chegou e não teve efeito. */
+  li[data-outcome='repetido'],
+  li[data-outcome='recusado'] {
+    border: 3px dashed var(--fg);
     background: var(--bg);
   }
 
-  @media (forced-colors: active) {
-    li {
-      border: 1px solid;
-    }
-  }
-
-  li[data-new] {
-    animation: deliver var(--state) var(--ease-out);
-  }
-
-  :global([data-still]) li {
-    animation: none;
-  }
-
-  @keyframes deliver {
-    from {
-      transform: translateY(-12px);
-    }
-  }
-
-  .caption {
-    /* Cabe a frase mais longa: o primeiro envio não empurra a página. */
-    min-height: 4.65em;
+  .wallet {
+    display: grid;
+    grid-template-columns: repeat(10, 18px);
+    gap: 6px;
     margin-top: 16px;
+  }
+
+  .coin {
+    width: 18px;
+    height: 18px;
+    border: 2px dashed var(--line);
+    border-radius: 50%;
+  }
+
+  .coin[data-state='paid'] {
+    border: 2px solid var(--fg);
+    background: var(--fg);
+  }
+
+  /* Hachura é falha: crédito que ninguém pagou. */
+  .coin[data-state='excess'] {
+    border: 2px solid var(--fg);
+    background: repeating-linear-gradient(135deg, var(--fg) 0 2px, transparent 2px 4px);
+  }
+
+  .balance {
+    min-height: 3em;
+    margin-top: 8px;
     font-weight: 600;
+  }
+
+  @media (forced-colors: active) {
+    li,
+    .coin {
+      forced-color-adjust: none;
+    }
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+    margin-top: 8px;
+  }
+
+  .caption {
+    /* Quatro linhas e a moldura: a frase mais longa cabe em 360px. */
+    min-height: calc(4lh + 28px);
     margin-top: 16px;
+    padding: 12px;
+    border: 2px solid var(--line);
+    font-weight: 600;
+  }
+
+  flow-webhook[data-damaged='true'] .caption {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* O lugar do gancho já está reservado: aparecer não empurra a página. */
+  .hook {
+    visibility: hidden;
+    min-height: 3.2em;
+    margin-top: 16px;
+    padding-left: 12px;
+    border-left: 4px solid var(--fg);
+    opacity: 0;
+    transition: opacity var(--shift) var(--ease-in-out);
+  }
+
+  .hook[data-shown='true'] {
+    visibility: visible;
+    opacity: 1;
   }
 </style>

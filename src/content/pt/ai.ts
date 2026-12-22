@@ -8,7 +8,7 @@ export const aiEvidence: Evidence[] = [
     level: 'Em produção',
     title: 'LLM como dependência que falha',
     paragraphs: [
-      'É o caso contado em Trabalho: a chamada ao provedor pode falhar ou estourar o tempo e, quando isso acontece, as etapas já feitas são compensadas.',
+      'É o caso contado em Trabalho: a chamada ao provedor pode falhar ou dar timeout e, quando isso acontece, as etapas já feitas são compensadas.',
     ],
   },
   {
@@ -32,7 +32,7 @@ export const aiEvidence: Evidence[] = [
     level: 'Desafio técnico',
     title: 'Proteções em volta do modelo',
     paragraphs: [
-      'Um hub de recursos educacionais em Laravel e React que usa o Gemini para sugerir descrição e tags. A resposta é validada antes de entrar no sistema, a chamada tem tempo limite e um circuit breaker para de insistir depois de três falhas. Tokens e latência ficam registrados.',
+      'Um hub de recursos educacionais em Laravel e React que usa o Gemini para sugerir descrição e tags. A resposta é validada antes de entrar no sistema, a chamada tem timeout e um circuit breaker para de insistir depois de três falhas. Tokens e latência ficam registrados.',
     ],
   },
   {

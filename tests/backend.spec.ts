@@ -54,19 +54,22 @@ test('excedente: com a nuvem fora, o circuito abre, espera e volta sozinho', asy
   await expect(caption).toContainText('na nuvem');
 });
 
-test('travas: em ordem invertida trava; na mesma ordem, a mesma sequência termina', async ({ page }) => {
+test('locks: em ordem invertida dá deadlock; começando os dois pela conta, terminam', async ({ page }) => {
   const locks = page.locator('flow-locks');
-  const charge = locks.getByRole('button', { name: 'Avançar o consumo' });
-  const refund = locks.getByRole('button', { name: 'Avançar o estorno' });
-  for (const button of [charge, refund, charge, refund]) await button.click();
+  const run = locks.getByRole('button', { name: 'Rodar os dois juntos' });
+  await expect(locks).not.toContainText('lock ordering');
+  await run.focus();
+  await page.keyboard.press('Enter');
+  await expect(locks.locator('.caption')).toContainText('Deadlock');
   await expect(locks).toHaveAttribute('data-jam', 'true');
-  await expect(locks.locator('.caption')).toContainText('Impasse');
   await expect(locks.locator('td[data-cell="waiting"]')).toHaveCount(2);
+  await expect(locks.locator('.hook')).toBeHidden();
 
-  await locks.getByLabel('Travar sempre na mesma ordem').check();
+  await locks.getByLabel('O estorno também começa pela conta').check();
   await expect(locks).toHaveAttribute('data-jam', 'false');
-  for (const button of [charge, refund, charge, refund, charge, refund, refund]) await button.click();
-  await expect(locks.locator('.caption')).toHaveText('As duas terminaram.');
+  await run.click();
+  await expect(locks.locator('.caption')).toContainText('lock ordering');
+  await expect(locks.locator('.hook')).toBeVisible();
 });
 
 test('vigia: avisa no silêncio e tolera uma falha isolada', async ({ page }) => {

@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest';
-import { begin, deadlocked, finished, step, type Operation, type State } from './model';
-import { describe } from './text';
+import { begin, deadlocked, finished, race, step, type Operation, type State } from './model';
 
 /** Percorre todas as formas de intercalar as duas operações e devolve os estados em que nada mais anda. */
 function endings(sameOrder: boolean): State[] {
@@ -35,9 +34,7 @@ it('em ordem invertida, existe intercalação que trava e existe a que termina',
   expect(final.every((state) => deadlocked(state) || finished(state))).toBe(true);
 });
 
-it('descreve a espera e o impasse', () => {
-  let state = [0, 1, 0].reduce((s, operation) => step(s, operation as Operation), begin(false));
-  expect(describe(state, 'pt')).toBe('O consumo espera o estorno devolver a trava.');
-  state = step(state, 1);
-  expect(describe(state, 'en')).toContain('Deadlock');
+it('rodando as duas juntas, a ordem invertida trava e a mesma ordem termina', () => {
+  expect(deadlocked(race(false).at(-1)!)).toBe(true);
+  expect(finished(race(true).at(-1)!)).toBe(true);
 });

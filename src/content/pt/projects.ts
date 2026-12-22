@@ -47,7 +47,7 @@ export const projects: Project[] = [
     contribution:
       'Fui o autor principal das versões em TCP e UDP. Na versão com RabbitMQ, evoluí a base do meu colega com um grupo de workers e conexões compartilhadas no teste de carga.',
     decisions: [
-      'Em TCP, uma goroutine por cliente e dois modos de envio: um segura a trava durante a escrita, o outro copia o estado e escreve fora dela. O teste de carga inclui um cliente que nunca lê, para mostrar o primeiro travando.',
+      'Em TCP, uma goroutine por cliente e dois modos de envio: um segura o lock durante a escrita, o outro copia o estado e escreve fora dela. O teste de carga inclui um cliente que nunca lê, para mostrar o primeiro travando.',
       'Em UDP, número de sequência para medir perda e uma fila que descarta quando enche.',
       'Com RabbitMQ, uma exchange direta para os votos e uma fanout para o resultado.',
     ],
@@ -90,7 +90,7 @@ export const projects: Project[] = [
     contribution: 'Projeto feito por mim durante a disciplina de Banco de Dados.',
     decisions: [
       'Ranking em tempo real com Sorted Sets e chat com Pub/Sub.',
-      'Trava com expiração para controlar acesso concorrente, contando com a atomicidade dos comandos.',
+      'Lock com expiração para controlar acesso concorrente, contando com a atomicidade dos comandos.',
       'Avaliação do que se paga por isso: memória cara, dado volátil e consistência com o banco principal.',
     ],
     technologies: ['Python', 'Redis', 'Docker'],

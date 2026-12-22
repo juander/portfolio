@@ -29,7 +29,7 @@ export const experiences: Experience[] = [
       {
         title: 'Do código à infraestrutura',
         paragraphs: [
-          'Além de coordenar entregas e sprints, programo nas três partes e defini a infraestrutura com Docker, Kubernetes e Nginx como proxy reverso. Foi o primeiro serviço integrado ao Kubernetes da instituição.',
+          'Além de coordenar entregas e sprints, programo nas três partes e defini a infraestrutura com Docker, Kubernetes e Nginx como reverse proxy. Foi o primeiro serviço integrado ao Kubernetes da instituição.',
           'Também defini a arquitetura da camada analítica e oriento a integração entre as equipes de desenvolvimento e de dados.',
         ],
       },
@@ -64,7 +64,7 @@ export const experiences: Experience[] = [
       {
         title: 'IA que pode falhar sem derrubar o resto',
         paragraphs: [
-          'Um provedor de LLM é um sistema de terceiros: demora, estoura o tempo e às vezes sai do ar. Integrei recursos de IA como uma Saga curta: o crédito é cobrado e confirmado antes da chamada e, se ela falha, uma transação de compensação o devolve.',
+          'Um provedor de LLM é um sistema de terceiros: demora, dá timeout e às vezes sai do ar. Integrei recursos de IA como uma Saga curta: o crédito é cobrado e confirmado antes da chamada e, se ela falha, uma compensating transaction o devolve.',
           'Assim o banco não fica preso numa transação aberta enquanto a IA responde, e ninguém paga por uma resposta que não veio.',
         ],
         exhibit: 'saga',
@@ -81,15 +81,15 @@ export const experiences: Experience[] = [
         title: 'Quando uma máquina não basta',
         paragraphs: [
           'Uma máquina só tem teto. O que passa dele vai para um contêiner na nuvem, sem que a nuvem vire uma dependência: depois de duas falhas do serviço em um minuto, um circuit breaker para de chamá-lo por dois minutos e o trabalho volta para a máquina local. Erro do próprio pedido não conta como falha do serviço.',
-          'As vagas são travas de arquivo (flock), porque o kernel as solta quando o processo morre, até por SIGKILL. Nenhuma fica presa e não há mais um serviço para operar. Em dezembro de 2026, está em revisão, desligado por padrão.',
+          'As vagas são file locks (flock), porque o kernel os solta quando o processo morre, até por SIGKILL. Nenhum fica preso e não há mais um serviço para operar. Em dezembro de 2026, está em revisão, desligado por padrão.',
         ],
         exhibit: 'overflow',
       },
       {
         title: 'Duas operações, uma ordem só',
         paragraphs: [
-          'Créditos de uso vencem em datas diferentes. O consumo começa pelo que vence antes, e um estorno devolve cada unidade ao lote de onde ela saiu. O consumo travava a conta e depois os lotes; o estorno fazia o contrário, e duas operações simultâneas da mesma pessoa podiam ficar uma esperando a outra.',
-          'Escrevi primeiro o teste que mostrava a inversão. A correção foi uma convenção: todo fluxo trava na mesma ordem.',
+          'Créditos de uso vencem em datas diferentes. O consumo começa pelo que vence antes, e um estorno devolve cada unidade ao lote de onde ela saiu. O consumo pegava o lock da conta e depois o dos lotes; o estorno fazia o contrário, e duas operações simultâneas da mesma pessoa podiam ficar uma esperando a outra.',
+          'Escrevi primeiro o teste que mostrava a inversão. A correção foi uma convenção: todo fluxo pega os locks na mesma ordem.',
         ],
         exhibit: 'locks',
       },
@@ -108,7 +108,7 @@ export const experiences: Experience[] = [
       {
         title: 'Um processo em vez de 167',
         paragraphs: [
-          'Nos envios em lote, cada mensagem enfileirada acordava um processo novo. Só um conseguia a trava da fila; os outros esperavam cinco segundos e saíam. Em simulação com 300 mensagens, isso chegou a 167 processos vivos e 4,1 GB de memória. Passei a enfileirar tudo e acordar a fila uma vez, no fim: 1 processo e 24 MB.',
+          'Nos envios em lote, cada mensagem enfileirada acordava um processo novo. Só um conseguia o lock da fila; os outros esperavam cinco segundos e saíam. Em simulação com 300 mensagens, isso chegou a 167 processos vivos e 4,1 GB de memória. Passei a enfileirar tudo e acordar a fila uma vez, no fim: 1 processo e 24 MB.',
         ],
       },
       {
@@ -134,7 +134,7 @@ export const experiences: Experience[] = [
     organization: 'Parceria do CIn-UFPE com a Prefeitura do Recife',
     period: 'novembro de 2024 a abril de 2025',
     summary:
-      'Desenvolvi, com a equipe, a API REST do CInbora Transparecer, portal de transparência de ONGs, em Node.js e TypeScript: autenticação JWT, validação de dados, arquivos no Amazon S3, testes com Jest, documentação em Swagger e integração contínua no GitHub Actions. Como Product Owner, cuidei das sprints e das tarefas.',
+      'Desenvolvi, com a equipe, a API REST do CInbora Transparecer, portal de transparência de ONGs, em Node.js e TypeScript: autenticação JWT, validação de dados, arquivos no Amazon S3, testes com Jest, documentação em Swagger e CI no GitHub Actions. Como Product Owner, cuidei das sprints e das tarefas.',
     highlights: [],
     technologies: ['Node.js', 'TypeScript', 'Fastify', 'Prisma', 'MongoDB', 'JWT', 'Jest', 'Swagger', 'AWS S3'],
   },
@@ -145,5 +145,5 @@ export const patterns = ['Strangler Fig', 'Saga', 'Circuit Breaker', 'Repository
 export const tradeoffs: Tradeoff[] = [
   { choice: 'Strangler Fig', gains: 'migrar sem parar', pays: 'antigo e novo convivendo' },
   { choice: 'Saga', gains: 'não prender o banco', pays: 'escrever a compensação' },
-  { choice: 'Redis', gains: 'ranking, chat e trava', pays: 'memória cara, dado volátil' },
+  { choice: 'Redis', gains: 'ranking, chat e lock', pays: 'memória cara, dado volátil' },
 ];

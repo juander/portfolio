@@ -14,32 +14,38 @@ export interface Receiver {
 
 export const emptyReceiver: Receiver = { applied: [], deliveries: [] };
 
-/** A assinatura é conferida antes de tudo: um evento recusado não conta como já visto. */
-export function receive(receiver: Receiver, event: number, signed: boolean): Receiver {
-  const outcome: Outcome = !signed
-    ? 'recusado'
-    : receiver.applied.includes(event)
-      ? 'repetido'
-      : 'processado';
+/**
+ * Sem conferência, todo aviso vale. Com ela, a assinatura vem antes de tudo: um evento recusado não conta
+ * como já visto.
+ */
+export function receive(receiver: Receiver, event: number, signed: boolean, checked: boolean): Receiver {
+  const outcome: Outcome = !checked
+    ? 'processado'
+    : !signed
+      ? 'recusado'
+      : receiver.applied.includes(event)
+        ? 'repetido'
+        : 'processado';
   return {
     applied: outcome === 'processado' ? [...receiver.applied, event] : receiver.applied,
     deliveries: [...receiver.deliveries, { event, signed, outcome }],
   };
 }
 
-/** Repete o último envio como ele foi: mesmo evento, mesma assinatura. */
-export function resendLast(receiver: Receiver): Receiver {
-  const last = receiver.deliveries.at(-1);
-  return last ? receive(receiver, last.event, last.signed) : receiver;
-}
+/** Créditos de um pagamento. */
+export const CREDITS = 5;
 
-export const nextEvent = (receiver: Receiver): number =>
-  Math.max(0, ...receiver.deliveries.map(({ event }) => event)) + 1;
+export type Kind = 'repeat' | 'forged';
 
-/** Estado inicial da demonstração: um evento de cada desfecho e, depois da recusa, a entrega legítima. */
-export const sample: Receiver = [
-  { event: 1, signed: true },
-  { event: 1, signed: true },
-  { event: 2, signed: false },
-  { event: 2, signed: true },
-].reduce((receiver, { event, signed }) => receive(receiver, event, signed), emptyReceiver);
+/** As duas falhas: o aviso verdadeiro que chega duas vezes e o aviso de um pagamento que não existiu. */
+export const run = (kind: Kind, checked: boolean): Receiver =>
+  (kind === 'repeat' ? [true, true] : [false]).reduce(
+    (receiver, signed) => receive(receiver, 1, signed, checked),
+    emptyReceiver,
+  );
+
+export const creditsOf = ({ applied }: Receiver): number => applied.length * CREDITS;
+
+/** Créditos sem pagamento: no aviso repetido, um deles foi pago; no falso, nenhum. */
+export const excessOf = (kind: Kind, receiver: Receiver): number =>
+  Math.max(0, creditsOf(receiver) - (kind === 'repeat' ? CREDITS : 0));

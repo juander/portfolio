@@ -153,21 +153,32 @@ test('saga: sem compensação o crédito fica cobrado; com ela, volta de trás p
   await expect(saga.locator('.hook')).toBeHidden();
 });
 
-test('webhook: processa uma vez, ignora a repetição e recusa a assinatura inválida', async ({ page }) => {
-  const latest = page.locator('flow-webhook li').first();
-  const press = async (name: string) => {
-    await page.getByRole('button', { name }).focus();
-    await page.keyboard.press('Enter');
-  };
-  await press('Enviar evento novo');
-  await expect(latest).toHaveText(/Evento 3\s+processado/);
-  await press('Reenviar o último');
-  await expect(latest).toHaveText(/Evento 3\s+ignorado/);
-  await press('Enviar com assinatura inválida');
-  await expect(latest).toHaveText(/Evento 4\s+recusado/);
-  await expect(page.locator('flow-webhook .caption')).toContainText(
-    '7 eventos recebidos, 3 efeitos aplicados.',
-  );
+test('webhook: sem conferir, o aviso repetido e o falso viram créditos sem pagamento', async ({ page }) => {
+  const webhook = page.locator('flow-webhook');
+  await webhook.getByRole('button', { name: 'Repetir o aviso' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(webhook.locator('.caption')).toHaveText('Pagou uma vez e recebeu duas.');
+  await expect(webhook.locator('.coin[data-state="excess"]')).toHaveCount(5);
+  await expect(webhook.locator('.hook')).toBeHidden();
+
+  await webhook.getByRole('button', { name: 'Mandar um aviso falso' }).click();
+  await expect(webhook.locator('.balance')).toHaveText('Créditos: 5, sendo 5 sem pagamento');
+});
+
+test('webhook: conferindo, entra uma vez, o falso é recusado e só então aparecem os nomes', async ({
+  page,
+}) => {
+  const webhook = page.locator('flow-webhook');
+  await expect(webhook).not.toContainText(/idempotência|assinatura/);
+  await webhook.getByLabel('Conferir cada aviso antes de creditar').check();
+  await webhook.getByRole('button', { name: 'Repetir o aviso' }).click();
+  await expect(webhook.locator('.caption')).toContainText('idempotência');
+  await expect(webhook.locator('.balance')).toHaveText('Créditos: 5');
+  await expect(webhook.locator('.hook')).toBeVisible();
+
+  await webhook.getByRole('button', { name: 'Mandar um aviso falso' }).click();
+  await expect(webhook.locator('.caption')).toContainText('assinatura');
+  await expect(webhook.locator('.balance')).toHaveText('Créditos: 0');
 });
 
 test('topologia: escolher um evento acende quem publica e quem recebe', async ({ page }) => {
@@ -293,23 +304,35 @@ test('saga: responde na hora, também ao executar de novo', async ({ page }) => 
   expect(await changesAtOnce()).toBe(true);
 });
 
-test('webhook: reenviar depois de uma recusa repete a recusa', async ({ page }) => {
-  await page.getByRole('button', { name: 'Enviar com assinatura inválida' }).click();
-  await page.getByRole('button', { name: 'Reenviar o último' }).click();
-  await expect(page.locator('flow-webhook li').first()).toHaveText(/Evento 3\s+recusado/);
-});
-
 for (const width of [360, 1440]) {
-  test(`webhook: o primeiro envio não empurra a página, em ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    const height = () => page.locator('flow-webhook').evaluate((element) => element.clientHeight);
-    const before = await height();
-    for (const name of ['Enviar evento novo', 'Reenviar o último', 'Enviar com assinatura inválida']) {
-      await page.getByRole('button', { name }).click();
-      expect(await height()).toBe(before);
-    }
-  });
+  for (const id of ['webhook', 'locks']) {
+    test(`${id}: nenhum clique muda a altura, em ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const exhibit = page.locator(`flow-${id}`);
+      const height = () => exhibit.evaluate((element) => element.clientHeight);
+      const before = await height();
+      for (const checked of [false, true]) {
+        await exhibit.getByRole('checkbox').setChecked(checked);
+        for (const button of await exhibit.getByRole('button').all()) {
+          await button.click();
+          await page.waitForTimeout(5000);
+          expect(await height()).toBe(before);
+        }
+      }
+    });
+  }
 }
+
+test('webhook e locks: com o movimento pausado, o clique mostra o fim na hora', async ({ page }) => {
+  await page.getByRole('button', { name: 'Pausar movimento' }).first().click();
+  const atOnce = (selector: string) =>
+    page.locator(selector).evaluate((root) => {
+      root.querySelector<HTMLButtonElement>('[data-run]')!.click();
+      return root.querySelector('.caption')!.textContent;
+    });
+  expect(await atOnce('flow-webhook')).toBe('Pagou uma vez e recebeu duas.');
+  expect(await atOnce('flow-locks')).toContain('Deadlock');
+});
 
 test('topologia: a legenda explica todo tipo de nó que aparece', async ({ page }) => {
   await expect(page.locator('flow-topology .legend')).toContainText('troca eventos, mas não este');

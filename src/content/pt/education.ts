@@ -10,11 +10,11 @@ export const fundamentals: Fundamental[] = [
   },
   {
     name: 'Sistemas Operacionais',
-    where: 'Divisão de vagas entre tarefas, travas que o kernel solta quando o processo morre e leitura lenta no Ext4 com mais de um milhão de arquivos.',
+    where: 'Divisão de vagas entre tarefas, file locks que o kernel solta quando o processo morre e leitura lenta no Ext4 com mais de um milhão de arquivos.',
   },
   {
     name: 'Redes',
-    where: 'Webhooks assinados e prazo de resposta entre serviços, no trabalho. A mesma votação em TCP e em UDP, para medir perda e bloqueio.',
+    where: 'Webhooks assinados e timeout entre serviços, no trabalho. A mesma votação em TCP e em UDP, para medir perda e bloqueio.',
   },
   {
     name: 'Sistemas Distribuídos',
@@ -22,7 +22,7 @@ export const fundamentals: Fundamental[] = [
   },
   {
     name: 'Banco de Dados',
-    where: 'Ordem de travas em transações simultâneas no MariaDB. Ranking, chat e trava com Redis.',
+    where: 'Lock ordering em transações simultâneas no MariaDB. Ranking, chat e lock com Redis.',
   },
   {
     name: 'Matemática Discreta',

@@ -38,13 +38,10 @@ for (const [name, viewport] of [
 
 test('axe sem violações em inglês e no impasse das travas', async ({ page }) => {
   await page.goto('/en/');
-  await page.getByRole('button', { name: 'Advance the charge' }).dblclick();
-  await page.getByRole('button', { name: 'Advance the refund' }).click();
-  await page.getByRole('button', { name: 'Start over' }).last().click();
-  for (const name of ['charge', 'refund', 'charge', 'refund']) {
-    await page.getByRole('button', { name: `Advance the ${name}` }).click();
-  }
+  await page.getByRole('button', { name: 'Run both at once' }).click();
   await expect(page.locator('flow-locks')).toHaveAttribute('data-jam', 'true');
+  await page.getByRole('button', { name: 'Repeat the notice' }).click();
+  await expect(page.locator('flow-webhook .caption')).toHaveText('You paid once and got it twice.');
   await page.getByLabel('Cloud is down').check();
   await page.getByRole('button', { name: 'Peak' }).click();
   await page.getByRole('button', { name: 'Got stuck' }).click();
