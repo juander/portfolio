@@ -69,6 +69,8 @@ export function openNight(words: PlayText): void {
     private stop: StopId = 'entrance';
     private shared = false;
     private travelling = false;
+    /** Veio do convite: o túnel desta página continua o que já tomava a tela. */
+    private entering = document.documentElement.hasAttribute('data-entrada');
 
     private sound: Sound | null = null;
     private soundLoad: Promise<void> | null = null;
@@ -96,6 +98,7 @@ export function openNight(words: PlayText): void {
       });
       this.listen(signal);
 
+      if (this.entering) this.arrive();
       this.applyHash(true);
       window.addEventListener('hashchange', () => this.applyHash(false), { signal });
       onResize(this, () => this.measure(), signal);
@@ -115,6 +118,21 @@ export function openNight(words: PlayText): void {
       );
       signal.addEventListener('abort', () => this.closing?.dispose());
       this.dataset['live'] = '';
+    }
+
+    private arrive(): void {
+      this.walls.settle({
+        mouth: FULL,
+        far: { left: 0.5, top: 0.46, width: 0, height: 0 },
+        marks: 0,
+        lines: 1,
+      });
+      this.walls.travel(this.poseOf(this.shown), TRAVEL);
+      window.setTimeout(() => {
+        this.entering = false;
+        document.documentElement.removeAttribute('data-entrada');
+        if (!this.travelling) this.pose();
+      }, TRAVEL * 1500);
     }
 
     private applyHash(initial: boolean): void {
@@ -276,6 +294,7 @@ export function openNight(words: PlayText): void {
       if (!moving) updateBar();
       const pose = this.poseOf(to);
       if (moving) {
+        this.entering = false;
         this.travelling = true;
         past.inert = true;
         to.inert = true;
@@ -291,7 +310,7 @@ export function openNight(words: PlayText): void {
         past.inert = false;
         to.inert = false;
         this.travelling = false;
-      } else this.walls.settle(pose);
+      } else this.rest(pose);
       if (past !== from) past.remove();
       if (from !== to) from.hidden = true;
       if (!instant) find<HTMLElement>(to, 'h1').focus({ preventScroll: true });
@@ -362,7 +381,12 @@ export function openNight(words: PlayText): void {
     }
 
     private pose(): void {
-      this.walls.settle(this.poseOf(this.shown));
+      this.rest(this.poseOf(this.shown));
+    }
+
+    private rest(pose: Pose): void {
+      if (this.entering) this.walls.aim(pose);
+      else this.walls.settle(pose);
     }
 
     private measure(): void {

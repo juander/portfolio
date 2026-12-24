@@ -329,6 +329,8 @@ test('a navegação leva a cada seção', async ({ page }) => {
 });
 
 test('links internos apontam para algo que existe', async ({ page, request }) => {
+  // Visita todas as páginas: pela internet, passa do limite comum.
+  test.setTimeout(180_000);
   const anchors = new Map<string, Set<string>>();
   for (const path of PAGES) {
     await page.goto(path);

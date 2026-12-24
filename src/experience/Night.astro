@@ -29,6 +29,7 @@ const { heading, title, description } = pages.night;
 const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
 /** O mesmo primeiro quadro do canvas: a boca do convite cresce até ele. */
 const still = { frames: frames(0), marks: marks(0, 150) };
+const deep = still.frames.at(-1) ?? { left: 0.5, top: 0.46, width: 0, height: 0 };
 const figures = [...new Set(Object.values(figureOf))] as Figure[];
 const times = [
   ...rooms.map(({ id }) => ({ id, time: timeOf(id, lang) })),
@@ -64,6 +65,16 @@ const readings = ['mean', 'p99', 'errors'] as const;
             stroke-opacity={frame.alpha.toFixed(2)}
           />
         ))}
+        {[0, 1].flatMap((x) =>
+          [0, 1].map((y) => (
+            <line
+              x1={percent(x)}
+              y1={percent(y)}
+              x2={percent(deep.left + x * deep.width)}
+              y2={percent(deep.top + y * deep.height)}
+            />
+          )),
+        )}
         {still.marks.map(({ x, y, size, alpha }) => (
           <svg x={percent(x)} y={percent(y)} overflow="visible">
             <rect

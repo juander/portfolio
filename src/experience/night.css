@@ -46,6 +46,11 @@ flow-night {
     stroke: #fff;
   }
 
+  .tunnel line {
+    stroke: #fff;
+    stroke-opacity: 0.2;
+  }
+
   &[data-live] .tunnel > svg,
   &:not([data-live]) .walls {
     display: none;
@@ -1911,30 +1916,25 @@ flow-night [data-stacked] {
   }
 }
 
-/* A boca do convite cresce até tomar a tela, sem túnel duplo nem sobreposição de perspectivas. */
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(tunel) {
-    animation-duration: 760ms;
-    animation-timing-function: var(--ease-in-out);
+/* Quem vem do convite já está no túnel: as paredes seguem as mesmas, e o texto chega do fundo. */
+html[data-entrada] flow-night {
+  .tunnel > svg > svg {
+    display: none;
   }
 
-  ::view-transition-old(tunel),
-  ::view-transition-new(tunel) {
-    height: 100%;
-    object-fit: cover;
+  > header {
+    animation: tunnel-text 420ms 420ms var(--ease-out) backwards;
   }
 
-  ::view-transition-old(tunel) {
-    animation: leave 260ms 120ms var(--ease-out) both;
+  .stop {
+    animation: tunnel-text 520ms 380ms cubic-bezier(0.2, 0.6, 0.2, 1) backwards;
   }
+}
 
-  ::view-transition-new(tunel) {
-    animation: arrive 260ms 380ms var(--ease-out) both;
-  }
-
-  /* O texto espera o túnel da entrada assentar. */
-  ::view-transition-new(root) {
-    animation-delay: 460ms;
+@keyframes tunnel-text {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
   }
 }
 

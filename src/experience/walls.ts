@@ -60,6 +60,11 @@ export class Walls {
     this.draw(1);
   }
 
+  /** O destino mudou de lugar no meio da viagem (a página assentou). */
+  aim(pose: Pose): void {
+    this.pose = pose;
+  }
+
   travel(pose: Pose, seconds: number): void {
     this.from = this.pose;
     this.pose = pose;

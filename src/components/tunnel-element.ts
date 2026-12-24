@@ -2,6 +2,7 @@ import { Exhibit, find, fitCanvas, onResize } from '../lib/dom';
 import { ease } from '../lib/ease';
 import { motionAllowed, onMotionChange, runWhileVisible } from '../lib/motion';
 import { drawTunnel } from './tunnel-draw';
+import { enterFrom, fetchAhead } from './tunnel-enter';
 
 /** Quanto o convite acelera quando o ponteiro ou o foco chega ao botão. */
 const RUSH = 3.2;
@@ -19,7 +20,7 @@ class FlowTunnel extends Exhibit {
   protected start(signal: AbortSignal): void {
     onResize(this, () => this.measure(), signal);
     this.measure();
-    const door = this.closest('section')?.querySelector<HTMLElement>('[data-door]');
+    const door = this.closest('section')?.querySelector<HTMLAnchorElement>('[data-door]');
     const rush = (value: number) => () => (this.target = value);
     for (const type of ['pointerenter', 'focus']) door?.addEventListener(type, rush(RUSH), { signal });
     for (const type of ['pointerleave', 'blur']) door?.addEventListener(type, rush(1), { signal });
@@ -34,6 +35,7 @@ class FlowTunnel extends Exhibit {
       },
       signal,
     );
+    if (door) this.open(door, signal);
     onMotionChange(() => {
       if (!motionAllowed()) this.draw();
     }, signal);
@@ -47,6 +49,27 @@ class FlowTunnel extends Exhibit {
     }
   }
 
+  /** O clique abre a boca do túnel aqui mesmo; a troca de página espera por ela. */
+  private open(door: HTMLAnchorElement, signal: AbortSignal): void {
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      near.disconnect();
+      void fetchAhead(door.href);
+    });
+    near.observe(door);
+    signal.addEventListener('abort', () => near.disconnect());
+    enterFrom(
+      door,
+      () => ({ from: this, time: this.time, advance: this.advance, count: this.count }),
+      signal,
+    );
+  }
+
+  private get count(): number {
+    const { width, height } = this.size;
+    return Math.round(Math.min(260, Math.max(90, width * height * PER_PIXEL)));
+  }
+
   private measure(): void {
     this.size = { width: this.clientWidth, height: this.clientHeight };
     this.context = fitCanvas(this.canvas, this.size.width, this.size.height);
@@ -56,8 +79,7 @@ class FlowTunnel extends Exhibit {
   private draw(): void {
     const { context, size } = this;
     if (!context) return;
-    const count = Math.round(Math.min(260, Math.max(90, size.width * size.height * PER_PIXEL)));
-    drawTunnel(context, size.width, size.height, this.time, this.advance, count);
+    drawTunnel(context, size.width, size.height, this.time, this.advance, this.count);
     this.dataset['live'] = '';
   }
 }

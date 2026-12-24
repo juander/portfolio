@@ -13,6 +13,20 @@
   }
   if (paused || matchMedia('(prefers-reduced-motion: reduce)').matches) root.setAttribute('data-still', '');
 
+  /* Quem clicou no convite já está dentro do túnel: esta página continua a viagem (components/tunnel-enter.ts). */
+  var tunnel = /\/(sala-de-guerra|en\/war-room)\/?$/.test(window.location.pathname);
+  var entering = function () {
+    try {
+      return window.sessionStorage.getItem('entrada') === '1';
+    } catch {
+      return false;
+    }
+  };
+  if (tunnel && entering()) {
+    window.sessionStorage.removeItem('entrada');
+    if (!root.hasAttribute('data-still')) root.setAttribute('data-entrada', '');
+  }
+
   /** O nome que uma página de caso ou de projeto leva no título; vazio nas outras. */
   var nameOf = function (entry) {
     var found = entry && /\/(casos|cases|projetos|projects)\/([^/]+)\/?$/.exec(new URL(entry.url).pathname);
@@ -70,7 +84,8 @@
     var transition = event.viewTransition;
     if (!transition) return;
     quiet(transition);
-    if (root.hasAttribute('data-still')) {
+    // Na entrada do túnel a tela já é a da outra página: não há o que animar.
+    if (root.hasAttribute('data-still') || entering()) {
       transition.skipTransition();
       return;
     }

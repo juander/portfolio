@@ -81,6 +81,8 @@ npm run format   # Prettier
   cor de uma vez.
 - O cabeçalho é `sticky`: `scroll-margin-top` só nos controles dentro de `main`, e a âncora do topo é um
   elemento à parte.
+- Durante uma View Transition entre páginas a tela congela até a outra chegar. Movimento que tem de responder ao
+  clique acontece na página atual, antes de navegar (`components/tunnel-enter.ts`).
 - A regra `@view-transition` fica no HTML (`layouts/Page.astro`), não no CSS: em folha externa o Chrome às vezes a
   ignora e a página pula. O texto dela é liberado por hash em `public/_headers`; mudou um, mude o outro.
 - `public/_headers` define uma CSP sem `unsafe-inline` em `script-src`; o preview local não a lê.

@@ -283,6 +283,8 @@ test('transições entre tons opostos usam varredura clip-path e não passam o f
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const cdp = await page.context().newCDPSession(page);
+  const blank = await page.context().newPage();
+  await page.bringToFront();
 
   const sampleMidGray = async (fromPath: string, clickSelector: string) => {
     await page.goto(fromPath);
@@ -295,8 +297,8 @@ test('transições entre tons opostos usam varredura clip-path e não passam o f
     const wipeActive = await page.evaluate(() => document.documentElement.hasAttribute('data-vt-wipe'));
     const shot = await page.screenshot({ type: 'png' });
     await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
-    // Decodifica o PNG em um canvas na própria página para medir quantos pixels de fundo viraram cinza médio (40..210).
-    const grayShare = await page.evaluate(async (b64) => {
+    // Decodifica o PNG em um canvas numa aba vazia (a CSP do site publicado barra `data:`) para medir quantos pixels de fundo viraram cinza médio (40..210).
+    const grayShare = await blank.evaluate(async (b64) => {
       const img = new Image();
       img.src = `data:image/png;base64,${b64}`;
       await img.decode();
@@ -327,11 +329,6 @@ test('transições entre tons opostos usam varredura clip-path e não passam o f
   const tunnelOut = await sampleMidGray('/sala-de-guerra/', 'header a[href$="#noite"]');
   expect(tunnelOut.wipeActive).toBe(true);
   expect(tunnelOut.grayShare, '/sala-de-guerra/ -> /#noite não vira cinza').toBeLessThan(0.25);
-
-  // 3. home -> /sala-de-guerra/: a entrada no túnel também é varredura.
-  const tunnelIn = await sampleMidGray('/#noite', '#noite [data-door]');
-  expect(tunnelIn.wipeActive).toBe(true);
-  expect(tunnelIn.grayShare, '/#noite -> /sala-de-guerra/ não vira cinza').toBeLessThan(0.25);
 });
 
 /*
@@ -346,3 +343,62 @@ test('a adesão à troca de página vem no HTML, antes das folhas', async ({ req
     expect(inline!.index, path).toBeLessThan(html.indexOf('rel="stylesheet"'));
   }
 });
+
+test('a entrada no túnel cresce na inicial, sem congelar, e a outra página começa do mesmo desenho', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const door = page.locator('#noite [data-door]');
+  await door.scrollIntoViewIfNeeded();
+  // A outra página é adiantada quando o convite aparece.
+  await expect(page.locator('head link[rel="prefetch"][href$="/sala-de-guerra/"]')).toHaveCount(1);
+  await expect.poll(() => page.locator('head link[rel="prefetch"][href$=".css"]').count()).toBeGreaterThan(2);
+  await page.evaluate(() =>
+    addEventListener('pageswap', () =>
+      localStorage.setItem('teste-boca', String(document.querySelectorAll('[data-mouth]').length)),
+    ),
+  );
+  await door.click();
+  await expect(page.locator('[data-mouth]')).toBeVisible();
+  await page.waitForURL('**/sala-de-guerra/');
+  expect(await page.evaluate(() => localStorage.getItem('teste-boca'))).toBe('1');
+  await expect(page.locator('html')).toHaveAttribute('data-entrada', '');
+  await expect(page.locator('html')).not.toHaveAttribute('data-entrada', { timeout: 4000 });
+  await expect(page.locator('[data-enter="silent"]')).toBeVisible();
+
+  // Voltar não deixa a boca aberta por cima, e entrar de novo funciona igual.
+  await page.goBack();
+  await expect(page.locator('[data-mouth]')).toHaveCount(0);
+  await door.click();
+  await page.waitForURL('**/sala-de-guerra/');
+  await expect(page.locator('html')).not.toHaveAttribute('data-entrada', { timeout: 4000 });
+
+  // Aberta direto, a página não espera viagem nenhuma.
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveAttribute('data-entrada');
+});
+
+test('com o movimento pausado, o convite troca de página direto', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('movimento', 'pausado'));
+  await page.goto('/');
+  await page.locator('#noite [data-door]').click();
+  await page.waitForURL('**/sala-de-guerra/');
+  await expect(page.locator('html')).not.toHaveAttribute('data-entrada');
+  await expect(page.locator('[data-enter="silent"]')).toBeVisible();
+});
+
+for (const [path, name] of [
+  ['/', 'Sala de guerra'],
+  ['/en/about/', 'War room'],
+] as const) {
+  test(`o item do menu também abre o túnel (${path})`, async ({ page }) => {
+    await page.goto(path);
+    const link = page.getByRole('banner').getByRole('link', { name });
+    await link.click();
+    await expect(page.locator('[data-mouth]')).toBeVisible();
+    await page.waitForURL(/sala-de-guerra|war-room/);
+    await expect(page.locator('html')).toHaveAttribute('data-entrada', '');
+    await expect(page.locator('html')).not.toHaveAttribute('data-entrada', { timeout: 4000 });
+  });
+}
