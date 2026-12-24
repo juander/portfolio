@@ -1,0 +1,169 @@
+---
+/**
+ * Lista tipográfica: o nome em Anybody alarga sob o ponteiro e o foco (largura é atenção), numa caixa de
+ * altura fixa. A linha inteira é clicável por um link só, e o nome viaja até o título da página.
+ */
+export interface Item {
+  name: string;
+  href: string;
+  line?: string;
+  /** Âncora da linha, para voltar ao item de origem. */
+  id?: string | undefined;
+  /** Nome da transição, o mesmo do título na página de destino. */
+  transition?: string;
+}
+
+interface Props {
+  items: Item[];
+  size?: 'large' | 'medium';
+  /** Nível do título de cada linha; sem ele, a linha é só o link. */
+  heading?: 'h3' | 'h4';
+}
+
+const { items, size = 'medium', heading } = Astro.props;
+const Name = heading ?? 'div';
+/** Todas as linhas com o mesmo corpo: quem manda é o nome mais comprido. */
+const longest = Math.max(...items.map(({ name }) => name.length));
+---
+
+<ul class="names" data-size={size} style={`--len: ${longest}`}>
+  {items.map(({ name, href, line, id, transition }) => (
+    <li id={id}>
+      <Name class="cell">
+        <a href={href}>
+          <span
+            class="name"
+            data-nome={transition}
+            style={transition && `view-transition-name: ${transition}; view-transition-class: nome`}
+          >
+            {name}
+          </span>
+        </a>
+      </Name>
+      {line && <p class="line">{line}</p>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .names {
+    border-bottom: 1px solid var(--line);
+  }
+
+  li {
+    --max: 2.125rem;
+    position: relative;
+    display: grid;
+    gap: 6px var(--gutter);
+    align-content: center;
+    padding-block: 18px;
+    border-top: 1px solid var(--line);
+    container-type: inline-size;
+    /* Ao voltar, o item de origem chega no meio da tela, não colado no topo. */
+    scroll-margin-top: 30vh;
+  }
+
+  [data-size='large'] li {
+    --max: 3.5rem;
+  }
+
+  /* O fio escurece sob a linha apontada: o gesto tem resposta antes do clique. */
+  li::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background: var(--fg);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--state) var(--ease-out);
+  }
+
+  li:hover::before,
+  li:focus-within::before {
+    transform: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration-line: none;
+  }
+
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /*
+    No toque não há o que alargar: o nome já vem largo e quebra em linhas. A largura em `em` é a mesma do
+    título da página, então as linhas quebram no mesmo lugar e, na troca, o nome só cresce.
+  */
+  .name {
+    display: inline-block;
+    width: 9.9em;
+    max-width: 100%;
+    font: 750 clamp(1.5rem, 1rem + 2.2vw, 2rem) / 1.12 var(--display);
+    font-stretch: 78%;
+    text-wrap: balance;
+    /* Sublinhado em repouso: no toque não há ponteiro para descobrir que a linha abre uma página. */
+    text-decoration: underline 1px var(--control);
+    text-underline-offset: 0.18em;
+  }
+
+  li:hover .name,
+  li:focus-within .name {
+    text-decoration-color: currentcolor;
+    text-decoration-thickness: 2px;
+  }
+
+  [data-size='large'] .name {
+    font-size: clamp(1.875rem, 1rem + 4vw, 3rem);
+  }
+
+  .line {
+    color: var(--muted);
+    font-size: var(--size-support);
+    line-height: 1.45;
+  }
+
+  @media (min-width: 56.25em) {
+    li {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: center;
+      min-height: 5.5rem;
+      padding-block: 8px;
+    }
+
+    [data-size='large'] li {
+      min-height: 7rem;
+    }
+
+    .cell {
+      grid-column: 1 / 9;
+    }
+
+    .line {
+      grid-column: 9 / -1;
+    }
+
+    .name,
+    [data-size='large'] .name {
+      /* 0.54em é a largura média de um caractere com o nome aberto; a coluna tem 65% da linha. */
+      font-size: min(var(--max), 65cqw / (var(--len) * 0.54));
+      font-stretch: 70%;
+      width: auto;
+      line-height: 1.12;
+      white-space: nowrap;
+      contain: layout;
+      transition: font-stretch var(--state) var(--ease-out);
+    }
+
+    li:hover .name,
+    li:focus-within .name {
+      font-stretch: 92%;
+    }
+  }
+</style>

@@ -16,7 +16,7 @@ Uma marca é sempre um quadradinho sólido: um pedido atravessando o sistema. A 
 
 As demonstrações usam também **pictogramas** geométricos, sólidos, no espírito do Isotype (`components/Pictogram.astro`): pessoa, crédito, banco de dados, serviço de terceiro (borda tracejada) e resposta. Cada figura tem um só significado, vem sempre com rótulo, e a quantidade aparece pela repetição. Estados: hachura é falha, inversão é travado, tracejado é desfeito. Nada além disso é ilustração.
 
-A ousadia fica concentrada em dois lugares: o **nome** (abertura) e a **bancada do gargalo** (método). O resto é editorial, calmo e legível.
+A ousadia fica concentrada em três lugares: o **nome** (abertura), a **bancada do gargalo** (método) e a **Sala de guerra**. O resto é editorial, calmo e legível.
 
 ## 2. Tokens
 
@@ -31,13 +31,15 @@ A ousadia fica concentrada em dois lugares: o **nome** (abertura) e a **bancada 
 - Foco visível: contorno de 2px na cor do texto, afastado 3px.
 
 ### Proibido
-Rótulo em caixa-alta acima de título; numeração 01/02/03 decorativa; metadados separados por ponto médio; seta no fim de link; fonte mono para "parecer técnico"; uma palavra do título em itálico ou negrito; badges e logos de tecnologia; barras de nível; contadores que sobem; surgimento com fade e deslize em cada seção; cursor customizado; pré-carregador; terminal falso; "Olá, eu sou"; partículas decorativas ligadas por linhas; sequestro de rolagem.
+Rótulo em caixa-alta acima de título; numeração 01/02/03 decorativa; metadados separados por ponto médio; seta no fim de link; fonte mono para "parecer técnico"; uma palavra do título em itálico ou negrito; badges e logos de tecnologia; barras de nível; contadores que sobem; surgimento com fade e deslize em cada seção; cursor customizado; pré-carregador; terminal falso; "Olá, eu sou"; partículas decorativas ligadas por linhas; sequestro de rolagem. A Sala de guerra também não prende a rolagem: a câmera só anda quando o visitante age.
 
 Única exceção à fonte mono e ao preto e branco: o editor revelado pela cortina da abertura (3.1). Ali o código é lido com a mono do sistema, numeração de linhas, uma aba com o nome do arquivo e as cores do tema Andromeda Colorizer (fundo `#23262E`, texto `#D5CED9`; o roxo vai clareado para `#cc5cee` e o rosa para `#fc5090`, por contraste). Não vale fora do editor, e ele não tem barras nem botões falsos. Em alto contraste, volta a duas cores.
 
-## 3. Página
+## 3. Páginas
 
-Fundo alterna para dar profundidade e marcar capítulos: abertura branca, método preto, trabalho branco, IA preto, projetos cinza-claro, fundamentos preto, contato preto. IA vem antes de projetos.
+A inicial é um índice: cada capítulo cabe em pouco texto e leva a uma página própria. Limites em teste: até 800 palavras e a altura máxima em telas. O detalhe mora em `/casos/<id>/`, `/projetos/<id>/`, `/trabalho/`, `/ia/`, `/sobre/` e `/sala-de-guerra/`, com par em inglês (`src/lib/routes.ts`).
+
+Fundo alterna para dar profundidade e marcar capítulos: abertura branca, método preto, trabalho branco, IA preto, projetos cinza-claro, convite da Sala de guerra preto, fundamentos branco, contato preto. IA vem antes de projetos.
 
 ### 3.1 Abertura
 ```
@@ -64,38 +66,55 @@ Engenheiro de software.                            Cada letra é uma etapa e o e
 ### 3.2 Método (preto, peça central)
 Título: **Processos vêm antes da tecnologia.** Texto curto e a bancada:
 
-- 5 estações em linha: Pedido, Regra de negócio, Código, Revisão, Produção. Bloco com largura = capacidade, fila de marcas antes de cada uma, gargalo invertido (bloco branco, texto preto) com a palavra "gargalo" escrita.
-- Uma única decisão: **onde investir**. Um botão nativo por estação ("Reforçar Código"), e só um reforço vale por vez. Botão "Recomeçar".
-- Resultado em uma frase, `aria-live="polite"`: fora do gargalo, "A vazão continua em 4 por semana. A fila na regra de negócio só cresceu."; no gargalo, "A vazão subiu de 4 para 6. Agora quem limita é a revisão." Os números saem do modelo, nunca escritos à mão.
-- O gargalo inicial é **Regra de negócio**, não Código: é o argumento da seção.
+- 5 estações em linha: Regra de negócio, Código, Revisão, Testes, Publicação. Bloco com largura = capacidade, fila de marcas antes de cada uma, gargalo invertido com a palavra "gargalo" escrita.
+- O visitante tem **três fichas** para seis decisões de mercado (conversar com quem opera, contratar devs, gerar código com IA, PRs menores, automatizar testes, automatizar o deploy). Elas somam, podem ser desfeitas, e cada uma ajuda uma etapa e pesa em outra.
+- O gargalo pode cair em qualquer etapa, e algumas combinações pioram a linha. Sem conversar com quem opera, a vazão não passa da inicial: é o argumento da seção, e está em teste.
+- Resultado em uma frase, `aria-live="polite"`: o efeito da última decisão e onde trava agora. Os números saem do modelo, nunca escritos à mão.
 - Rótulo discreto: "Modelo ilustrativo."
-- Ao lado, as quatro perguntas que vêm antes da escolha (problema, gargalo, regra, restrição), em frases, sem numeração.
+- As quatro perguntas que vêm antes da escolha (problema, gargalo, regra, restrição) ficam em `/sobre/`.
 
 ### 3.3 Trabalho (branco)
-Experiências em ordem do currículo, empregadores na forma genérica. Cada uma: contexto, o que decidi, efeito comprovado. Demonstrações pequenas, cada uma ao lado do fato que ela explica. Só entram casos de back-end, arquitetura, redes e sistema operacional:
+Na inicial, cada cargo em uma frase e os casos como lista tipográfica: o nome alarga sob o ponteiro ou o foco e leva à página do caso. O texto integral fica em `/trabalho/`, com os empregadores na forma genérica. Só entram casos de back-end, arquitetura, redes e sistema operacional.
 
-1. **Legado sem parar a produção** (Strangler Fig): `input type="range"` com 8 passos. Um bloco sólido de 8 fatias (legado) vai cedendo fatias para serviços novos; as marcas continuam entrando por uma fachada única e são roteadas. Legenda: "3 de 8 partes migradas. O legado ainda atende 5."
-2. **Provedor de IA fora do ar** (Saga): etapas em sequência; botões "Executar" e "Executar com o provedor fora do ar". Na falha, as etapas já feitas são compensadas de trás para frente, uma a uma, com o rótulo mudando ("reservado", "desfeito").
-3. **Evento repetido** (`webhook`): um pagamento avisa o sistema; botões "Repetir o aviso" e "Mandar um aviso falso", e uma caixa para conferir cada aviso. Sem ela, sobram créditos hachurados; com ela, o aviso fica tracejado. Os nomes (idempotência, assinatura) só aparecem depois.
+Página de caso: o problema em uma frase, a demonstração na primeira tela do desktop, a decisão, o custo e o próximo caso.
 
-4. **Vagas da fila** (`lanes`): linha do tempo de quatro vagas; largura = duração. Reservar vaga encurta a espera das tarefas curtas e atrasa as pesadas.
-5. **Excedente para a nuvem** (`overflow`): vagas locais, vagas na nuvem e circuit breaker, em rodadas.
-6. **Lock ordering** (`locks`): consumo e estorno rodam juntos num botão só; a grade mostra em que ordem cada um pede os locks. No deadlock o quadro inverte. O teste percorre todas as intercalações.
+**Receita das demonstrações**, igual em todas: situação do dia a dia → o visitante provoca a falha → vê o estrago sem o padrão → liga o padrão numa caixa de marcar → repete → só então lê o nome → uma pergunta mostra o que fica mais difícil em escala, sem resposta. O placar guarda os dois resultados lado a lado, o custo do padrão aparece, e a altura não muda entre os estados (só a pergunta final entra embaixo).
+
+1. **Legado sem parar a produção** (`strangler`): trocar tudo de uma vez deixa 80 pessoas sem atendimento; por partes, atrás de um facade, a mesma falha atinge 10. Nome: strangler fig.
+2. **Provedor de IA fora do ar** (`saga`): na falha, as etapas já feitas são compensadas de trás para frente, uma a uma.
+3. **Evento repetido** (`webhook`): repetir um aviso de pagamento ou mandar um falso. Nomes: idempotência e assinatura.
+4. **Vagas da fila** (`lanes`): uma tarefa de 4 s espera atrás das longas; largura = duração. Com vaga guardada, a espera cai e as longas acabam mais tarde. Nome: bulkhead.
+5. **Excedente para a nuvem** (`overflow`): com a nuvem fora do ar, cada pedido espera à toa; depois, duas falhas bastam. Nomes: circuit breaker e half-open.
+6. **Lock ordering** (`locks`): consumo e estorno rodam juntos num botão só; no deadlock o quadro inverte. O teste percorre todas as intercalações.
 
 ### 3.4 Projetos (cinza-claro)
-- **FitCore** abre com a topologia real num diagrama SVG: escolher um evento acende quem publica e quem consome; uma marca percorre o caminho. Alternativa em texto para leitor de tela.
-- Os demais em lista tipográfica com `<details>` nativo: nome em Anybody grande, uma linha de contexto; ao abrir, problema, contribuição, decisões, resultado, link do repositório. No hover e no foco, o nome alarga (largura = atenção), em caixa de altura fixa.
+- **FitCore** (`topology`) segue a receita das demonstrações: com a Análise fora do ar, o cadastro por chamada direta falha (rotulado como o que o projeto não faz); publicando o evento, o cadastro termina e a cópia espera na fila. Nome: publish/subscribe. Só entram fatos conferidos no código do projeto. Depois vem a topologia real num diagrama SVG: escolher um evento acende quem publica e quem consome; uma marca percorre o caminho. Alternativa em texto para leitor de tela.
+- Na inicial, só os nomes em Anybody grande, com uma linha de contexto. No hover e no foco, o nome alarga (largura = atenção), em caixa de altura fixa, e leva à página do projeto: problema, contribuição, decisões, resultado e link do repositório.
 
 ### 3.5 IA e agentes (preto)
 
-Tem uma demonstração, o **vigia** (`watch`): compara um alerta que só vê erro com um que também nota a rotina que não rodou.
+Tem uma demonstração em `/ia/`, o **vigia** (`watch`): o visitante escolhe o que acontece na madrugada. Só com o alerta de erro, a rotina que não rodou passa em silêncio e as noites somam; com o vigia, a equipe é avisada na manhã seguinte. Uma falha parcial isolada espera mais uma noite. Nome: dead man's switch.
+
 Separar em prosa o que já está em produção, o que é projeto pessoal, o que é contribuição em código aberto e o que está em estudo. O grau de evidência fica escrito no texto.
 
-### 3.6 Fundamentos (preto)
-Lista das disciplinas em Anybody grande, uma por linha; ao lado de cada uma, **onde ela aparece no trabalho** (só quando houver evidência) ou "base da formação". Sem afirmar domínio.
+### 3.6 Sobre (`/sobre/`, preto)
+Lista das disciplinas em Anybody grande, uma por linha; ao lado de cada uma, **onde ela aparece no trabalho** (só quando houver evidência) ou "base da formação". Sem afirmar domínio. Traz também as quatro perguntas do método e a formação. Na inicial, fica só um link, e `id="fundamentos"` continua valendo para endereços antigos.
 
-### 3.7 Formação e contato (preto)
-Formação em duas linhas. E-mail em corpo grande como link `mailto:` com botão "Copiar e-mail" (vira "E-mail copiado"). LinkedIn e GitHub.
+### 3.7 Contato (preto)
+E-mail em corpo grande como link `mailto:` com botão "Copiar e-mail" (vira "E-mail copiado"). LinkedIn e GitHub.
+
+### 3.8 Sala de guerra (`/sala-de-guerra/`, preto)
+Um caso de system design de 5 a 8 minutos: o visitante responde por uma venda de ingressos, das 14h às 20h. Premissas, números e motor em [`sala-de-guerra.md`](sala-de-guerra.md).
+
+- **Ciclo de cada sala:** sintoma visível → montar → rodar o teste de carga → ver o ganho e o custo → refazer ou seguir. Até 45 palavras antes da primeira ação (60 às 19h58).
+- **Consequência:** a escolha segue com a pessoa e cobra depois. Não há resposta certa, nota nem medalha; o relatório nunca culpa uma escolha cuja troca não ajudaria.
+- **Verdade:** todo número e todo veredito saem do motor. `truth.test.ts` percorre todas as noites nos dois idiomas e falha se um texto contradiz um número.
+- **Eventos:** escurecer o resto sem apagar a multidão, destacar o alvo, prender o rótulo nele e **esperar o clique em "Entendi, continuar"**: nas salas, todo evento explicado; às 20h, a queda (os outros eventos ficam perto de 4 s, porque o relógio corre). A tela diz o que parou e por quê. A caixa nunca cobre bloco nem nome. No celular fica só o título junto da peça, com a explicação na legenda.
+- **Finais** sentidos de modos diferentes: fio sólido (aguentou), tracejado (degradou), barra invertida com a câmera no ponto que cedeu (caiu). Depois da queda, o relógio segue até o fim.
+- **Montar:** no arraste anda a própria carta, presa no ponto em que foi pega (nunca uma cópia), e o lugar dela fica marcado na bandeja. Vale também escolher a peça e depois o lugar, por toque e teclado (WCAG 2.5.7). No celular, pontos de ligação a pelo menos 52 px um do outro.
+- **Recomeçar:** botão na barra durante todo o jogo, com pergunta antes de apagar. O relógio espera enquanto ela está aberta.
+- **Técnica:** CSS 3D para as salas e canvas 2D para paredes e marcas, sem WebGL. O progresso fica em `sessionStorage` e o link `#n=…` guarda as escolhas.
+- **Som:** desligado por padrão, com botão sempre visível, sintetizado com Web Audio, baixo e sem agudos. Nenhuma informação existe só no som, e "Pausar movimento" não mexe nele.
 
 ## 4. Motion
 
@@ -107,6 +126,7 @@ Formação em duas linhas. E-mail em corpo grande como link `mailto:` com botão
 | Marcas | contínuo | linear |
 
 - **Títulos de seção**: abrem de `wdth` 50 até a largura natural conforme entram na tela, só com CSS (`animation-timeline: view()` dentro de `@supports`), caixa de altura fixa, sem empurrar layout. É a única animação ligada à rolagem.
+- **Entre páginas:** View Transitions nativas (`styles/transitions.css`, `public/inicio.js`). O nome escolhido na lista viaja até virar o título; o resto sai antes de o novo entrar. Entre um tom preto e um claro, varredura com `clip-path`, sem passar por cinza. Sem suporte no navegador, a página só troca.
 - **Links do menu** rolam até a seção (`scroll-behavior`, só CSS). Com o movimento pausado ou reduzido, vão direto. A rolagem do visitante continua nativa.
 - `transform` e `opacity` para o resto. Largura de fonte só em caixas contidas (`contain: layout paint`).
 - Loops param fora da tela (IntersectionObserver) e com a aba oculta. Botão "Pausar movimento" no menu e na bancada, com estado lembrado. Ele existe pela [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) (nível A): movimento que começa sozinho, dura mais de 5 segundos e divide a tela com outro conteúdo precisa de um jeito de parar.
@@ -115,10 +135,10 @@ Formação em duas linhas. E-mail em corpo grande como link `mailto:` com botão
 ## 5. Arquitetura
 
 - **Astro estático + TypeScript estrito.** Sem framework de UI, sem biblioteca de animação, sem backend. Zero dependência em produção além das fontes.
-- `src/content/` conteúdo tipado, separado da apresentação · `src/components/` seções `.astro` · `src/exhibits/<nome>/` com `model.ts` (puro, sem DOM), `model.test.ts`, `element.ts` (custom element que só lê o modelo e desenha) e o `.astro` · `src/lib/` utilitários compartilhados (loop de animação com pausa, movimento reduzido) · `src/styles/`.
+- `src/content/` conteúdo tipado, separado da apresentação · `src/components/` seções `.astro` · `src/exhibits/<nome>/` com `model.ts` (puro, sem DOM), `model.test.ts`, `element.ts` (custom element que só lê o modelo e desenha) e o `.astro` · `src/experience/` a Sala de guerra (`rules.ts`, `engine.ts` e `model.ts` puros; o resto desenha) · `src/lib/` utilitários compartilhados (rotas, loop de animação com pausa, movimento reduzido) · `src/styles/`.
 - Melhoria progressiva: o HTML do servidor já tem todo o texto e um estado inicial válido de cada demonstração. Sem JS nada some.
 - `public/_headers` com CSP sem `unsafe-inline` em `script-src`, cache longo para arquivos com hash. `404.html`. Favicon SVG, imagem de compartilhamento, `robots.txt`, `sitemap`.
-- Orçamento: JS total ≤ 30 KB comprimido; fontes ≤ 110 KB; LCP < 2,5 s; CLS < 0,1; 60 fps na abertura em notebook.
+- Orçamento: JS ≤ 30 KB comprimido **no carregamento de cada página**, em teste. Na Sala de guerra, as salas, o encerramento e o som chegam sob demanda; quem joga até o fim baixa mais que isso no total; fontes ≤ 110 KB; LCP < 2,5 s; CLS < 0,1; 60 fps na abertura em notebook.
 
 ## 6. Voz
 

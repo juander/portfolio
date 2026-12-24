@@ -1,5 +1,6 @@
 ---
 import Pictogram from '../../components/Pictogram.astro';
+import '../hook.css';
 import { langOf } from '../../lib/lang';
 import { CREDITS, emptyReceiver } from './model';
 import { text, view } from './text';
@@ -46,11 +47,19 @@ const screen = view(null, false, emptyReceiver, 0, lang);
   </div>
   <div aria-live="polite">
     <p class="caption">{screen.verdict}</p>
-    <p class="hook" data-shown="false">
-      {words.hook}
-    </p>
+    <div class="hook-room">
+      <div>
+        <p class="hook" data-shown="false">
+          {words.hook}
+        </p>
+      </div>
+    </div>
   </div>
 </flow-webhook>
+
+<script>
+  import './element';
+</script>
 
 <style>
   flow-webhook {
@@ -170,10 +179,8 @@ const screen = view(null, false, emptyReceiver, 0, lang);
     color: var(--bg);
   }
 
-  /* O lugar do gancho já está reservado: aparecer não empurra a página. */
   .hook {
     visibility: hidden;
-    min-height: 1lh;
     margin-top: 16px;
     padding-left: 12px;
     border-left: 4px solid var(--fg);
@@ -190,10 +197,6 @@ const screen = view(null, false, emptyReceiver, 0, lang);
   @container (max-width: 30rem) {
     .caption {
       min-height: calc(4lh + 28px);
-    }
-
-    .hook {
-      min-height: 2lh;
     }
   }
 </style>

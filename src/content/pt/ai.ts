@@ -7,6 +7,7 @@ export const aiEvidence: Evidence[] = [
   {
     level: 'Em produção',
     title: 'LLM como dependência que falha',
+    caseLink: { id: 'saga', text: 'o caso contado em Trabalho' },
     paragraphs: [
       'É o caso contado em Trabalho: a chamada ao provedor pode falhar ou dar timeout e, quando isso acontece, as etapas já feitas são compensadas.',
     ],
@@ -62,4 +63,10 @@ export const aiEvidence: Evidence[] = [
       'Como saber se um agente melhorou de verdade? Estudo conjuntos de casos, critérios objetivos e avaliação contínua. Ainda não tenho um sistema de Evals em produção.',
     ],
   },
+];
+
+export const aiBrief = [
+  { level: 'Em produção', text: 'Chamada a LLM tratada como dependência que falha: timeout e compensação.' },
+  { level: 'Em uso pessoal', text: 'Um servidor MCP em Python para as minhas finanças, com OAuth 2.1 e dados isolados por usuário.' },
+  { level: 'Código aberto', text: 'Contribuições a uma plataforma de testes de segurança com vários agentes.' },
 ];

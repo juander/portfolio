@@ -1,0 +1,190 @@
+---
+/**
+ * Encerramento da Sala de guerra: 19h58 (decisão), 20h (simulação minuto a minuto) e relatório da noite.
+ * Incluído em `Night.astro` num único ponto; o comportamento carrega sob demanda em `closing.ts`.
+ */
+import { langOf } from '../lib/lang';
+import { text } from './texts';
+import './closing.css';
+
+const lang = langOf(Astro.currentLocale);
+const words = text[lang];
+---
+
+<section class="stop door-stop" data-stop="door" aria-labelledby="porta-titulo" hidden data-js>
+  <div class="door-layout">
+    <div class="door-lead">
+      <h1 id="porta-titulo" tabindex="-1">
+        <span class="hour" data-door-hour></span>
+        <span data-door-name></span>
+      </h1>
+      <p class="door-situation" data-door-situation></p>
+      <p class="message">
+        <b>{words.sender}</b>
+        <q data-door-message></q>
+      </p>
+      <dl class="door-pressure">
+        <div>
+          <dt data-door-forecast-label></dt>
+          <dd data-door-forecast-value></dd>
+        </div>
+        <div data-alert>
+          <dt data-door-arriving-label></dt>
+          <dd data-door-arriving-value></dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="door-choose">
+      <ul class="door-options" data-door-options></ul>
+      <p class="door-status muted" data-door-status></p>
+      <div class="door-actions">
+        <button type="button" class="act" data-door-open disabled></button>
+        <p class="muted support" data-door-notice></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stop opening-stop" data-stop="opening" aria-labelledby="abertura-titulo" hidden data-js>
+  <div class="opening-head">
+    <div class="opening-title-wrap">
+      <h1 id="abertura-titulo" tabindex="-1">
+        <span class="hour" data-opening-clock></span>
+        <span data-opening-title></span>
+      </h1>
+    </div>
+
+    <dl class="opening-hud">
+      <div class="hud-sold">
+        <dt data-opening-sold-label></dt>
+        <dd>
+          <strong data-opening-sold></strong>
+          <small data-opening-total></small>
+        </dd>
+        <span class="sold-track" aria-hidden="true">
+          <span class="sold-fill" data-opening-bar></span>
+        </span>
+      </div>
+      <div>
+        <dt data-opening-queue-label></dt>
+        <dd>
+          <strong data-opening-queue></strong>
+        </dd>
+      </div>
+      <div data-opening-errors-box>
+        <dt data-opening-errors-label></dt>
+        <dd>
+          <strong data-opening-errors></strong>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="opening-skip-wrap">
+      <button type="button" class="act quiet" data-opening-skip></button>
+    </div>
+  </div>
+
+  <div
+    class="opening-board"
+    role="group"
+    aria-label={words.lang === 'pt' ? 'Simulação das 20h' : '8 pm simulation'}
+  >
+    <div class="opening-stage" data-opening-stage>
+      <canvas aria-hidden="true"></canvas>
+      <ul class="nodes"></ul>
+    </div>
+    <div class="closing-callout" data-closing-callout hidden>
+      <b data-closing-callout-head></b>
+      <span data-closing-callout-body></span>
+    </div>
+  </div>
+
+  <div class="opening-foot">
+    <p class="opening-caption" data-opening-caption></p>
+    <button type="button" class="act" data-opening-finish hidden></button>
+  </div>
+
+  <div class="opening-still" data-opening-still hidden>
+    <p class="muted support" data-still-intro></p>
+    <ol class="still-list" data-still-list></ol>
+  </div>
+</section>
+
+<section class="stop report-stop" data-stop="report" aria-labelledby="relatorio-titulo" hidden data-js>
+  <div class="report-inner">
+    <div class="report-shared" data-report-shared hidden>
+      <p data-shared-text></p>
+      <button type="button" class="act" data-play-own></button>
+    </div>
+
+    <header class="report-hero">
+      <div class="report-hero-text">
+        <h1 id="relatorio-titulo" class="report-verdict" data-verdict-title tabindex="-1"></h1>
+        <p class="report-lead" data-verdict-text></p>
+        <div class="report-gave-way" data-gave-way hidden>
+          <strong data-gave-way-label></strong>
+          <p data-gave-way-text></p>
+        </div>
+      </div>
+      <figure class="report-map" data-report-map>
+        <figcaption data-report-map-title></figcaption>
+        <div class="report-map-canvas" data-report-map-svg></div>
+      </figure>
+    </header>
+
+    <dl class="report-summary" data-report-summary></dl>
+
+    <div class="report-columns">
+      <div class="report-main">
+        <section class="report-block">
+          <h2 data-chain-title></h2>
+          <ol class="report-chain" data-report-chain></ol>
+        </section>
+
+        <section class="report-block" data-what-if hidden>
+          <h2 data-what-if-title></h2>
+          <ul class="report-what-if" data-what-if-list></ul>
+        </section>
+
+        <details class="report-details" data-report-details>
+          <summary></summary>
+          <div class="report-details-body">
+            <dl class="report-extra" data-report-extra></dl>
+            <div class="report-door-note" data-door-note hidden>
+              <h3 data-door-note-title></h3>
+              <p data-door-note-gain></p>
+              <p data-door-note-cost></p>
+              <p class="muted" data-door-note-best></p>
+            </div>
+            <div class="report-arch">
+              <h3 data-choices-title></h3>
+              <ol class="report-choices" data-report-choices></ol>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <aside class="report-side">
+        <section class="report-block report-actions-block">
+          <div class="report-primary-actions">
+            <button type="button" class="act" data-copy-link></button>
+            <button type="button" class="act quiet" data-restart></button>
+          </div>
+
+          <div class="report-back-wrap">
+            <h2 data-back-rooms-title></h2>
+            <ul class="report-back-rooms" data-back-rooms></ul>
+          </div>
+        </section>
+
+        <section class="report-block">
+          <h2 data-related-title></h2>
+          <ul class="report-related" data-related-cases></ul>
+        </section>
+      </aside>
+    </div>
+
+    <p class="muted support report-notice" data-report-notice></p>
+  </div>
+</section>

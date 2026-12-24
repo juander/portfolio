@@ -1,0 +1,83 @@
+---
+import { contentFor } from '../content';
+import Topology from '../exhibits/topology/Topology.astro';
+import { langOf } from '../lib/lang';
+import { home, projectRoute } from '../lib/routes';
+import DetailHead from './DetailHead.astro';
+import NextPage from './NextPage.astro';
+import ProjectBody from './ProjectBody.astro';
+import Shell from './Shell.astro';
+
+interface Props {
+  id: string;
+}
+
+const { fitcoreTopology, projects, site, ui } = contentFor(Astro.currentLocale);
+const lang = langOf(Astro.currentLocale);
+const index = projects.findIndex(({ id }) => id === Astro.props.id);
+const project = projects[index];
+const previous = projects[index - 1];
+const next = projects[(index + 1) % projects.length];
+if (!project || !next) throw new Error(`Projeto desconhecido: ${Astro.props.id}`);
+const backLink = previous && {
+  label: ui.previousProject,
+  name: previous.name,
+  href: projectRoute(previous.id)[lang],
+};
+---
+
+<Shell title={`${project.name}, ${site.name}`} description={project.summary} current="projetos" tone="gray">
+  <article data-tone="gray" class="detail">
+    <div class="page">
+      <DetailHead
+        back={ui.backToProjects}
+        href={`${home[lang]}#${project.id}`}
+        position={ui.position(index + 1, projects.length)}
+        name={project.name}
+        transition={`projeto-${project.id}`}
+      />
+      <p class="lead">{project.summary}</p>
+      <p class="support muted">
+        {project.kind}, {project.period}.
+      </p>
+      {project.id === 'fitcore' && (
+        <div class="topology">
+          <Topology topology={fitcoreTopology} />
+        </div>
+      )}
+      <div class="body">
+        <ProjectBody project={project} />
+      </div>
+    </div>
+  </article>
+  <NextPage
+    tone="gray"
+    label={ui.nextProject}
+    name={next.name}
+    href={projectRoute(next.id)[lang]}
+    line={next.summary}
+    transition={`projeto-${next.id}`}
+    {...(backLink && { previous: backLink })}
+  />
+</Shell>
+
+<style>
+  .detail {
+    padding-bottom: clamp(72px, 9vw, 136px);
+  }
+
+  .lead {
+    margin-top: 24px;
+    font-size: var(--size-lead);
+    line-height: 1.3;
+  }
+
+  .lead + p {
+    margin-top: 8px;
+  }
+
+  .topology,
+  .body {
+    margin-top: clamp(48px, 5vw, 80px);
+  }
+</style>

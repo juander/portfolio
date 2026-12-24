@@ -1,13 +1,14 @@
 import type { Experience, Tradeoff } from '../types';
 
 export const workIntro =
-  'A design pattern earns its place when it solves a problem that already exists: Strangler Fig to migrate without stopping, Saga to undo, Circuit Breaker to stop insisting, Repository to isolate the database. The demonstrations in this section are illustrative models and do not reproduce the real systems.';
+  'A design pattern earns its place when it solves a problem that already exists: Strangler Fig to migrate without stopping, Saga to undo, Circuit Breaker to stop insisting, Repository to isolate the database. Each highlighted case opens a demonstration where you can test the decision; they are illustrative models and do not reproduce the real systems.';
 
 export const experiences: Experience[] = [
   {
     role: 'Tech Lead',
     organization: 'Software lab at UFPE',
     period: 'April 2026 to present',
+    brief: 'I lead the design and development of a learning path manager for the public sector, from the backend to Kubernetes.',
     summary:
       'I lead the technical design and development of a learning path manager for a public-sector educational institution, with an audience of more than 10 thousand users. It has three parts: a modular NestJS backend, a React frontend and a Moodle plugin in PHP.',
     highlights: [
@@ -18,6 +19,8 @@ export const experiences: Experience[] = [
           'The receiver checks the signature, recognizes what it has already processed and does not repeat the effect.',
         ],
         exhibit: 'webhook',
+        teaser: 'The network fails, the notice repeats and the credit lands twice.',
+        cost: 'Storing what has already been processed and comparing both sides from time to time, because repetition is the rule and not the exception.',
       },
       {
         title: 'The institution’s rules shape the system',
@@ -51,6 +54,7 @@ export const experiences: Experience[] = [
     role: 'Back-end software engineer',
     organization: 'Software company',
     period: 'September 2025 to present',
+    brief: 'I give a better structure to a PHP system that is in production and cannot stop.',
     summary:
       'I develop and maintain a PHP system that is in production and cannot stop. The job is to give it a better structure without interrupting the people using it.',
     highlights: [
@@ -60,6 +64,8 @@ export const experiences: Experience[] = [
           'A full rewrite concentrates all the risk in one day. Instead, I migrate the most sensitive regions of the monolith gradually, with the Strangler Fig Pattern: the new part takes over the traffic, the old one leaves the scene, and production stays up.',
         ],
         exhibit: 'strangler',
+        teaser: 'Rewriting everything puts all the risk in one day.',
+        cost: 'Old and new live side by side for months, and someone has to maintain both.',
       },
       {
         title: 'AI that can fail without taking the rest down',
@@ -68,6 +74,8 @@ export const experiences: Experience[] = [
           'That way the database is not held in an open transaction while the AI answers, and nobody pays for an answer that never came.',
         ],
         exhibit: 'saga',
+        teaser: 'The AI provider goes down in the middle of an order already charged.',
+        cost: 'Writing and testing the way back for every step, and accepting that for a moment the system is half done.',
       },
       {
         title: 'Fast work does not wait behind slow work',
@@ -76,6 +84,8 @@ export const experiences: Experience[] = [
           'The process that hands out the work also learned to stop without abandoning tasks. When it comes back, it decides what to redo and leaves out anything that would have a duplicate effect. As of December 2026, both changes are under review by the team.',
         ],
         exhibit: 'lanes',
+        teaser: 'A task of seconds waits behind eight of half a minute.',
+        cost: 'A reserved slot can sit idle, and the heavy tasks finish later.',
       },
       {
         title: 'When one machine is not enough',
@@ -84,6 +94,8 @@ export const experiences: Experience[] = [
           'The slots are file locks (flock), because the kernel releases them when the process dies, even by SIGKILL. None gets stuck, and there is no extra service to run. As of December 2026, it is under review and off by default.',
         ],
         exhibit: 'overflow',
+        teaser: 'The machine fills up, the cloud helps, and one day the cloud goes down.',
+        cost: 'One more limit to tune: with the circuit open, the work goes back to competing for the local machine.',
       },
       {
         title: 'Two operations, a single order',
@@ -92,6 +104,8 @@ export const experiences: Experience[] = [
           'I first wrote the test that exposed the inversion. The fix was a convention: every flow locks in the same order.',
         ],
         exhibit: 'locks',
+        teaser: 'A charge and a refund cross paths, and each waits for the other forever.',
+        cost: 'A convention every new piece of code has to follow. It does not defend itself: the test does.',
       },
       {
         title: 'Scaling only what needs it',
@@ -133,6 +147,7 @@ export const experiences: Experience[] = [
     role: 'Back-end developer and Product Owner',
     organization: 'Partnership between CIn-UFPE and the City of Recife',
     period: 'November 2024 to April 2025',
+    brief: 'With the team, I built the API of a transparency portal for NGOs, and I was the Product Owner.',
     summary:
       'With the team, I developed the REST API of CInbora Transparecer, a transparency portal for NGOs, in Node.js and TypeScript: JWT authentication, data validation, files on Amazon S3, Jest tests, Swagger documentation and continuous integration on GitHub Actions. As Product Owner, I took care of sprints and tasks.',
     highlights: [],

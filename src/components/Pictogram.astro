@@ -13,10 +13,29 @@ const paths = {
     'M4 4h11v4H8v7H4zM19 4h10v4H19zM33 4h11v11h-4V8h-7zM4 19h4v10H4zM40 19h4v10h-4zM4 33h4v7h7v4H4zM19 40h10v4H19zM40 33h4v11H33v-4h7zM16 16h16v16H16z',
   /** A resposta. */
   answer: 'M8 6h32v36H8zM13 11v26h22V11zM17 17h14v4H17zM17 25h14v4H17z',
+  /** Uma máquina. */
+  server: 'M10 4h28v40H10zM15 9h18v6H15zM15 20h18v6H15zM15 35h5v4h-5z',
+  /** Quem divide a carga entre várias. */
+  balancer:
+    'M4 18h12v12H4zM16 22h6V6h10v4h-6v12h6v4h-6v12h6v4H22V26h-6zM32 2h12v12H32zM32 18h12v12H32zM32 34h12v12H32z',
+  /** Espera em ordem. */
+  queue: 'M2 10h44v4H2zM2 34h44v4H2zM4 19h10v10H4zM19 19h10v10H19zM34 19h10v10H34z',
+  /** Memória rápida: um chip e seus contatos. */
+  cache:
+    'M12 12h24v24H12zM19 19v10h10V19zM15 4h4v5h-4zM22 4h4v5h-4zM29 4h4v5h-4zM15 39h4v5h-4zM22 39h4v5h-4zM29 39h4v5h-4zM4 15h5v4H4zM4 22h5v4H4zM4 29h5v4H4zM39 15h5v4h-5zM39 22h5v4h-5zM39 29h5v4h-5z',
+  /** Cópias espalhadas, perto de quem pede. */
+  edge: 'M17 17h14v14H17zM3 3h11v11H3zM34 3h11v11H34zM3 34h11v11H3zM34 34h11v11H34z',
+  /** Um lugar no mapa. */
+  region:
+    'M24 3a15 15 0 0 1 15 15c0 10-15 27-15 27S9 28 9 18A15 15 0 0 1 24 3zM24 11a7 7 0 1 0 0 14a7 7 0 1 0 0-14z',
+  /** Um ingresso, com o picote. */
+  ticket: 'M3 11h42v8a5 5 0 0 0 0 10v8H3v-8a5 5 0 0 0 0-10zM31 15v4h3v-4zM31 22v4h3v-4zM31 29v4h3v-4z',
 };
 
+export type Figure = keyof typeof paths;
+
 interface Props {
-  name: keyof typeof paths;
+  name: Figure;
 }
 
 const { name } = Astro.props;

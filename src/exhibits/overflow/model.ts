@@ -1,59 +1,49 @@
-/** Uma máquina com teto, a nuvem para o excedente e um circuit breaker entre as duas. O tempo anda em rodadas. */
-export const LOCAL = 4;
-export const CLOUD = 4;
-/** Falhas seguidas que abrem o circuito e rodadas em que ele fica aberto. */
+/** Pedidos que não couberam na máquina local e vão para a nuvem, um a um. Números ilustrativos. */
+export const REQUESTS = 6;
+/** Segundos que um pedido espera a nuvem que não responde. */
+export const TIMEOUT = 10;
+/** Falhas seguidas que abrem o circuit breaker. */
 export const THRESHOLD = 2;
-export const OPEN_ROUNDS = 2;
 
-export const ARRIVALS = { peak: 8, calm: 2 } as const;
-export type Arrival = keyof typeof ARRIVALS;
+/** `open`: ninguém chama. `half`: um pedido testa antes dos outros. */
+export type Cloud = 'up' | 'down' | 'open' | 'half';
+export type Request = 'idle' | 'trying' | 'failed' | 'skipped' | 'testing' | 'cloud';
 
-export interface State {
-  /** O que a última rodada fez. */
-  local: number;
-  cloud: number;
-  failed: number;
-  /** Pedidos que ficaram para a próxima rodada. */
-  waiting: number;
-  /** Falhas da nuvem desde o último sucesso. */
-  strikes: number;
-  /** Rodadas que faltam com o circuito aberto. */
-  openFor: number;
-  /** A última rodada encontrou o circuito aberto e não tentou a nuvem. */
-  skipped: boolean;
+export interface Frame {
+  cloud: Cloud;
+  requests: readonly Request[];
 }
 
-export const idle: State = {
-  local: 0,
-  cloud: 0,
-  failed: 0,
-  waiting: 0,
-  strikes: 0,
-  openFor: 0,
-  skipped: false,
-};
+export const idle: Frame = { cloud: 'up', requests: Array.from({ length: REQUESTS }, () => 'idle') };
 
-export function advance(state: State, arriving: number, cloudUp: boolean): State {
-  const pending = state.waiting + arriving;
-  const local = Math.min(pending, LOCAL);
-  const overflow = pending - local;
-  const open = state.openFor > 0;
-  const sent = open ? 0 : Math.min(overflow, CLOUD);
-  const cloud = cloudUp ? sent : 0;
-  // Quando o circuito abre, o resto da rodada já não tenta.
-  const failed = cloudUp ? 0 : Math.min(sent, THRESHOLD - state.strikes);
-  const strikes = cloud > 0 || open ? 0 : state.strikes + failed;
-  const trips = strikes >= THRESHOLD;
-  return {
-    local,
-    cloud,
-    failed,
-    waiting: overflow - cloud,
-    strikes: trips ? 0 : strikes,
-    openFor: trips ? OPEN_ROUNDS : Math.max(0, state.openFor - 1),
-    skipped: open && overflow > 0,
-  };
+const set = (frame: Frame, index: number, request: Request): Frame => ({
+  ...frame,
+  requests: frame.requests.map((current, at) => (at === index ? request : current)),
+});
+
+/** A nuvem cai na hora do pico. Um quadro por mudança. */
+export function outage(breaker: boolean): Frame[] {
+  let frame: Frame = { ...idle, cloud: 'down' };
+  const frames: Frame[] = [];
+  const tries = breaker ? THRESHOLD : REQUESTS;
+  for (let index = 0; index < tries; index++) {
+    frames.push((frame = set(frame, index, 'trying')));
+    frames.push((frame = set(frame, index, 'failed')));
+  }
+  if (breaker) {
+    frames.push((frame = { ...frame, cloud: 'open' }));
+    frames.push({ ...frame, requests: frame.requests.map((r) => (r === 'idle' ? 'skipped' : r)) });
+  }
+  return frames;
 }
 
-/** Um pico com a nuvem no ar: o excedente já está nela. */
-export const sample = advance(idle, ARRIVALS.peak, true);
+/** Passado o tempo de circuito aberto, a nuvem já voltou: um testa e, se der certo, o resto vai. */
+export function recovery(): Frame[] {
+  const half: Frame = set({ ...idle, cloud: 'half' }, 0, 'testing');
+  const closed: Frame = set({ ...half, cloud: 'up' }, 0, 'cloud');
+  return [half, closed, { cloud: 'up', requests: idle.requests.map(() => 'cloud') }];
+}
+
+/** Segundos gastos esperando a nuvem que não respondeu. */
+export const wasted = ({ requests }: Frame): number =>
+  requests.filter((request) => request === 'failed').length * TIMEOUT;

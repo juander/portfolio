@@ -1,0 +1,146 @@
+---
+import { contentFor } from '../content';
+import { langOf } from '../lib/lang';
+import { home } from '../lib/routes';
+import SectionTitle from './SectionTitle.astro';
+import Shell from './Shell.astro';
+
+const { education, fundamentals, fundamentalsIntro, method, pages, questionsTitle, ui } = contentFor(
+  Astro.currentLocale,
+);
+const { heading, title, description } = pages.about;
+---
+
+<Shell title={title} description={description} current="sobre" tone="ink">
+  <div class="section" data-tone="ink">
+    <div class="page">
+      <p class="back support">
+        <a href={`${home[langOf(Astro.currentLocale)]}#fundamentos`}>{ui.backHome}</a>
+      </p>
+      <SectionTitle text={heading} level={1} />
+
+      <section class="block" aria-labelledby="perguntas">
+        <h2 class="subtitle" id="perguntas">
+          {questionsTitle}
+        </h2>
+        <p class="section-intro">{method.paragraphs[0]}</p>
+        <dl class="questions">
+          {method.questions.map(({ question, why }) => (
+            <div>
+              <dt class="subtitle">{question}</dt>
+              <dd>{why}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="block" aria-labelledby="disciplinas">
+        <h2 class="subtitle" id="disciplinas">
+          {ui.fundamentals}
+        </h2>
+        <p class="section-intro">{fundamentalsIntro}</p>
+        <dl>
+          {fundamentals.map(({ name, where }) => (
+            <div class="grid row">
+              <dt class="name">{name}</dt>
+              <dd>{where}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <div class="block grid education">
+        <h2 class="subtitle">{ui.education}</h2>
+        <div class="flow-text">
+          <p>
+            <strong>{education.course}</strong>
+            <br />
+            {education.institution}, {education.period}.
+          </p>
+          {education.notes.map((note) => (
+            <p class="muted">{note}</p>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</Shell>
+
+<style>
+  .section {
+    padding-top: clamp(16px, 2vw, 32px);
+  }
+
+  .back {
+    margin-bottom: clamp(24px, 4vw, 56px);
+  }
+
+  .back a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  .block {
+    margin-top: clamp(80px, 9vw, 136px);
+  }
+
+  .block .section-intro {
+    margin-block: 24px 48px;
+  }
+
+  .questions {
+    display: grid;
+    gap: 40px var(--gutter);
+  }
+
+  .questions dd {
+    max-width: 44ch;
+    margin: 12px 0 0;
+    color: var(--muted);
+  }
+
+  .row {
+    row-gap: 4px;
+    align-items: baseline;
+    padding-block: 14px;
+  }
+
+  .row dd {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .name {
+    font: 750 clamp(1.625rem, 3.6vw, 3.25rem) / 1.05 var(--display);
+    font-stretch: 84%;
+  }
+
+  .education {
+    row-gap: 16px;
+  }
+
+  @media (min-width: 45em) {
+    .questions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 56px;
+    }
+  }
+
+  @media (min-width: 56.25em) {
+    .row {
+      min-height: 5.5rem;
+    }
+
+    .name,
+    .education h2 {
+      grid-column: 1 / 8;
+    }
+
+    .row dd,
+    .education .flow-text {
+      grid-column: 8 / -1;
+    }
+  }
+</style>

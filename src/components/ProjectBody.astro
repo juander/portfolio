@@ -14,23 +14,23 @@ const { problem, contribution, decisions, outcome, technologies, links } = Astro
 <div class="grid body">
   <div class="side">
     <div>
-      <h4>{ui.problem}</h4>
+      <h2>{ui.problem}</h2>
       <p>{problem}</p>
     </div>
     <div>
-      <h4>{ui.contribution}</h4>
+      <h2>{ui.contribution}</h2>
       <p>{contribution}</p>
     </div>
     {outcome && (
       <div>
-        <h4>{ui.outcome}</h4>
+        <h2>{ui.outcome}</h2>
         <p>{outcome}</p>
       </div>
     )}
   </div>
   <div class="side">
     <div>
-      <h4>{ui.decisions}</h4>
+      <h2>{ui.decisions}</h2>
       <ul>
         {decisions.map((decision) => (
           <li>{decision}</li>
@@ -62,7 +62,7 @@ const { problem, contribution, decisions, outcome, technologies, links } = Astro
     gap: 28px;
   }
 
-  h4 {
+  h2 {
     margin-bottom: 6px;
     font: 700 1.125rem / 1.3 var(--display);
   }

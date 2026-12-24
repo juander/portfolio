@@ -14,6 +14,17 @@ export interface Site {
 export interface NavItem {
   id: string;
   label: string;
+  /** Página própria. Sem ela, o item leva a uma seção da página inicial. */
+  page?: PageId;
+}
+
+export type PageId = 'work' | 'ai' | 'about' | 'night';
+
+/** O que identifica uma página para o visitante, para os buscadores e para a aba do navegador. */
+export interface PageText {
+  heading: string;
+  title: string;
+  description: string;
 }
 
 /** Textos de interface que não pertencem a uma demonstração. */
@@ -34,9 +45,30 @@ export interface Ui {
   contribution: string;
   outcome: string;
   decisions: string;
-  openProject: string;
-  closeProject: string;
+  /** Navegação entre a página inicial e as páginas de detalhe. */
+  backToWork: string;
+  backToProjects: string;
+  backToAi: string;
+  backHome: string;
+  previousCase: string;
+  previousProject: string;
+  nextCase: string;
+  nextProject: string;
+  position: (index: number, total: number) => string;
+  allWork: string;
+  allAi: string;
+  aboutMe: string;
+  /** O que há atrás de “Formação e fundamentos”. */
+  aboutLine: string;
+  /** Antes da lista de casos: dá para testar, não só ler. */
+  tryCases: string;
+  cost: string;
+  tools: string;
+  otherCases: string;
   education: string;
+  fundamentals: string;
+  /** Aviso nas páginas de caso: a demonstração não é o sistema real. */
+  illustrative: string;
   /** Aviso, só para leitor de tela, nos links que saem do site. */
   newTab: string;
 }
@@ -50,6 +82,8 @@ export interface Intro {
 
 export interface Method {
   title: string;
+  /** Uma frase antes da bancada. */
+  lead: string;
   paragraphs: string[];
   /** Perguntas que vêm antes da escolha da tecnologia. */
   questions: { question: string; why: string }[];
@@ -63,6 +97,19 @@ export interface Highlight {
   title: string;
   paragraphs: string[];
   exhibit?: ExhibitId;
+  /** O problema em uma linha, para a lista da página inicial. */
+  teaser?: string;
+  /** O que a decisão custa: toda escolha de arquitetura paga alguma coisa. */
+  cost?: string;
+}
+
+/** Caso com demonstração e página própria. */
+export interface Case extends Highlight {
+  id: ExhibitId;
+  teaser: string;
+  cost: string;
+  role: string;
+  organization: string;
 }
 
 export interface Experience {
@@ -70,6 +117,8 @@ export interface Experience {
   /** Forma genérica: o nome do empregador não é publicado. */
   organization: string;
   period: string;
+  /** O cargo em uma frase, para a página inicial. */
+  brief: string;
   summary: string;
   highlights: Highlight[];
   technologies: string[];
@@ -121,6 +170,8 @@ export interface Evidence {
   title: string;
   paragraphs: string[];
   exhibit?: 'watch';
+  /** Trecho de um parágrafo que vira link para o caso citado. */
+  caseLink?: { id: ExhibitId; text: string };
   links?: ProjectLink[];
 }
 
@@ -144,23 +195,37 @@ export interface Tradeoff {
   pays: string;
 }
 
-/** Tudo o que a página diz em um idioma. */
+/** Convite para a experiência, na página inicial. */
+export interface Invite {
+  title: string;
+  text: string;
+  action: string;
+  length: string;
+}
+
+/** Tudo o que o site diz em um idioma. */
 export interface Content {
   site: Site;
+  pages: Record<PageId, PageText>;
+  invite: Invite;
   nav: NavItem[];
   ui: Ui;
   intro: Intro;
   method: Method;
   workIntro: string;
   experiences: Experience[];
+  cases: Case[];
   /** Padrões citados em `workIntro`. */
   patterns: string[];
   tradeoffs: Tradeoff[];
   aiIntro: string;
+  /** Resumo da página inicial: o grau de evidência e uma frase. */
+  aiBrief: { level: string; text: string }[];
   aiEvidence: Evidence[];
   projects: Project[];
   fitcoreTopology: Topology;
   fundamentalsIntro: string;
   fundamentals: Fundamental[];
+  questionsTitle: string;
   education: Education;
 }

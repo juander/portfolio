@@ -1,30 +1,31 @@
 ---
+import '../hook.css';
 import { langOf } from '../../lib/lang';
-import { outcomes, sample } from './model';
-import { describeAlert, describeWatch, text } from './text';
+import { outcomes, start } from './model';
+import { text, view } from './text';
 
 const lang = langOf(Astro.currentLocale);
 const words = text[lang];
+const screen = view(start, false, lang);
 ---
 
-<flow-watch>
+<flow-watch data-damaged="false">
+  <p class="intro">{words.intro}</p>
   <ol aria-label={words.history}>
-    {sample.map((night) => (
-      <li class="night" data-night={night}>
-        <span class="sr-only">{words.nights[night]}</span>
+    {screen.nights.map(({ night, result, mark, label }) => (
+      <li data-morning={result}>
+        <i class="night" data-night={night} aria-hidden="true" />
+        <span class="support" aria-hidden="true">
+          {mark}
+        </span>
+        <span class="sr-only">{label}</span>
       </li>
     ))}
   </ol>
-  <dl aria-live="polite">
-    <div>
-      <dt>{words.errorAlert}</dt>
-      <dd data-alert>{describeAlert(sample, lang)}</dd>
-    </div>
-    <div>
-      <dt>{words.watcher}</dt>
-      <dd data-watcher>{describeWatch(sample, lang)}</dd>
-    </div>
-  </dl>
+  <label class="check" data-js>
+    <input type="checkbox" />
+    {words.check}
+  </label>
   <div role="group" aria-labelledby="proxima-noite" data-js>
     <p class="support" id="proxima-noite">
       {words.next}
@@ -32,27 +33,75 @@ const words = text[lang];
     <div class="actions">
       {outcomes.map((night) => (
         <button type="button" data-next={night}>
-          <i class="night" data-night={night}></i>
+          <i class="night" data-night={night} aria-hidden="true" />
           {words.nights[night]}
         </button>
       ))}
     </div>
   </div>
+  <p class="support tally-title">{words.unknown}</p>
+  <dl class="tally">
+    <div>
+      <dt class="support">{words.without}</dt>
+      <dd class="tabular" data-worst="without">
+        –
+      </dd>
+    </div>
+    <div>
+      <dt class="support">{words.with}</dt>
+      <dd class="tabular" data-worst="with">
+        –
+      </dd>
+    </div>
+  </dl>
+  <div aria-live="polite">
+    <p class="caption">{screen.caption}</p>
+    <div class="hook-room">
+      <div>
+        <p class="hook" data-shown="false">
+          {words.hook}
+        </p>
+      </div>
+    </div>
+  </div>
 </flow-watch>
+
+<script>
+  import './element';
+</script>
 
 <style>
   flow-watch {
     display: block;
+    container-type: inline-size;
   }
 
   ol {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 4px;
+    margin-top: 12px;
+    overflow: clip;
   }
 
   li {
-    height: 96px;
+    text-align: center;
+  }
+
+  li .night {
+    display: block;
+    height: 64px;
+  }
+
+  /* Inversão é travado: a noite que passou sem ninguém saber. */
+  li span:not(.sr-only) {
+    display: block;
+    margin-top: 2px;
+  }
+
+  li[data-morning='silent'] span:not(.sr-only) {
+    background: var(--fg);
+    color: var(--bg);
   }
 
   /* Quanto da rotina aconteceu: a altura cheia é uma execução completa. */
@@ -80,50 +129,102 @@ const words = text[lang];
     background: repeating-linear-gradient(135deg, currentcolor 0 3px, transparent 3px 8px);
   }
 
-  dl {
-    display: grid;
-    gap: 12px;
-    margin-top: 24px;
-  }
-
-  dt {
-    font-size: var(--size-support);
-    color: var(--muted);
-  }
-
-  /* A frase mais longa já tem lugar: trocar de noite não empurra a página. */
-  dd {
-    min-height: 4.65em;
-    margin: 0;
-    font-weight: 600;
-  }
-
-  [role='group'] {
-    margin-top: 24px;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+  .check {
     margin-top: 12px;
   }
 
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
+  .check input {
+    /* Vazia, no fundo preto, a caixa clara parecia marcada. */
+    color-scheme: dark;
   }
 
-  i {
+  [role='group'] {
+    margin-top: 12px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  button i {
+    flex: none;
     width: 14px;
     height: 20px;
   }
 
-  @media (min-width: 45em) {
-    dl {
-      grid-template-columns: 1fr 1fr;
-      gap: var(--gutter);
+  .tally-title {
+    margin-top: 16px;
+  }
+
+  .tally {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gutter);
+    margin: 4px 0 0;
+  }
+
+  .tally div {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    border-top: 2px solid var(--fg);
+  }
+
+  dd {
+    margin: 0;
+    font: 700 1.75rem / 1.4 var(--display);
+  }
+
+  .caption {
+    min-height: calc(3lh + 28px);
+    margin-top: 16px;
+    padding: 12px;
+    border: 2px solid var(--line);
+    font-weight: 600;
+  }
+
+  flow-watch[data-damaged='true'] .caption {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .hook {
+    visibility: hidden;
+    margin-top: 16px;
+    padding-left: 12px;
+    border-left: 4px solid var(--fg);
+    opacity: 0;
+    transition: opacity var(--shift) var(--ease-in-out);
+  }
+
+  .hook[data-shown='true'] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Na coluna estreita as frases quebram mais: a altura reservada acompanha. */
+  @container (max-width: 30rem) {
+    .caption {
+      min-height: calc(4lh + 28px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    i,
+    li span {
+      forced-color-adjust: none;
     }
   }
 </style>

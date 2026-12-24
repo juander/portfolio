@@ -48,7 +48,7 @@ html[data-travel] main {
   O conteúdo passa por cima da malha do fundo (exhibits/mesh). Sem z-index, para não isolar os canvas que
   se misturam com o fundo.
 */
-main > section > * {
+main > :where([data-tone]) > * {
   position: relative;
 }
 
@@ -197,7 +197,9 @@ button:disabled {
   cursor: pointer;
 }
 
+/* A frase pode quebrar em duas linhas: a caixa não encolhe junto. */
 .check input {
+  flex: none;
   width: 24px;
   height: 24px;
   margin: 0;
@@ -267,8 +269,8 @@ button:disabled {
   position: absolute;
   z-index: 2;
   padding: 0.75rem 1rem;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--fg);
+  color: var(--bg);
   transform: translateY(-110%);
 }
 

@@ -2,26 +2,57 @@
 import MotionToggle from './MotionToggle.astro';
 import { contentFor } from '../content';
 import { langOf, languages } from '../lib/lang';
+import { home, routeOf } from '../lib/routes';
+import { hrefOf } from './nav';
+
+interface Props {
+  /** Item do menu a que a página pertence. */
+  current?: string;
+}
 
 const { nav, site, ui } = contentFor(Astro.currentLocale);
-const other = languages[langOf(Astro.currentLocale) === 'pt' ? 'en' : 'pt'];
+const { current } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const otherLang = lang === 'pt' ? 'en' : 'pt';
+const other = languages[otherLang];
+const route = routeOf(Astro.url.pathname);
+const isHome = route === home;
 ---
 
 <span id="topo"></span>
-<header class="page">
-  <a class="brand" href="#conteudo">
+<header class="page" data-inner={String(!isHome)} style="view-transition-name: cabecalho">
+  <a class="brand" href={isHome ? '#conteudo' : home[lang]}>
     {site.name}
   </a>
   <nav aria-label={ui.sections}>
     <ul>
-      {nav.map(({ id, label }) => (
-        <li>
-          <a href={`#${id}`}>{label}</a>
-        </li>
-      ))}
+      {nav.map((item) => {
+        // No celular a sigla basta na tela; o nome completo continua para leitores de tela.
+        const [first, ...rest] = item.label.split(' ');
+        return (
+          <li class:list={{ night: item.id === 'noite', contact: item.id === 'contato' }}>
+            <a
+              href={hrefOf(item, lang, isHome)}
+              aria-current={item.id === current ? (item.page ? 'page' : 'true') : undefined}
+            >
+              {item.id === 'ia' ? (
+                <span>
+                  {first}
+                  <span class="long"> {rest.join(' ')}</span>
+                </span>
+              ) : (
+                item.label
+              )}
+            </a>
+          </li>
+        );
+      })}
       <li class="language">
-        <a href={other.path} lang={other.tag} hreflang={other.tag}>
-          {other.name}
+        <a href={route[otherLang]} lang={other.tag} hreflang={other.tag}>
+          <span class="full">{other.name}</span>
+          <span class="short" aria-hidden="true">
+            {otherLang.toUpperCase()}
+          </span>
         </a>
       </li>
       <li class="motion">
@@ -83,6 +114,38 @@ const other = languages[langOf(Astro.currentLocale) === 'pt' ? 'en' : 'pt'];
     text-decoration-thickness: 2px;
   }
 
+  /* A noite é um convite, não uma seção: leva a marca do site na frente. */
+  .night a::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    background: currentcolor;
+  }
+
+  @media (forced-colors: active) {
+    .night a::before {
+      forced-color-adjust: none;
+      background: LinkText;
+    }
+  }
+
+  @media (max-width: 30em) {
+    .long {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .night a::before {
+      width: 6px;
+      height: 6px;
+      margin-right: 6px;
+    }
+  }
+
   /* No celular o nome gigante vem logo abaixo; repetir aqui só o empurraria. */
   .brand {
     display: none;
@@ -102,14 +165,60 @@ const other = languages[langOf(Astro.currentLocale) === 'pt' ? 'en' : 'pt'];
     margin-left: auto;
   }
 
-  /* No celular fica só o verbo na tela; o nome completo continua para leitores de tela. */
+  /*
+    Nas páginas internas não há nome gigante: ele volta ao topo e dá o caminho de casa. Para seguir em duas
+    linhas, “Contato” sai do menu no celular, porque está no fim de toda página interna.
+  */
   @media (max-width: 56.24em) {
-    .motion :global(.object) {
+    [data-inner='true'] .brand {
+      position: absolute;
+      display: inline-flex;
+      font-size: 1rem;
+      font-stretch: 82%;
+    }
+
+    [data-inner='true'] li:first-child {
+      margin-left: 5.75rem;
+    }
+
+    [data-inner='true'] .contact {
+      display: none;
+    }
+  }
+
+  /*
+    No celular o idioma vira a sigla, para o botão dizer o que pausa e o menu seguir em duas linhas, também
+    com “Retomar movimento”.
+  */
+  .short {
+    display: none;
+  }
+
+  @media (max-width: 26em) {
+    .full {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
+    }
+
+    .short {
+      display: inline;
+    }
+
+    .language a {
+      min-width: 24px;
+    }
+  }
+
+  @media (max-width: 24em) {
+    header {
+      font-size: 0.875rem;
+    }
+
+    header :global(motion-toggle button) {
+      font-size: inherit;
     }
   }
 

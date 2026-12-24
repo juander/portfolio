@@ -1,0 +1,181 @@
+---
+import { contentFor } from '../content';
+import { langOf } from '../lib/lang';
+import { pageRoutes } from '../lib/routes';
+import { frames, marks } from './tunnel';
+
+const { invite, pages } = contentFor(Astro.currentLocale);
+const lang = langOf(Astro.currentLocale);
+const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
+/** O mesmo quadro zero do canvas, para quem chega sem JavaScript. */
+const still = { frames: frames(0), marks: marks(0, 150) };
+---
+
+<section id="noite" data-tone="ink" aria-labelledby="noite-titulo">
+  <flow-tunnel aria-hidden="true" style="view-transition-name: tunel">
+    <svg width="100%" height="100%" focusable="false">
+      {still.frames.map((frame) => (
+        <rect
+          class="frame"
+          x={percent(frame.left)}
+          y={percent(frame.top)}
+          width={percent(frame.width)}
+          height={percent(frame.height)}
+          stroke-opacity={frame.alpha.toFixed(2)}
+        />
+      ))}
+      {still.marks.map(({ x, y, size, alpha }) => (
+        <svg x={percent(x)} y={percent(y)} overflow="visible">
+          <rect
+            x={(-size / 2).toFixed(1)}
+            y={(-size / 2).toFixed(1)}
+            width={size.toFixed(1)}
+            height={size.toFixed(1)}
+            fill-opacity={alpha.toFixed(2)}
+          />
+        </svg>
+      ))}
+    </svg>
+    <canvas />
+  </flow-tunnel>
+  <div class="page">
+    <div class="call">
+      <h2 id="noite-titulo">{invite.title}</h2>
+      <p class="text">{invite.text}</p>
+      <p class="way">
+        <a class="door" href={pageRoutes.night[lang]} data-door aria-describedby="noite-duracao">
+          {invite.action}
+          <span class="sr-only">: {pages.night.heading}</span>
+        </a>
+        <span id="noite-duracao" class="support muted">
+          {invite.length}
+        </span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import './tunnel-element';
+</script>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  flow-tunnel {
+    display: block;
+    height: clamp(260px, 72vw, 440px);
+    overflow: hidden;
+  }
+
+  svg,
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .frame {
+    fill: none;
+    stroke: #fff;
+  }
+
+  svg rect:not(.frame) {
+    fill: #fff;
+  }
+
+  /* O SVG do servidor vale até o canvas fazer o primeiro desenho. */
+  canvas,
+  flow-tunnel[data-live] > svg {
+    display: none;
+  }
+
+  flow-tunnel[data-live] canvas {
+    display: block;
+  }
+
+  .call {
+    padding-block: 40px 72px;
+  }
+
+  h2 {
+    font: 800 clamp(2.25rem, 1rem + 4vw, 4.5rem) / 1.02 var(--display);
+    font-stretch: 88%;
+    text-wrap: balance;
+  }
+
+  .text {
+    max-width: 44ch;
+    margin-top: 24px;
+    color: var(--muted);
+  }
+
+  .way {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 32px;
+  }
+
+  .door {
+    display: inline-flex;
+    align-items: center;
+    min-height: 64px;
+    padding-inline: 32px;
+    border: 1px solid var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+    font: 750 1.375rem / 1 var(--display);
+    font-stretch: 90%;
+    text-decoration: none;
+    contain: layout paint;
+    transition:
+      background-color var(--fast) var(--ease-out),
+      color var(--fast) var(--ease-out),
+      font-stretch var(--state) var(--ease-out);
+  }
+
+  .door:hover,
+  .door:focus-visible {
+    background: var(--bg);
+    color: var(--fg);
+    font-stretch: 112%;
+  }
+
+  /* Largura reservada para o botão alargar sem empurrar o vizinho. */
+  .door {
+    justify-content: center;
+    min-width: min(19rem, 100%);
+    text-align: center;
+  }
+
+  @media (min-width: 56.25em) {
+    section {
+      position: relative;
+      justify-content: center;
+      min-height: clamp(560px, 82vh, 760px);
+    }
+
+    /* A boca ocupa a metade direita, de cima a baixo. */
+    flow-tunnel {
+      position: absolute;
+      inset: 0 0 0 46%;
+      height: auto;
+    }
+
+    .call {
+      width: 42%;
+      padding-block: 72px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    flow-tunnel {
+      display: none;
+    }
+  }
+</style>

@@ -85,6 +85,10 @@ const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)
   </div>
 </flow-name>
 
+<script>
+  import './element';
+</script>
+
 <style>
   flow-name {
     display: grid;
@@ -179,6 +183,27 @@ const jam = whereItJams(WIDE, bottleneckOf(wide.placed.map(({ width }) => width)
 
   .jam {
     font-weight: 600;
+  }
+
+  /* Empilhado, a frase que muda ao toque fica logo abaixo do nome, à vista de quem tocou. */
+  @media (max-width: 56.24em) {
+    .text {
+      row-gap: 24px;
+    }
+
+    .hint {
+      display: contents;
+    }
+
+    /* Sem a caixa, os parágrafos viram itens da grade e precisam ocupar as doze colunas. */
+    .hint > p {
+      grid-column: 1 / -1;
+    }
+
+    .jam {
+      order: -1;
+      margin-top: 0;
+    }
   }
 
   @media (min-width: 45em) {

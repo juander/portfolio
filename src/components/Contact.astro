@@ -1,14 +1,25 @@
 ---
 import { contentFor } from '../content';
+import { langOf } from '../lib/lang';
+import { home, routeOf } from '../lib/routes';
+import { hrefOf } from './nav';
 import SectionTitle from './SectionTitle.astro';
 
+interface Props {
+  /** No fim das páginas internas o contato é menor: a página já tem o seu título. */
+  compact?: boolean;
+}
+
 const { nav, site, ui } = contentFor(Astro.currentLocale);
+const { compact = false } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const isHome = routeOf(Astro.url.pathname) === home;
 const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
 ---
 
-<section class="section" id="contato" data-tone="ink">
+<section class:list={['section', { compact }]} id="contato" data-tone="ink">
   <div class="page">
-    <SectionTitle text={title} />
+    {compact ? <h2 class="subtitle">{title}</h2> : <SectionTitle text={title} />}
     <a class="email" href={`mailto:${site.email}`}>
       {site.email}
     </a>
@@ -33,11 +44,14 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
     </div>
     <nav class="support" aria-label={ui.sectionsAtEnd}>
       <ul>
-        {nav.map(({ id, label }) => (
-          <li>
-            <a href={`#${id}`}>{label}</a>
-          </li>
-        ))}
+        {/* Quem lê isto já está no contato. */}
+        {nav
+          .filter(({ id }) => id !== 'contato')
+          .map((item) => (
+            <li>
+              <a href={hrefOf(item, lang, isHome)}>{item.label}</a>
+            </li>
+          ))}
         <li class="top">
           <a href="#topo">{ui.backToTop}</a>
         </li>
@@ -63,6 +77,23 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
     text-decoration-thickness: 2px;
   }
 
+  .compact {
+    padding-block: 72px 56px;
+  }
+
+  .compact .email {
+    margin-top: 16px;
+    font-size: clamp(1.25rem, 5cqw, 3rem);
+  }
+
+  .compact .ways {
+    margin-top: 24px;
+  }
+
+  .compact nav {
+    margin-top: 56px;
+  }
+
   .ways {
     display: flex;
     flex-wrap: wrap;
@@ -79,7 +110,7 @@ const title = nav.find(({ id }) => id === 'contato')?.label ?? '';
   }
 
   nav {
-    margin-top: clamp(72px, 9vw, 136px);
+    margin-top: clamp(64px, 7vw, 112px);
     color: var(--muted);
   }
 

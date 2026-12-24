@@ -1,0 +1,22 @@
+/*
+  O gancho fica depois de tudo que se toca e cresce devagar quando aparece: antes disso não ocupa nada, e
+  nenhum controle acima dele sai do lugar.
+*/
+.hook-room {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--shift) var(--ease-in-out);
+}
+
+.hook-room > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hook-room[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+html[data-still] .hook-room {
+  transition: none;
+}

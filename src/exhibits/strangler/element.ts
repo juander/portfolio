@@ -1,76 +1,86 @@
-import { Exhibit, find, fitCanvas, onResize } from '../../lib/dom';
-import { Flow } from '../../lib/flow';
-import { runWhileVisible } from '../../lib/motion';
-import { INITIAL, LANES_PER_PART, PARTS, heightOfMark, homeOf } from './model';
-import { describe } from './text';
+import { Exhibit, find } from '../../lib/dom';
+import { motionAllowed, onMotionChange } from '../../lib/motion';
+import { reveal } from '../hook';
+import { idle, rollback, step, swap, unserved, type Frame } from './model';
+import { actionOf, view, type Worst } from './text';
 
-const MARK = 5;
-/** Na tela estreita, menos marcas e mais devagar. */
-const NARROW = '(max-width: 44.99em)';
+const FRAME_MS = 900;
 
 class FlowStrangler extends Exhibit {
-  private readonly scene = find<HTMLElement>(this, '.scene');
-  private readonly canvas = find<HTMLCanvasElement>(this, 'canvas');
-  private readonly slider = find<HTMLInputElement>(this, 'input');
+  private readonly facade = find<HTMLInputElement>(this, '[type="checkbox"]');
+  private readonly button = find<HTMLButtonElement>(this, 'button');
+  private readonly parts = [...this.querySelectorAll('li')];
+  private readonly whole = find<HTMLElement>(this, '[data-worst="whole"]');
+  private readonly partial = find<HTMLElement>(this, '[data-worst="parts"]');
   private readonly caption = find<HTMLElement>(this, '.caption');
-  private readonly parts = [...this.querySelectorAll<HTMLElement>('.part')];
-  private migrated = INITIAL;
-  private size = { width: 0, height: 0 };
-  private context: CanvasRenderingContext2D | null = null;
-  private readonly flow = new Flow(
-    {
-      lanes: PARTS * LANES_PER_PART,
-      marksPerLane: matchMedia(NARROW).matches ? 2 : 3,
-      speed: matchMedia(NARROW).matches ? 0.08 : 0.1,
-      pitch: 0.02,
-      start: -0.05,
-      end: 0.9,
-    },
-    [],
-  );
+  private readonly hook = find<HTMLElement>(this, '.hook');
+  /** Sobrevive à caixa marcada e desmarcada: é a comparação entre os dois jeitos. */
+  private readonly worst: Worst = { whole: null, parts: null };
+  private frame = idle;
+  private ahead: Frame[] = [];
+  private timer = 0;
 
   protected start(signal: AbortSignal): void {
-    this.slider.addEventListener('input', () => this.migrate(this.slider.valueAsNumber), { signal });
-    // O navegador pode restaurar a posição do controle ao voltar para a página.
-    this.migrate(this.slider.valueAsNumber);
-    onResize(this.scene, () => this.measure(), signal);
-    this.measure();
-    runWhileVisible(
-      this.scene,
-      (dt) => {
-        this.flow.advance([], dt);
-        this.draw();
-      },
-      signal,
-    );
+    this.button.addEventListener('click', () => this.act(), { signal });
+    const restart = () => this.play([idle]);
+    this.facade.addEventListener('change', restart, { signal });
+    // O navegador pode restaurar a caixa ao voltar para a página.
+    restart();
+    onMotionChange(() => {
+      const end = this.ahead.at(-1);
+      if (!motionAllowed() && end) this.step([end]);
+    }, signal);
+    signal.addEventListener('abort', () => clearTimeout(this.timer));
   }
 
-  private migrate(migrated: number): void {
-    this.migrated = migrated;
-    this.parts.forEach((element, part) => {
-      element.dataset['home'] = homeOf(part, migrated);
+  private act(): void {
+    // Uma coisa por vez: enquanto a troca corre, o botão continua em foco e não faz nada.
+    if (this.ahead.length > 0) return;
+    const action = actionOf(this.frame, this.facade.checked);
+    if (action === 'swap') this.play(swap());
+    else if (action === 'rollback') this.play(rollback());
+    else this.play([step(this.frame)]);
+  }
+
+  private play(frames: Frame[]): void {
+    if (!motionAllowed()) {
+      // Sem a animação, o que ela contaria continua contando.
+      frames.forEach((frame) => this.count(frame));
+      this.step(frames.slice(-1));
+    } else this.step(frames);
+  }
+
+  private count(frame: Frame): void {
+    if (frame.stage === 'start') return;
+    const mode = this.facade.checked ? 'parts' : 'whole';
+    this.worst[mode] = Math.max(this.worst[mode] ?? 0, unserved(frame));
+  }
+
+  private step([frame, ...rest]: Frame[]): void {
+    if (!frame) return;
+    clearTimeout(this.timer);
+    this.frame = frame;
+    this.ahead = rest;
+    this.count(frame);
+    this.show();
+    if (rest.length > 0) this.timer = window.setTimeout(() => this.step(rest), FRAME_MS);
+  }
+
+  private show(): void {
+    const screen = view(this.frame, this.facade.checked, this.worst, this.locale);
+    this.dataset['damaged'] = String(screen.damaged);
+    this.dataset['facade'] = String(this.facade.checked);
+    screen.parts.forEach(({ state, label }, index) => {
+      const item = this.parts[index];
+      if (!item) return;
+      item.dataset['state'] = state;
+      find(item, '.sr-only').textContent = label;
     });
-    this.caption.textContent = describe(migrated, this.locale);
-    this.slider.setAttribute('aria-valuetext', describe(migrated, this.locale));
-    this.draw();
-  }
-
-  private measure(): void {
-    this.size = { width: this.scene.clientWidth, height: this.scene.clientHeight };
-    this.context = fitCanvas(this.canvas, this.size.width, this.size.height);
-    this.draw();
-  }
-
-  private draw(): void {
-    const { context, flow, migrated } = this;
-    const { width, height } = this.size;
-    if (!context) return;
-    context.clearRect(0, 0, width, height);
-    for (let mark = 0; mark < flow.count; mark++) {
-      const x = flow.position[mark] ?? 0;
-      const y = heightOfMark(x, flow.laneOf(mark), migrated);
-      if (y !== null) context.fillRect(x * width, Math.round(y * height - MARK / 2), MARK, MARK);
-    }
+    this.button.textContent = screen.button;
+    this.whole.textContent = screen.whole;
+    this.partial.textContent = screen.partial;
+    if (this.caption.textContent !== screen.caption) this.caption.textContent = screen.caption;
+    reveal(this.hook, screen.hook);
   }
 }
 

@@ -7,6 +7,7 @@ export const aiEvidence: Evidence[] = [
   {
     level: 'In production',
     title: 'An LLM is a dependency that fails',
+    caseLink: { id: 'saga', text: 'the case told under Work' },
     paragraphs: [
       'This is the case told under Work: the call to the provider can fail or time out and, when it does, the steps already taken are compensated.',
     ],
@@ -62,4 +63,10 @@ export const aiEvidence: Evidence[] = [
       'How do you know an agent really got better? I am studying case sets, objective criteria and continuous evaluation. I do not have an Evals system in production yet.',
     ],
   },
+];
+
+export const aiBrief = [
+  { level: 'In production', text: 'An LLM call treated as a dependency that fails: timeout and compensation.' },
+  { level: 'In personal use', text: 'An MCP server in Python for my finances, with OAuth 2.1 and data isolated per user.' },
+  { level: 'Open source', text: 'Contributions to a security testing platform driven by multiple agents.' },
 ];

@@ -1,0 +1,220 @@
+---
+import '../hook.css';
+import Pictogram from '../../components/Pictogram.astro';
+import { langOf } from '../../lib/lang';
+import { start } from './model';
+import { text, view } from './text';
+
+const lang = langOf(Astro.currentLocale);
+const words = text[lang].signup;
+const screen = view(start(false), true, lang);
+const services = (['finance', 'analytics'] as const).map((name) => ({ name, ...screen[name] }));
+---
+
+<flow-signup data-pattern="false" data-record="none" data-damaged="false">
+  <p class="intro">{words.intro}</p>
+  <p class="mode support">{screen.mode}</p>
+  <div class="users">
+    <Pictogram name="person" />
+    <p>
+      <b>{words.users}</b>
+      <span class="status support">{screen.record}</span>
+    </p>
+  </div>
+  <ul>
+    {services.map(({ name, up, delivery, link, status }) => (
+      <li data-service={name} data-up={String(up)} data-delivery={delivery}>
+        <p class="link support">
+          <i aria-hidden="true" />
+          <span class="sr-only">{words[name]}: </span>
+          <span class="link-text tabular">{link}</span>
+        </p>
+        <div class="service">
+          <div class="lamp" aria-hidden="true" />
+          <b>{words[name]}</b>
+          <span class="status support">{status}</span>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <label class="check" data-js>
+    <input type="checkbox" />
+    {words.check}
+  </label>
+  <div class="actions" data-js>
+    <button type="button" data-run>
+      {screen.action}
+    </button>
+  </div>
+  <div aria-live="polite">
+    <p class="caption">{screen.verdict}</p>
+    <div class="hook-room">
+      <div>
+        <p class="hook" data-shown="false">
+          {words.hook}
+        </p>
+      </div>
+    </div>
+  </div>
+</flow-signup>
+
+<script>
+  import './signup';
+</script>
+
+<style>
+  flow-signup {
+    display: block;
+    container-type: inline-size;
+    max-width: 36rem;
+  }
+
+  /* A frase do caminho muda de tamanho: o lugar dela já vem reservado. */
+  .mode {
+    min-height: 2lh;
+    margin-top: 12px;
+    font-weight: 600;
+  }
+
+  .users {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: 2px solid var(--fg);
+  }
+
+  b,
+  .status {
+    display: block;
+  }
+
+  /* Inversão é travado: o cadastro parou aqui. */
+  flow-signup[data-damaged='true'] .users {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gutter);
+    list-style: none;
+    padding: 0;
+  }
+
+  .link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 64px;
+    padding-left: 16px;
+  }
+
+  /* Chamada direta é um fio; a fila é uma caixa, com a mensagem parada dentro. */
+  .link i {
+    flex: none;
+    width: 2px;
+    height: 100%;
+    margin-right: 6px;
+    background: var(--fg);
+  }
+
+  li[data-delivery='silent'] .link i {
+    width: 8px;
+    margin-right: 0;
+    background: repeating-linear-gradient(135deg, var(--fg) 0 3px, transparent 3px 7px);
+  }
+
+  flow-signup[data-pattern='true'] .link i {
+    display: grid;
+    place-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    border: 2px solid var(--fg);
+    background: none;
+  }
+
+  flow-signup[data-pattern='true'] li[data-delivery='queued'] .link i::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background: var(--fg);
+  }
+
+  .service {
+    position: relative;
+    padding: 0 12px 8px;
+    border: 2px solid var(--fg);
+  }
+
+  .lamp {
+    height: 14px;
+    margin: 0 -12px 6px;
+  }
+
+  li[data-up='false'] .lamp {
+    border-bottom: 2px solid var(--fg);
+    background: repeating-linear-gradient(135deg, var(--fg) 0 3px, transparent 3px 9px);
+  }
+
+  li[data-delivery='got'] .service::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    bottom: 14px;
+    width: 14px;
+    height: 14px;
+    background: var(--fg);
+  }
+
+  .check {
+    margin-top: 16px;
+  }
+
+  .actions {
+    margin-top: 8px;
+  }
+
+  .caption {
+    min-height: calc(2lh + 28px);
+    margin-top: 16px;
+    padding: 12px;
+    border: 2px solid var(--line);
+    font-weight: 600;
+  }
+
+  flow-signup[data-damaged='true'] .caption {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .hook {
+    visibility: hidden;
+    margin-top: 16px;
+    padding-left: 12px;
+    border-left: 4px solid var(--fg);
+    opacity: 0;
+    transition: opacity var(--shift) var(--ease-in-out);
+  }
+
+  .hook[data-shown='true'] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  @container (max-width: 30rem) {
+    .caption {
+      min-height: calc(3lh + 28px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    flow-signup {
+      forced-color-adjust: none;
+    }
+  }
+</style>

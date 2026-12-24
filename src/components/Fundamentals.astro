@@ -1,79 +1,22 @@
 ---
+/** Na inicial, os fundamentos são uma porta só. A âncora antiga continua valendo. */
 import { contentFor } from '../content';
-import SectionTitle from './SectionTitle.astro';
+import { langOf } from '../lib/lang';
+import { pageRoutes } from '../lib/routes';
+import NameList from './NameList.astro';
 
-const { education, fundamentals, fundamentalsIntro, nav, ui } = contentFor(Astro.currentLocale);
-const title = nav.find(({ id }) => id === 'fundamentos')?.label ?? '';
+const { ui } = contentFor(Astro.currentLocale);
+const lang = langOf(Astro.currentLocale);
 ---
 
-<section class="section" id="fundamentos" data-tone="ink">
+<section id="fundamentos" data-tone="paper">
   <div class="page">
-    <SectionTitle text={title} />
-    <p class="section-intro">{fundamentalsIntro}</p>
-    <dl>
-      {fundamentals.map(({ name, where }) => (
-        <div class="grid">
-          <dt>{name}</dt>
-          <dd>{where}</dd>
-        </div>
-      ))}
-    </dl>
-
-    <div class="education grid">
-      <h3 class="subtitle">{ui.education}</h3>
-      <div class="flow-text">
-        <p>
-          <strong>{education.course}</strong>
-          <br />
-          {education.institution}, {education.period}.
-        </p>
-        {education.notes.map((note) => (
-          <p class="muted">{note}</p>
-        ))}
-      </div>
-    </div>
+    <NameList size="large" items={[{ name: ui.aboutMe, href: pageRoutes.about[lang], line: ui.aboutLine }]} />
   </div>
 </section>
 
 <style>
-  .section {
-    padding-bottom: 0;
-  }
-
-  dl .grid {
-    row-gap: 4px;
-    align-items: baseline;
-    padding-block: 14px;
-  }
-
-  .education {
-    row-gap: 16px;
-    margin-top: clamp(80px, 9vw, 136px);
-  }
-
-  dt {
-    font: 750 clamp(1.625rem, 3.6vw, 3.25rem) / 1.05 var(--display);
-    font-stretch: 84%;
-  }
-
-  dd {
-    margin: 0;
-    color: var(--muted);
-  }
-
-  @media (min-width: 56.25em) {
-    dl .grid {
-      min-height: 5.5rem;
-    }
-
-    dt,
-    h3 {
-      grid-column: 1 / 8;
-    }
-
-    .education .flow-text,
-    dd {
-      grid-column: 8 / -1;
-    }
+  section {
+    padding-block: calc(var(--section) * 0.6);
   }
 </style>

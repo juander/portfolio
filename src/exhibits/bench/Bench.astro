@@ -1,8 +1,17 @@
 ---
 import MotionToggle from '../../components/MotionToggle.astro';
-import { langOf, languages } from '../../lib/lang';
-import { MAX_CAPACITY, evaluate, stations } from './model';
-import { describe, text } from './text';
+import { langOf } from '../../lib/lang';
+import {
+  BLOCK_SHARE,
+  MAX_CAPACITY,
+  TOKENS,
+  combinations,
+  decisions,
+  evaluate,
+  neighbours,
+  stations,
+} from './model';
+import { describe, text, tokensLeft } from './text';
 
 interface Props {
   note: string;
@@ -10,53 +19,106 @@ interface Props {
 
 const lang = langOf(Astro.currentLocale);
 const words = text[lang];
-const state = evaluate(null);
-const patternId = 'fila-da-bancada';
+const state = evaluate([]);
+const share = (capacity: number) => `${(capacity * BLOCK_SHARE * 100) / MAX_CAPACITY}%`;
+
+/** As frases mais longas ficam invisíveis atrás da atual e guardam a altura em qualquer largura e zoom. */
+const longest = (phrases: string[]) => [...new Set(phrases)].sort((a, b) => b.length - a.length).slice(0, 3);
+const verdicts = longest(
+  combinations.flatMap((spent) =>
+    neighbours(spent).map((next) => describe(evaluate(spent), evaluate(next), lang)),
+  ),
+);
+const notices = longest([words.none, ...combinations.map((spent) => tokensLeft(evaluate(spent), lang))]);
 ---
 
-<flow-bench>
-  <div class="verdict">
-    <p class="result page" aria-live="polite">
-      {describe(state, lang)}
-    </p>
-  </div>
+<flow-bench style={{ '--share': BLOCK_SHARE }}>
+  <div class="play">
+    <div class="verdict">
+      <div class="page reserved">
+        {verdicts.map((phrase) => (
+          <p class="ghost" aria-hidden="true" data-text={phrase} />
+        ))}
+        <p class="result" aria-live="polite">
+          {describe(state, state, lang)}
+        </p>
+      </div>
+    </div>
 
-  <div class="line">
-    <ol class="page">
-      {stations.map(({ id }, index) => {
-        const { label } = words.stations[id];
-        const capacity = state.capacities[index] ?? 0;
-        return (
-          <li data-jam={index === state.bottleneck} style={{ '--capacity': capacity / MAX_CAPACITY }}>
-            <p class="name">{label}</p>
+    <div class="line">
+      <ol class="page">
+        {stations.map(({ id, capacity }, index) => (
+          <li data-jam={String(state.jams.includes(index))} style={{ '--capacity': capacity / MAX_CAPACITY }}>
+            <p class="name">{words.stations[id].label}</p>
             <p class="capacity support tabular">
               {words.capacity[0]} <span data-capacity>{capacity}</span> {words.capacity[1]}
+              <span data-change />
             </p>
-            <div class="strip">
-              <svg
-                class="still"
-                aria-hidden="true"
-                width={`${(state.growth[index] ?? 0) * 13}%`}
-                height="100%"
-              >
-                <defs>
-                  <pattern id={`${patternId}-${id}`} width="9" height="9" patternUnits="userSpaceOnUse">
-                    <rect width="5" height="5" fill="#fff" />
-                  </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill={`url(#${patternId}-${id})`} />
-              </svg>
-              <div class="block" />
-              <span class="jam">{words.jam}</span>
+            <div class="strip" style={{ '--base': share(capacity) }}>
+              {(state.growth[index] ?? 0) > 0 && (
+                <svg class="still" aria-hidden="true" height="100%">
+                  <defs>
+                    <pattern id="fila-da-bancada" width="9" height="9" patternUnits="userSpaceOnUse">
+                      <rect width="5" height="5" fill="#fff" />
+                    </pattern>
+                  </defs>
+                  <rect width="100%" height="100%" fill="url(#fila-da-bancada)" />
+                </svg>
+              )}
+              <div class="was" />
+              <div class="block">
+                <span class="jam">{words.jam}</span>
+              </div>
             </div>
-            <button type="button" aria-pressed="false" data-js>
-              {words.reinforce} <span class="target">{label.toLocaleLowerCase(languages[lang].tag)}</span>
+          </li>
+        ))}
+      </ol>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+
+    <div class="decisions page" data-js>
+      <div class="tray">
+        <span class="slots" aria-hidden="true">
+          {Array.from({ length: TOKENS }, () => (
+            <span class="slot">
+              <span class="token" />
+            </span>
+          ))}
+        </span>
+        <div class="reserved">
+          {notices.map((phrase) => (
+            <p class="ghost support" aria-hidden="true" data-text={phrase} />
+          ))}
+          <p class="left support" aria-live="polite">
+            {tokensLeft(state, lang)}
+          </p>
+        </div>
+      </div>
+      <ul>
+        {decisions.map(({ id }) => (
+          <li>
+            <button
+              type="button"
+              aria-pressed="false"
+              aria-labelledby={`decisao-${id}`}
+              aria-describedby={`promessa-${id}`}
+              data-decision={id}
+            >
+              <span class="slot" aria-hidden="true" />
+              <span class="label" id={`decisao-${id}`}>
+                {words.decisions[id].label}
+              </span>
+              <span class="promise" id={`promessa-${id}`}>
+                {words.decisions[id].promise}
+              </span>
             </button>
           </li>
-        );
-      })}
-    </ol>
-    <canvas aria-hidden="true"></canvas>
+        ))}
+      </ul>
+      <p id="sem-ficha" hidden>
+        {words.none}
+      </p>
+    </div>
   </div>
 
   <div class="foot page support">
@@ -70,38 +132,83 @@ const patternId = 'fila-da-bancada';
   </div>
 </flow-bench>
 
+<script>
+  import './element';
+</script>
+
 <style>
   flow-bench {
     display: block;
   }
 
   .verdict {
-    margin-bottom: 16px;
+    margin-bottom: 12px;
     background: var(--bg);
   }
 
-  /* A altura é a da frase mais longa: trocar de frase não move os botões. */
-  .result {
+  /* Trocar de frase não move nada: a altura é a da frase mais longa, que ocupa o mesmo lugar. */
+  .reserved {
     display: grid;
     align-items: end;
+  }
+
+  .reserved > * {
+    grid-area: 1 / 1;
+  }
+
+  .ghost {
+    visibility: hidden;
+  }
+
+  .ghost::before {
+    content: attr(data-text);
+  }
+
+  .verdict p {
     max-width: none;
-    min-height: calc(4.6em + 24px);
-    padding-block: 12px;
-    font: 600 1.3125rem / 1.15 var(--text);
+    padding-block: 10px;
+    font: 600 1.1875rem / 1.2 var(--text);
     text-wrap: balance;
   }
 
-  /* Empilhada, a bancada é mais alta que a tela: a frase acompanha quem toca nos últimos botões. */
+  /* Empilhada, a bancada pode ser mais alta que a tela: a frase e as fichas acompanham quem toca. */
   @media (max-width: 74.99em) and (min-height: 30em) {
-    .verdict {
+    .verdict .reserved {
+      align-items: start;
+    }
+
+    .verdict,
+    .tray {
       position: sticky;
       z-index: 1;
       top: var(--header-shown, 0px);
+      border-bottom: 1px solid var(--line);
       transition: top var(--state) var(--ease-out);
     }
 
-    button {
-      scroll-margin-top: 10rem;
+    .tray {
+      background: var(--bg);
+      top: calc(var(--header-shown, 0px) + var(--verdict, 0px));
+    }
+
+    /*
+      A frase prende até o fim das decisões, e não até o rodapé da bancada. A margem, devolvida pela linha,
+      faz a frase soltar junto com as fichas: sem ela, as fichas subiriam por cima do texto.
+    */
+    .verdict {
+      margin-bottom: var(--tray, 0px);
+    }
+
+    .line {
+      margin-top: calc(12px - var(--tray, 0px));
+    }
+
+    .decisions ul {
+      margin-top: 10px;
+    }
+
+    ul button {
+      scroll-margin-top: calc(var(--verdict, 8rem) + 9rem);
     }
   }
 
@@ -122,90 +229,193 @@ const patternId = 'fila-da-bancada';
 
   ol {
     display: grid;
-    gap: 20px;
+    gap: 14px;
   }
 
-  li {
+  ol li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 12px;
+    align-items: end;
+    column-gap: 8px;
   }
 
   .name {
-    font: 750 1.25rem / 1.1 var(--display);
+    font: 750 1.0625rem / 1.2 var(--display);
     font-stretch: calc(52% + 52% * var(--capacity));
     contain: layout;
     transition: font-stretch var(--shift) var(--ease-in-out);
   }
 
   .capacity {
-    grid-row: 2;
     color: var(--muted);
   }
 
-  button {
-    grid-row: 1 / 3;
-    grid-column: 2;
-  }
-
-  /* No celular o nome da etapa já está ao lado; o leitor de tela continua ouvindo a frase inteira. */
-  .target {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  [data-change]:not(:empty) {
+    color: var(--fg);
   }
 
   .strip {
     position: relative;
-    grid-row: 3;
     grid-column: 1 / -1;
-    height: 50px;
-    margin-top: 8px;
+    height: 32px;
+    margin-top: 4px;
     contain: strict;
   }
 
-  .block {
+  .block,
+  .was {
     position: absolute;
     inset: 0 0 0 auto;
-    width: calc(60% * var(--capacity));
+  }
+
+  .block {
+    width: calc(100% * var(--share) * var(--capacity));
     border: 1px solid var(--control);
     background: var(--surface);
-    transition: background-color var(--shift) var(--ease-in-out);
+  }
+
+  /* Tamanho do começo. Perdeu: a fatia que falta fica tracejada. Ganhou: um fio marca onde o bloco acabava. */
+  .was {
+    width: var(--base);
+    border: 1px dashed var(--control);
+  }
+
+  [data-went='up'] .was {
+    z-index: 1;
+    border-width: 0 0 0 1px;
+    border-style: solid;
   }
 
   .still {
     position: absolute;
     top: 0;
-    right: calc(60% * var(--capacity) + 6px);
+    right: calc(var(--base) + 6px);
+    width: 65%;
   }
 
+  /* O preenchimento sobe de uma vez por baixo da palavra: esmaecer os dois passaria por cinza sobre cinza. */
   .jam {
     position: absolute;
-    right: 0;
-    bottom: 0;
+    inset: -1px;
     display: grid;
     place-content: center;
-    width: calc(60% * var(--capacity));
-    height: 100%;
+    background: var(--fg);
     color: var(--bg);
-    font: 800 clamp(0.8125rem, 4.35vw, 1.0625rem) / 1 var(--display);
-    font-stretch: 50%;
+    font: 800 clamp(0.8125rem, 4vw, 1rem) / 1 var(--display);
+    font-stretch: calc(50% + 100% * var(--capacity));
+    clip-path: inset(100% 0 0);
     visibility: hidden;
-    opacity: 0;
-    transition: opacity var(--state) var(--ease-out);
+    transition:
+      clip-path var(--shift) var(--ease-in-out),
+      visibility 0s var(--shift);
   }
 
-  [data-jam='true'] .block {
-    border-color: var(--fg);
-    background: var(--fg);
+  /* “bottleneck” é bem mais comprida, e o bloco mais estreito tem 42px numa tela de 320px. */
+  .jam:lang(en) {
+    font-stretch: calc(20% + 150% * var(--capacity));
   }
 
   [data-jam='true'] .jam {
+    clip-path: inset(0);
     visibility: visible;
-    opacity: 1;
+    transition: clip-path var(--shift) var(--ease-in-out);
+  }
+
+  [data-jam='true'][data-went='up'] .was {
+    border-color: var(--bg);
+  }
+
+  .decisions {
+    margin-top: 20px;
+  }
+
+  .tray {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-block: 8px;
+  }
+
+  .slots {
+    display: flex;
+    flex: none;
+    gap: 6px;
+  }
+
+  .slot {
+    display: block;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    padding: 3px;
+    border: 1px solid var(--control);
+  }
+
+  .token {
+    position: relative;
+    display: block;
+    width: 10px;
+    height: 10px;
+    background: var(--fg);
+  }
+
+  .tray p {
+    align-self: center;
+    max-width: none;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  ul button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    column-gap: 10px;
+    row-gap: 4px;
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    background: var(--bg);
+  }
+
+  .label {
+    align-self: center;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  .promise {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  /* Aqui o preenchido é só o gargalo: a decisão tomada se reconhece pela ficha dentro dela. */
+  ul button:is(:hover, :active, [aria-pressed='true']) {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  ul button[aria-pressed='true'] {
+    background: var(--surface);
+  }
+
+  ul button[aria-disabled='true'] {
+    border-color: var(--line);
+    color: var(--muted);
+    cursor: default;
+  }
+
+  [aria-disabled='true'] .slot {
+    border-color: var(--line);
   }
 
   .foot,
@@ -218,17 +428,46 @@ const patternId = 'fila-da-bancada';
 
   .foot {
     justify-content: space-between;
-    margin-top: 32px;
+    margin-top: 20px;
+  }
+
+  /* Em telas muito estreitas o nome e a capacidade nunca cabem juntos: cada um fica na sua linha. */
+  @media (max-width: 22.4em) {
+    ol li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    ul button[aria-disabled='true'],
+    ul button[aria-disabled='true'] * {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+
+  @media (min-width: 45em) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    ul button {
+      padding: 12px 14px;
+    }
+
+    .promise {
+      grid-column: 2;
+    }
   }
 
   @media (min-width: 75em) {
     .verdict {
-      margin-bottom: 28px;
+      margin-bottom: 20px;
     }
 
-    .result {
-      min-height: calc(2.3em + 24px);
-      font-size: var(--size-subtitle);
+    .verdict p {
+      font-size: 1.75rem;
     }
 
     ol {
@@ -237,39 +476,32 @@ const patternId = 'fila-da-bancada';
     }
 
     /* As linhas são da lista: se um nome quebrar, as faixas continuam alinhadas. */
-    li {
-      grid-row: span 4;
+    ol li {
+      grid-row: span 3;
       grid-template: subgrid / minmax(0, 1fr);
     }
 
     .name {
       align-self: end;
-      font-size: clamp(1.5rem, 1.95vw, 1.75rem);
-    }
-
-    button {
-      grid-row: 4;
-      grid-column: 1;
-      align-self: start;
-      justify-self: start;
-    }
-
-    .target {
-      position: static;
-      clip-path: none;
+      font-size: clamp(1.375rem, 1.8vw, 1.625rem);
     }
 
     .strip {
-      height: 176px;
-      margin-block: 20px;
+      height: 168px;
+      margin-top: 12px;
     }
 
-    .jam {
-      /* Vertical, “bottleneck” tem de caber nos 176px do bloco. */
-      font-size: min(1.6875rem, 27px);
+    .jam,
+    .jam:lang(en) {
+      /* Vertical, “bottleneck” tem de caber na altura do bloco. */
+      font-size: 25px;
       font-stretch: 100%;
       writing-mode: vertical-rl;
       rotate: 180deg;
+    }
+
+    .decisions {
+      margin-top: 24px;
     }
   }
 </style>

@@ -1,0 +1,110 @@
+/*
+  Troca de página: o nome escolhido viaja da lista até o título (view-transition-name igual nos dois lados)
+  e o resto troca atrás dele. O que sai se apaga antes de o novo aparecer, para não misturar dois textos.
+  O cabeçalho fica parado. A adesão (`@view-transition`) está no HTML, em layouts/Page.astro.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition {
+    /* Duas faixas de cor chapada (não é degradê): o tom do cabeçalho e o da página que chega. */
+    background: linear-gradient(
+      var(--vt-cabecalho, var(--paper)) 0 var(--vt-topo, 0px),
+      var(--vt-fundo, var(--paper)) 0
+    );
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: var(--shift);
+    animation-timing-function: var(--ease-in-out);
+  }
+
+  ::view-transition-old(*) {
+    animation: leave 120ms var(--ease-out) both;
+  }
+
+  ::view-transition-new(*) {
+    animation: arrive var(--state) 100ms var(--ease-out) both;
+  }
+
+  /* Com um nome em viagem, o texto novo só chega quando ele está quase pousando: não se cruzam. */
+  :where(html[data-viagem])::view-transition-new(*) {
+    animation-delay: 260ms;
+  }
+
+  /*
+    O nome que viaja é um desenho só, o do destino: cruzar os dois mostraria duas palavras sobrepostas.
+    Ele parte com o texto antigo já quase apagado e freia cedo.
+  */
+  ::view-transition-group(*.nome) {
+    animation-duration: 360ms;
+    animation-delay: 60ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+  }
+
+  ::view-transition-old(*.nome) {
+    display: none;
+  }
+
+  ::view-transition-new(*.nome) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  /* Nome que só existe de um lado esmaece como o resto. */
+  ::view-transition-old(*.nome):only-child {
+    display: block;
+    animation: leave 120ms var(--ease-out) both;
+  }
+
+  ::view-transition-new(*.nome):only-child {
+    animation: arrive var(--state) 220ms var(--ease-out) both;
+  }
+
+  ::view-transition-group(cabecalho) {
+    animation: none;
+  }
+
+  ::view-transition-old(cabecalho) {
+    display: none;
+  }
+
+  ::view-transition-new(cabecalho) {
+    animation: none;
+  }
+
+  /* Entre tons opostos (preto <-> branco), varredura limpa com clip-path: nunca mistura em cinza. */
+  :where(html[data-vt-wipe])::view-transition-group(*) {
+    animation: none;
+  }
+
+  :where(html[data-vt-wipe])::view-transition-old(*) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  :where(html[data-vt-wipe])::view-transition-new(*) {
+    animation: wipe-in 260ms cubic-bezier(0.4, 0, 0.1, 1) both;
+    mix-blend-mode: normal;
+  }
+}
+
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}

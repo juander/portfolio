@@ -8,9 +8,9 @@ export const intro: Intro = {
 
 export const method: Method = {
   title: 'Processos vêm antes da tecnologia.',
+  lead: 'Quando algo está lento, a primeira vontade é trocar a ferramenta. Esta linha entrega menos do que recebe e você tem três fichas. Onde você gasta?',
   paragraphs: [
     'Quando algo está lento, a primeira vontade é trocar a ferramenta. Muitas vezes o problema está em outro lugar: numa regra mal entendida, numa etapa que ninguém mediu, numa restrição que só quem opera conhece.',
-    'Faça o teste. Esta linha entrega menos do que recebe e você só pode reforçar uma etapa.',
   ],
   questions: [
     {
@@ -32,3 +32,5 @@ export const method: Method = {
   ],
   benchNote: 'Modelo ilustrativo. As vazões são calculadas aqui, não vêm de um projeto real.',
 };
+
+export const questionsTitle = 'Antes de escolher a tecnologia';

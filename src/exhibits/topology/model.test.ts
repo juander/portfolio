@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { contentFor } from '../../content';
 
-import { TALL, WIDE, placeNodes, pointAlong, routeEdges } from './model';
+import {
+  TALL,
+  WIDE,
+  actionOf,
+  placeNodes,
+  pointAlong,
+  press,
+  routeEdges,
+  start,
+  toggle,
+  type Signup,
+} from './model';
 
 const { fitcoreTopology } = contentFor('pt');
 const ids = new Set(fitcoreTopology.nodes.map(({ id }) => id));
@@ -64,4 +75,47 @@ it('percorre o caminho do começo ao fim', () => {
   expect(pointAlong(path, 0)).toEqual({ x: 0, y: 0 });
   expect(pointAlong(path, 0.5)).toEqual({ x: 10, y: 10 });
   expect(pointAlong(path, 1)).toEqual({ x: 10, y: 30 });
+});
+
+describe('cadastro de um funcionário', () => {
+  const last = (frames: Signup[]) => frames.at(-1)!;
+  const down = (pattern: boolean) => last(press(start(pattern)));
+
+  it('começa com tudo no ar, e o primeiro passo é derrubar a Análise', () => {
+    expect(actionOf(start(false))).toBe('drop');
+    expect(down(false)).toMatchObject({ analyticsUp: false, record: 'none' });
+    expect(actionOf(down(false))).toBe('register');
+  });
+
+  it('na chamada direta, com a Análise fora, o cadastro falha depois de chamar um de cada vez', () => {
+    const frames = press(down(false));
+    expect(frames.map(({ finance, analytics }) => [finance, analytics])).toEqual([
+      ['calling', 'idle'],
+      ['got', 'calling'],
+      ['got', 'silent'],
+    ]);
+    expect(last(frames).record).toBe('failed');
+    expect(actionOf(last(frames))).toBe('register');
+  });
+
+  it('com o aviso publicado, salva antes de publicar e o cadastro termina com a cópia esperando', () => {
+    const frames = press(down(true));
+    expect(frames[0]).toMatchObject({ record: 'saved', finance: 'idle', analytics: 'idle' });
+    expect(frames[1]).toMatchObject({ finance: 'queued', analytics: 'queued' });
+    expect(last(frames)).toMatchObject({ record: 'saved', finance: 'got', analytics: 'queued' });
+    expect(actionOf(last(frames))).toBe('restore');
+  });
+
+  it('religada, a Análise recebe o que esperava na fila, e resta recomeçar', () => {
+    const frames = press(last(press(down(true))));
+    expect(frames[0]).toMatchObject({ analyticsUp: true, analytics: 'queued' });
+    expect(last(frames)).toMatchObject({ analytics: 'got', record: 'saved' });
+    expect(actionOf(last(frames))).toBe('restart');
+    expect(press(last(frames))).toEqual([start(false)]);
+  });
+
+  it('trocar de caminho limpa o cadastro e mantém a Análise como estava', () => {
+    const failed = last(press(down(false)));
+    expect(toggle(failed, true)).toEqual({ ...start(true), analyticsUp: false });
+  });
 });

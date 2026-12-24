@@ -1,108 +1,219 @@
 ---
+import '../hook.css';
 import { langOf } from '../../lib/lang';
-import { CLOUD, LOCAL, sample } from './model';
-import { describe, text } from './text';
+import { idle } from './model';
+import { text, view } from './text';
 
 const lang = langOf(Astro.currentLocale);
 const words = text[lang];
-const rows = [
-  { id: 'local', label: words.local, cells: LOCAL, busy: sample.local },
-  { id: 'cloud', label: words.cloud, cells: CLOUD, busy: sample.cloud },
-  { id: 'waiting', label: words.waiting, cells: 12, busy: sample.waiting },
-];
+const screen = view(null, false, idle, false, lang);
 ---
 
-<flow-overflow data-open="false">
-  <div class="scene" aria-hidden="true">
-    {rows.map(({ id, label, cells, busy }) => (
-      <div data-row={id}>
-        <p class="support">{label}</p>
-        <div class="cells">
-          {Array.from({ length: cells }, (_, index) => (
-            <i data-state={index < busy ? 'busy' : 'free'}></i>
-          ))}
-        </div>
+<flow-overflow data-cloud="up" data-damaged="false">
+  <p class="intro">{words.intro}</p>
+  <div class="places">
+    <div>
+      <p class="support">{words.local}</p>
+      <div class="slots" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
       </div>
-    ))}
+    </div>
+    <div>
+      <p class="support cloud">{screen.cloud}</p>
+      <div class="remote" aria-hidden="true"></div>
+    </div>
   </div>
-  <p class="caption tabular" aria-live="polite">
-    {describe(sample, lang)}
+  <p class="support list-title" id="overflow-list">
+    {words.list}
   </p>
+  <ol aria-labelledby="overflow-list">
+    {screen.requests.map(({ state, label }, index) => (
+      <li data-state={state}>
+        <i aria-hidden="true" />
+        <span class="sr-only">{words.request(index + 1)}: </span>
+        <span class="status support tabular">{label}</span>
+      </li>
+    ))}
+  </ol>
+  <p class="balance tabular">{screen.balance}</p>
   <label class="check" data-js>
     <input type="checkbox" />
-    {words.down}
+    {words.check}
   </label>
   <div class="actions" data-js>
-    <button type="button" data-send="peak">
-      {words.send.peak}
+    <button type="button" data-run="outage">
+      {words.run}
     </button>
-    <button type="button" data-send="calm">
-      {words.send.calm}
+    <button type="button" data-run="recovery" disabled>
+      {words.back}
     </button>
   </div>
+  <div aria-live="polite">
+    <p class="caption">{screen.verdict}</p>
+    <div class="hook-room">
+      <div>
+        <p class="hook" data-shown="false">
+          {words.hook}
+        </p>
+      </div>
+    </div>
+  </div>
 </flow-overflow>
+
+<script>
+  import './element';
+</script>
 
 <style>
   flow-overflow {
     display: block;
+    container-type: inline-size;
   }
 
-  .scene {
+  .places {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px var(--gutter);
+    gap: var(--gutter);
+    margin-top: 12px;
   }
 
-  [data-row='waiting'] {
-    grid-column: 1 / -1;
-  }
-
-  .cells {
+  .slots {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 4px;
     margin-top: 6px;
   }
 
-  [data-row='waiting'] .cells {
-    grid-template-columns: repeat(12, 1fr);
+  .slots i {
+    height: 48px;
+    background: var(--fg);
   }
 
-  i {
-    height: 72px;
+  .remote {
+    height: 48px;
+    margin-top: 6px;
+    border: 2px solid var(--fg);
+  }
+
+  /* Hachura é falha. Com o circuito aberto, a nuvem sai do caminho. */
+  flow-overflow[data-cloud='down'] .remote {
+    background: repeating-linear-gradient(135deg, var(--fg) 0 3px, transparent 3px 9px);
+  }
+
+  flow-overflow[data-cloud='open'] .remote {
+    border: 2px dashed var(--edge);
+  }
+
+  flow-overflow[data-cloud='half'] .remote {
+    border-style: dashed;
+  }
+
+  .list-title {
+    margin-top: 16px;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  li {
+    text-align: center;
+  }
+
+  li i {
+    display: block;
+    position: relative;
+    height: 48px;
     border: 1px solid var(--edge);
     transition: background-color var(--state) var(--ease-out);
   }
 
-  [data-row='waiting'] i {
-    height: 28px;
-  }
-
-  [data-state='busy'] {
-    border-color: var(--fg);
-    background: var(--fg);
-  }
-
-  [data-state='failed'] {
+  li[data-state='trying'] i {
     border: 2px solid var(--fg);
     background: repeating-linear-gradient(135deg, var(--fg) 0 3px, transparent 3px 9px);
   }
 
-  /* Circuito aberto: a nuvem sai do caminho. */
-  [data-open='true'] [data-row='cloud'] i {
-    border-style: dashed;
+  /* Voltou para a fila da máquina local: a marca é o pedido parado. */
+  li[data-state='failed'] i,
+  li[data-state='skipped'] i {
+    border: 2px solid var(--fg);
   }
 
-  .caption {
+  li[data-state='failed'] i::after,
+  li[data-state='skipped'] i::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 12px;
+    height: 12px;
+    translate: -50% -50%;
+    background: var(--fg);
+  }
+
+  li[data-state='testing'] i,
+  li[data-state='cloud'] i {
+    border-color: var(--fg);
+    background: var(--fg);
+  }
+
+  .balance {
     min-height: 3.1em;
-    margin-top: 16px;
+    margin-top: 12px;
     font-weight: 600;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px 12px;
     margin-top: 8px;
+  }
+
+  .caption {
+    min-height: calc(2lh + 28px);
+    margin-top: 16px;
+    padding: 12px;
+    border: 2px solid var(--line);
+    font-weight: 600;
+  }
+
+  flow-overflow[data-damaged='true'] .caption {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .hook {
+    visibility: hidden;
+    margin-top: 16px;
+    padding-left: 12px;
+    border-left: 4px solid var(--fg);
+    opacity: 0;
+    transition: opacity var(--shift) var(--ease-in-out);
+  }
+
+  .hook[data-shown='true'] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Na coluna estreita as frases quebram mais: a altura reservada acompanha. */
+  @container (max-width: 30rem) {
+    .caption {
+      min-height: calc(4lh + 28px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    i,
+    .remote {
+      forced-color-adjust: none;
+    }
   }
 </style>

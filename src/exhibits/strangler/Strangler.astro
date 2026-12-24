@@ -1,119 +1,273 @@
 ---
+import '../hook.css';
+import Pictogram from '../../components/Pictogram.astro';
 import { langOf } from '../../lib/lang';
-import { INITIAL, PARTS, homeOf } from './model';
-import { describe, text } from './text';
+import { idle } from './model';
+import { text, view } from './text';
 
 const lang = langOf(Astro.currentLocale);
 const words = text[lang];
+const screen = view(idle, false, { whole: null, parts: null }, lang);
 ---
 
-<flow-strangler>
-  <div class="scene" aria-hidden="true">
-    <div class="gate"></div>
-    {Array.from({ length: PARTS }, (_, part) => (
-      <div class="part" data-home={homeOf(part, INITIAL)} />
+<flow-strangler data-damaged="false" data-facade="false">
+  <p class="intro">{words.intro}</p>
+  <p class="support row-name">{words.people}</p>
+  <ol>
+    {screen.parts.map(({ state, label }) => (
+      <li data-state={state}>
+        <span class="sr-only">{label}</span>
+        <span class="person" aria-hidden="true">
+          <Pictogram name="person" />
+        </span>
+        <i class="old" aria-hidden="true" />
+        <i class="new" aria-hidden="true" />
+      </li>
     ))}
-    <canvas></canvas>
+  </ol>
+  <div class="rows support" aria-hidden="true">
+    <span class="gate">{words.facade}</span>
+    <span class="of-old">{words.old}</span>
+    <span class="of-new">{words.new}</span>
   </div>
-  <div class="names support muted" aria-hidden="true">
-    <span>{words.facade}</span>
-    <span>{words.legacy}</span>
-    <span>{words.services}</span>
-  </div>
-  <label class="slider" data-js>
-    {words.slider}
-    <input
-      type="range"
-      min="0"
-      max={PARTS}
-      step="1"
-      value={INITIAL}
-      aria-valuetext={describe(INITIAL, lang)}
-    />
+  <p class="support tally-title">{words.unserved}</p>
+  <dl class="tally">
+    <div>
+      <dt class="support">{words.whole}</dt>
+      <dd class="tabular" data-worst="whole">
+        {screen.whole}
+      </dd>
+    </div>
+    <div>
+      <dt class="support">{words.parts}</dt>
+      <dd class="tabular" data-worst="parts">
+        {screen.partial}
+      </dd>
+    </div>
+  </dl>
+  <label class="check" data-js>
+    <input type="checkbox" />
+    {words.check}
   </label>
-  <p class="caption">{describe(INITIAL, lang)}</p>
+  <div class="actions" data-js>
+    <button type="button">{screen.button}</button>
+  </div>
+  <div aria-live="polite">
+    <p class="caption">{screen.caption}</p>
+    <div class="hook-room">
+      <div>
+        <p class="hook" data-shown="false">
+          {words.hook}
+        </p>
+      </div>
+    </div>
+  </div>
 </flow-strangler>
+
+<script>
+  import './element';
+</script>
 
 <style>
   flow-strangler {
     display: block;
-    /* Posições em porcentagem da cena; o canvas usa as mesmas. */
-    --gate: 16%;
-    --legacy: 42%;
-    --new: 78%;
-    --part: 22%;
+    container-type: inline-size;
+    /* Alturas das faixas: a lista e os nomes ao lado usam as mesmas. */
+    --person: 36px;
+    --band: 22px;
+    --cell: 34px;
+    --space: 4px;
+    --label: 4.2rem;
   }
 
-  .scene {
+  .row-name {
+    margin-top: 12px;
+  }
+
+  ol {
     position: relative;
-    isolation: isolate;
     display: grid;
-    grid-template-rows: repeat(8, 1fr);
-    height: 288px;
-    overflow: clip;
-    background: var(--bg);
+    grid-template-columns: repeat(8, 1fr);
+    gap: var(--space);
+    margin-top: 4px;
+    margin-left: var(--label);
+  }
+
+  li {
+    display: grid;
+    grid-template-rows: var(--person) var(--band) var(--cell) var(--cell);
+    row-gap: var(--space);
+    justify-items: stretch;
+  }
+
+  .person {
+    display: grid;
+    place-items: center;
+    transition: background-color var(--state) var(--ease-out);
+  }
+
+  .person :global(svg) {
+    width: 100%;
+    max-width: 32px;
+    height: 32px;
+  }
+
+  /* A segunda faixa fica livre para a facade, desenhada por trás. */
+  i {
+    display: block;
+    border: 1px solid var(--edge);
+    transition: background-color var(--state) var(--ease-out);
+  }
+
+  .old {
+    grid-row: 3;
+  }
+
+  .new {
+    grid-row: 4;
+  }
+
+  li[data-state='old'] .old,
+  li[data-state='returned'] .old,
+  li[data-state='new'] .new {
+    border-color: var(--fg);
+    background: var(--fg);
+  }
+
+  /* Hachura é falha. */
+  li[data-state='broken'] .new {
+    border: 2px solid var(--fg);
+    background: repeating-linear-gradient(135deg, var(--fg) 0 3px, transparent 3px 9px);
+  }
+
+  /* Tracejado é desfeito. */
+  li[data-state='returned'] .new {
+    border: 2px dashed var(--fg);
+  }
+
+  /* Parado: a célula fica vazia, só o contorno grosso. */
+  li[data-state='stopped'] .new,
+  li[data-state='halted'] .old {
+    border: 2px solid var(--fg);
+  }
+
+  /* Inversão é travado: quem ficou sem atendimento. */
+  li[data-state='broken'] .person,
+  li[data-state='stopped'] .person,
+  li[data-state='halted'] .person {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* Os nomes das faixas e a facade ficam na mesma grade da lista, por cima dela. */
+  .rows {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--label) 1fr;
+    grid-template-rows: var(--person) var(--band) var(--cell) var(--cell);
+    row-gap: var(--space);
+    align-items: center;
+    margin-top: calc(-1 * (var(--person) + var(--band) + 2 * var(--cell) + 3 * var(--space)));
+    pointer-events: none;
   }
 
   .gate {
-    position: absolute;
-    inset: 0 auto 0 var(--gate);
-    width: 3%;
-    background: var(--fg);
-  }
-
-  .part {
-    width: var(--part);
-    margin-left: var(--legacy);
-    background: var(--fg);
-    transition: transform var(--shift) var(--ease-in-out);
-  }
-
-  /* (novo - legado) / largura da parte */
-  .part[data-home='novo'] {
-    transform: translateX(163.64%) scaleY(0.72);
-  }
-
-  canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
+    grid-area: 2 / 1 / 3 / -1;
     height: 100%;
-    mix-blend-mode: difference;
+    padding-left: 6px;
+    border: 1px dashed var(--line);
+    color: transparent;
+    line-height: calc(var(--band) - 2px);
+    transition:
+      background-color var(--shift) var(--ease-in-out),
+      border-color var(--shift) var(--ease-in-out);
   }
 
-  .names {
-    position: relative;
-    height: 1.5em;
+  flow-strangler[data-facade='true'] .gate {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .of-old {
+    grid-area: 3 / 1;
+  }
+
+  .of-new {
+    grid-area: 4 / 1;
+  }
+
+  .tally-title {
+    margin-top: 16px;
+  }
+
+  .tally {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gutter);
+    margin: 4px 0 0;
+  }
+
+  .tally div {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    border-top: 2px solid var(--fg);
+  }
+
+  dd {
+    margin: 0;
+    font: 700 1.75rem / 1.4 var(--display);
+  }
+
+  .check {
+    margin-top: 12px;
+  }
+
+  .actions {
     margin-top: 8px;
   }
 
-  .names span {
-    position: absolute;
-    left: var(--legacy);
+  .caption {
+    min-height: calc(3lh + 28px);
+    margin-top: 16px;
+    padding: 12px;
+    border: 2px solid var(--line);
+    font-weight: 600;
   }
 
-  .names span:first-child {
-    left: calc(var(--gate) - 8%);
+  flow-strangler[data-damaged='true'] .caption {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
   }
 
-  .names span:last-child {
-    left: auto;
-    right: 0;
+  .hook {
+    visibility: hidden;
+    margin-top: 16px;
+    padding-left: 12px;
+    border-left: 4px solid var(--fg);
+    opacity: 0;
+    transition: opacity var(--shift) var(--ease-in-out);
   }
 
-  @media (min-width: 75em) {
-    .names span:last-child {
-      right: auto;
-      left: var(--new);
+  .hook[data-shown='true'] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Na coluna estreita as frases quebram mais: a altura reservada acompanha. */
+  @container (max-width: 30rem) {
+    .caption {
+      min-height: calc(4lh + 28px);
     }
   }
 
-  .slider {
-    margin-top: 24px;
-  }
-
-  .caption {
-    margin-top: 4px;
-    font-weight: 600;
+  @media (forced-colors: active) {
+    i,
+    .person,
+    .gate {
+      forced-color-adjust: none;
+    }
   }
 </style>

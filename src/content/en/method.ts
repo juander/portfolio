@@ -8,9 +8,9 @@ export const intro: Intro = {
 
 export const method: Method = {
   title: 'Process comes before technology.',
+  lead: 'When something is slow, the first urge is to replace the tool. This line delivers less than it receives, and you have three tokens. Where do you spend them?',
   paragraphs: [
     'When something is slow, the first urge is to replace the tool. Often the problem is somewhere else: a misunderstood rule, a stage nobody measured, a constraint only the people running it know about.',
-    'Try it. This line delivers less than it receives, and you can only reinforce one stage.',
   ],
   questions: [
     {
@@ -32,3 +32,5 @@ export const method: Method = {
   ],
   benchNote: 'Illustrative model. The rates are calculated here and do not come from a real project.',
 };
+
+export const questionsTitle = 'Before choosing the technology';

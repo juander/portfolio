@@ -1,38 +1,69 @@
 import { Exhibit, find } from '../../lib/dom';
-import { ARRIVALS, advance, sample, type Arrival, type State } from './model';
-import { describe } from './text';
+import { motionAllowed, onMotionChange } from '../../lib/motion';
+import { reveal } from '../hook';
+import { idle, outage, recovery, type Frame } from './model';
+import { view, type Story } from './text';
+
+const FRAME_MS = 600;
 
 class FlowOverflow extends Exhibit {
-  private readonly down = find<HTMLInputElement>(this, '[type="checkbox"]');
-  private readonly caption = find<HTMLElement>(this, '.caption');
-  private readonly rows = {
-    local: [...this.querySelectorAll<HTMLElement>('[data-row="local"] i')],
-    cloud: [...this.querySelectorAll<HTMLElement>('[data-row="cloud"] i')],
-    waiting: [...this.querySelectorAll<HTMLElement>('[data-row="waiting"] i')],
-  };
-  private state = sample;
+  private readonly breaker = find<HTMLInputElement>(this, '[type="checkbox"]');
+  private readonly back = find<HTMLButtonElement>(this, '[data-run="recovery"]');
+  private readonly cloud = find<HTMLElement>(this, '.cloud');
+  private readonly requests = [...this.querySelectorAll('li')];
+  private readonly balance = find<HTMLElement>(this, '.balance');
+  private readonly verdict = find<HTMLElement>(this, '.caption');
+  private readonly hook = find<HTMLElement>(this, '.hook');
+  private story: Story | null = null;
+  private ahead: Frame[] = [];
+  private timer = 0;
 
   protected start(signal: AbortSignal): void {
-    this.querySelectorAll<HTMLButtonElement>('[data-send]').forEach((button) => {
-      button.addEventListener(
-        'click',
-        () => {
-          this.state = advance(this.state, ARRIVALS[button.dataset['send'] as Arrival], !this.down.checked);
-          this.show(this.state);
-        },
-        { signal },
-      );
-    });
+    find(this, '[data-run="outage"]').addEventListener(
+      'click',
+      () => this.play('outage', outage(this.breaker.checked)),
+      { signal },
+    );
+    this.back.addEventListener('click', () => this.play('recovery', recovery()), { signal });
+    const restart = () => this.play(null, [idle]);
+    this.breaker.addEventListener('change', restart, { signal });
+    // O navegador pode restaurar a caixa ao voltar para a página.
+    restart();
+    onMotionChange(() => {
+      const end = this.ahead.at(-1);
+      if (!motionAllowed() && end) this.step([end]);
+    }, signal);
+    signal.addEventListener('abort', () => clearTimeout(this.timer));
   }
 
-  private show({ local, cloud, failed, waiting, openFor }: State): void {
-    const fill = (cells: HTMLElement[], count: number, state: string) =>
-      cells.forEach((cell, index) => (cell.dataset['state'] = index < count ? state : 'free'));
-    fill(this.rows.local, local, 'busy');
-    fill(this.rows.waiting, waiting, 'busy');
-    fill(this.rows.cloud, cloud || failed, failed ? 'failed' : 'busy');
-    this.dataset['open'] = String(openFor > 0);
-    this.caption.textContent = describe(this.state, this.locale);
+  private play(story: Story | null, frames: Frame[]): void {
+    this.story = story;
+    this.step(motionAllowed() ? frames : frames.slice(-1));
+  }
+
+  private step([frame, ...rest]: Frame[]): void {
+    if (!frame) return;
+    clearTimeout(this.timer);
+    this.ahead = rest;
+    this.show(frame, rest.length === 0);
+    if (rest.length > 0) this.timer = window.setTimeout(() => this.step(rest), FRAME_MS);
+  }
+
+  private show(frame: Frame, done: boolean): void {
+    const screen = view(this.story, this.breaker.checked, frame, done, this.locale);
+    this.dataset['cloud'] = frame.cloud;
+    this.dataset['damaged'] = String(screen.damaged);
+    this.cloud.textContent = screen.cloud;
+    screen.requests.forEach(({ state, label }, index) => {
+      const item = this.requests[index];
+      if (!item) return;
+      item.dataset['state'] = state;
+      find(item, '.status').textContent = label;
+    });
+    this.balance.textContent = screen.balance;
+    if (this.verdict.textContent !== screen.verdict) this.verdict.textContent = screen.verdict;
+    this.back.disabled = !screen.canReturn;
+    reveal(this.hook, screen.hook);
   }
 }
 

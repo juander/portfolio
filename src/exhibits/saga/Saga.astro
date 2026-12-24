@@ -1,5 +1,6 @@
 ---
 import Pictogram from '../../components/Pictogram.astro';
+import '../hook.css';
 import { langOf } from '../../lib/lang';
 import { CREDITS, STEPS, runSaga } from './model';
 import { text, view } from './text';
@@ -8,6 +9,9 @@ const lang = langOf(Astro.currentLocale);
 const words = text[lang];
 const [initial = []] = runSaga(STEPS, null, false);
 const screen = view(initial, false, lang);
+/** A frase mais longa de cada lugar fica invisível atrás da atual: trocar de frase não move os controles. */
+const longest = (phrases: Record<string, string>) =>
+  Object.values(phrases).reduce((a, b) => (b.length > a.length ? b : a));
 const icons = ['credit', 'store', 'third', 'answer'] as const;
 ---
 
@@ -38,11 +42,17 @@ const icons = ['credit', 'store', 'third', 'answer'] as const;
   </div>
   <dl class="tabular">
     <dt>{words.fields.credits}</dt>
-    <dd data-field="credits">{screen.credits}</dd>
+    <dd data-field="credits">
+      <span>{screen.credits}</span>
+    </dd>
     <dt>{words.fields.order}</dt>
-    <dd data-field="order">{screen.order}</dd>
+    <dd data-field="order" data-longest={longest(words.order)}>
+      <span>{screen.order}</span>
+    </dd>
     <dt>{words.fields.summary}</dt>
-    <dd data-field="summary">{screen.summary}</dd>
+    <dd data-field="summary" data-longest={longest(words.summary)}>
+      <span>{screen.summary}</span>
+    </dd>
   </dl>
   <label class="check" data-js>
     <input type="checkbox" />
@@ -57,16 +67,27 @@ const icons = ['credit', 'store', 'third', 'answer'] as const;
     </button>
   </div>
   <div aria-live="polite">
-    <p class="caption">{screen.verdict}</p>
-    <p class="hook" data-shown="false">
-      {words.hook}
+    <p class="caption" data-longest={longest(words.verdicts)}>
+      <span>{screen.verdict}</span>
     </p>
+    <div class="hook-room">
+      <div>
+        <p class="hook" data-shown="false">
+          {words.hook}
+        </p>
+      </div>
+    </div>
   </div>
 </flow-saga>
+
+<script>
+  import './element';
+</script>
 
 <style>
   flow-saga {
     display: block;
+    container-type: inline-size;
     --gap: 4px;
   }
 
@@ -189,8 +210,10 @@ const icons = ['credit', 'store', 'third', 'answer'] as const;
   }
 
   /* Hachura é falha, sempre com o texto ao lado. */
+  /* O fio engrossa por dentro: a etapa que falha não cresce nem empurra o que vem abaixo. */
   li[data-state='failed'] {
-    border: 3px solid var(--fg);
+    border-color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--fg);
     background: var(--bg);
   }
 
@@ -232,8 +255,24 @@ const icons = ['credit', 'store', 'third', 'answer'] as const;
     margin-top: 8px;
   }
 
+  dd[data-longest],
   .caption {
-    min-height: 5.4em;
+    display: grid;
+    align-content: start;
+  }
+
+  dd > span,
+  .caption > span,
+  [data-longest]::before {
+    grid-area: 1 / 1;
+  }
+
+  [data-longest]::before {
+    content: attr(data-longest);
+    visibility: hidden;
+  }
+
+  .caption {
     margin-top: 16px;
     padding: 12px;
     border: 2px solid var(--line);
@@ -251,7 +290,6 @@ const icons = ['credit', 'store', 'third', 'answer'] as const;
     border-color: var(--fg);
   }
 
-  /* O lugar do gancho já está reservado: aparecer não empurra a página. */
   .hook {
     visibility: hidden;
     margin-top: 16px;
@@ -264,5 +302,38 @@ const icons = ['credit', 'store', 'third', 'answer'] as const;
   .hook[data-shown='true'] {
     visibility: visible;
     opacity: 1;
+  }
+
+  /*
+    Com largura de sobra, etapa e situação ficam na mesma linha e os três saldos lado a lado: o veredito
+    cabe na primeira tela do desktop.
+  */
+  @container (min-width: 30rem) {
+    .wallet {
+      margin-block: 12px;
+    }
+
+    li {
+      min-height: 48px;
+      padding-block: 4px;
+    }
+
+    li > span {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      column-gap: 16px;
+    }
+
+    dl {
+      grid-auto-flow: column;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: auto auto;
+      gap: 0 16px;
+      margin-top: 12px;
+      padding-top: 8px;
+    }
   }
 </style>

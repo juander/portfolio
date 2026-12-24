@@ -1,0 +1,36 @@
+---
+/** Moldura de uma página interna: cabeçalho, malha, conteúdo e o contato no fim. */
+import { contentFor } from '../content';
+import Mesh from '../exhibits/mesh/Mesh.astro';
+import Page from '../layouts/Page.astro';
+import Contact from './Contact.astro';
+import Header from './Header.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Item do menu a que a página pertence. */
+  current: string;
+  /** Tom principal da página, usado também no cabeçalho. */
+  tone?: 'paper' | 'gray' | 'ink';
+}
+
+const { ui } = contentFor(Astro.currentLocale);
+const { title, description, current, tone = 'paper' } = Astro.props;
+---
+
+<Page title={title} description={description} tone={tone}>
+  <Mesh />
+  <a class="skip" href="#conteudo">
+    {ui.skip}
+  </a>
+  <Header current={current} />
+  <main id="conteudo" tabindex="-1">
+    <slot />
+    <Contact compact />
+  </main>
+</Page>
+
+<script>
+  import '../scripts/main';
+</script>

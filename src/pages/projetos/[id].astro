@@ -1,0 +1,8 @@
+---
+import ProjectPage from '../../components/ProjectPage.astro';
+import { contentFor } from '../../content';
+
+export const getStaticPaths = () => contentFor('pt').projects.map(({ id }) => ({ params: { id } }));
+---
+
+<ProjectPage id={String(Astro.params.id)} />

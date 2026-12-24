@@ -19,5 +19,28 @@ export const warns = (verdict: Verdict): boolean => verdict !== 'fine' && verdic
 /** O alerta comum só existe quando alguém registra um erro. */
 export const errorAlert = (nights: readonly Night[]): boolean => nights.at(-1) === 'error';
 
-/** A última noite é o caso que o alerta comum não vê. */
-export const sample: readonly Night[] = ['ok', 'ok', 'partial', 'ok', 'ok', 'ok', 'missing'];
+/** Antes de o visitante mexer, uma semana em ordem. */
+export const start: readonly Night[] = Array.from({ length: VISIBLE }, () => 'ok');
+
+/** O que a equipe tem na manhã seguinte à última noite. */
+export type Morning = 'fine' | 'silent' | 'wait' | 'warned';
+
+export function morning(nights: readonly Night[], watching: boolean): Morning {
+  if (nights.at(-1) === 'ok') return 'fine';
+  if (!watching) return errorAlert(nights) ? 'warned' : 'silent';
+  return warns(watch(nights)) ? 'warned' : 'wait';
+}
+
+/**
+ * Noites com falha de que ninguém sabe. Um aviso zera a conta; a falha que o vigia esperou e não se
+ * repetiu era passageira, e também sai dela.
+ */
+export function unknown(nights: readonly Night[], watching: boolean): number {
+  let count = 0;
+  nights.forEach((_, index) => {
+    const result = morning(nights.slice(0, index + 1), watching);
+    if (result === 'silent' || result === 'wait') count++;
+    else if (result === 'warned' || watching) count = 0;
+  });
+  return count;
+}

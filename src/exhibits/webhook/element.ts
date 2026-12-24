@@ -2,6 +2,7 @@ import { Exhibit, find } from '../../lib/dom';
 import { motionAllowed, onMotionChange } from '../../lib/motion';
 import { emptyReceiver, run, type Kind, type Receiver } from './model';
 import { view } from './text';
+import { reveal } from '../hook';
 
 const FRAME_MS = 800;
 
@@ -64,7 +65,7 @@ class FlowWebhook extends Exhibit {
     this.balance.textContent = screen.balance;
     this.dataset['damaged'] = String(screen.damaged);
     if (this.verdict.textContent !== screen.verdict) this.verdict.textContent = screen.verdict;
-    this.hook.dataset['shown'] = String(screen.safe);
+    reveal(this.hook, screen.safe);
   }
 }
 

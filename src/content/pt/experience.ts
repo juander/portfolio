@@ -1,13 +1,14 @@
 import type { Experience, Tradeoff } from '../types';
 
 export const workIntro =
-  'Padrão de projeto entra quando resolve um problema que já existe: Strangler Fig para migrar sem parar, Saga para desfazer, Circuit Breaker para parar de insistir, Repository para isolar o banco. As demonstrações desta seção são modelos ilustrativos e não reproduzem os sistemas reais.';
+  'Padrão de projeto entra quando resolve um problema que já existe: Strangler Fig para migrar sem parar, Saga para desfazer, Circuit Breaker para parar de insistir, Repository para isolar o banco. Cada caso em destaque abre uma demonstração para testar a decisão; são modelos ilustrativos, que não reproduzem os sistemas reais.';
 
 export const experiences: Experience[] = [
   {
     role: 'Tech Lead',
     organization: 'Laboratório de software da UFPE',
     period: 'abril de 2026 até hoje',
+    brief: 'Lidero a concepção e o desenvolvimento de um gestor de trilhas de aprendizagem para o setor público, do backend ao Kubernetes.',
     summary:
       'Lidero a concepção técnica e o desenvolvimento de um gestor de trilhas de aprendizagem para uma instituição de ensino do setor público, com público de mais de 10 mil usuários. São três partes: backend modular em NestJS, frontend em React e plugin Moodle em PHP.',
     highlights: [
@@ -18,6 +19,8 @@ export const experiences: Experience[] = [
           'Quem recebe confere a assinatura, reconhece o que já processou e não repete o efeito.',
         ],
         exhibit: 'webhook',
+        teaser: 'A rede falha, o aviso repete e o crédito entra em dobro.',
+        cost: 'Guardar o que já foi processado e comparar os dois lados de tempos em tempos, porque a repetição é a regra e não a exceção.',
       },
       {
         title: 'A regra da instituição desenha o sistema',
@@ -51,6 +54,7 @@ export const experiences: Experience[] = [
     role: 'Engenheiro de software back-end',
     organization: 'Empresa de software',
     period: 'setembro de 2025 até hoje',
+    brief: 'Dou uma estrutura melhor a um sistema em PHP que está em produção e não pode parar.',
     summary:
       'Desenvolvo e mantenho um sistema em PHP que está em produção e não pode parar. O trabalho é dar a ele uma estrutura melhor sem interromper quem usa.',
     highlights: [
@@ -60,6 +64,8 @@ export const experiences: Experience[] = [
           'Uma reescrita completa concentra todo o risco em um dia. Em vez disso, migro as regiões mais sensíveis do monólito aos poucos, com o Strangler Fig Pattern: a parte nova assume o tráfego, a antiga sai de cena, e a produção segue no ar.',
         ],
         exhibit: 'strangler',
+        teaser: 'Reescrever tudo concentra o risco em um dia.',
+        cost: 'O antigo e o novo convivem por meses, e alguém precisa manter os dois.',
       },
       {
         title: 'IA que pode falhar sem derrubar o resto',
@@ -68,6 +74,8 @@ export const experiences: Experience[] = [
           'Assim o banco não fica preso numa transação aberta enquanto a IA responde, e ninguém paga por uma resposta que não veio.',
         ],
         exhibit: 'saga',
+        teaser: 'O provedor de IA cai no meio de um pedido já cobrado.',
+        cost: 'Escrever e testar o caminho de volta de cada etapa, e aceitar que por um instante o sistema fica pela metade.',
       },
       {
         title: 'O rápido não espera atrás do lento',
@@ -76,6 +84,8 @@ export const experiences: Experience[] = [
           'O processo que distribui o trabalho também passou a parar sem abandonar tarefa. Ao voltar, ele decide o que refazer e deixa de fora o que teria efeito duplicado. Em dezembro de 2026, as duas mudanças estão em revisão pela equipe.',
         ],
         exhibit: 'lanes',
+        teaser: 'Uma tarefa de segundos espera atrás de oito de meio minuto.',
+        cost: 'Vaga reservada pode ficar ociosa, e as tarefas pesadas terminam mais tarde.',
       },
       {
         title: 'Quando uma máquina não basta',
@@ -84,6 +94,8 @@ export const experiences: Experience[] = [
           'As vagas são file locks (flock), porque o kernel os solta quando o processo morre, até por SIGKILL. Nenhum fica preso e não há mais um serviço para operar. Em dezembro de 2026, está em revisão, desligado por padrão.',
         ],
         exhibit: 'overflow',
+        teaser: 'A máquina enche, a nuvem ajuda, e um dia a nuvem cai.',
+        cost: 'Mais um limite para calibrar: com o circuito aberto, o trabalho volta a disputar a máquina local.',
       },
       {
         title: 'Duas operações, uma ordem só',
@@ -92,6 +104,8 @@ export const experiences: Experience[] = [
           'Escrevi primeiro o teste que mostrava a inversão. A correção foi uma convenção: todo fluxo pega os locks na mesma ordem.',
         ],
         exhibit: 'locks',
+        teaser: 'Consumo e estorno se cruzam, e um fica esperando o outro para sempre.',
+        cost: 'Uma convenção que todo código novo precisa seguir. Ela não se defende sozinha: quem defende é o teste.',
       },
       {
         title: 'Escalar só o que precisa',
@@ -133,6 +147,7 @@ export const experiences: Experience[] = [
     role: 'Desenvolvedor back-end e Product Owner',
     organization: 'Parceria do CIn-UFPE com a Prefeitura do Recife',
     period: 'novembro de 2024 a abril de 2025',
+    brief: 'Desenvolvi com a equipe a API de um portal de transparência de ONGs e fui o Product Owner.',
     summary:
       'Desenvolvi, com a equipe, a API REST do CInbora Transparecer, portal de transparência de ONGs, em Node.js e TypeScript: autenticação JWT, validação de dados, arquivos no Amazon S3, testes com Jest, documentação em Swagger e CI no GitHub Actions. Como Product Owner, cuidei das sprints e das tarefas.',
     highlights: [],

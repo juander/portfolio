@@ -3,6 +3,7 @@ import Ai from './Ai.astro';
 import Contact from './Contact.astro';
 import Fundamentals from './Fundamentals.astro';
 import Header from './Header.astro';
+import Invite from './Invite.astro';
 import Mesh from '../exhibits/mesh/Mesh.astro';
 import Method from './Method.astro';
 import Projects from './Projects.astro';
@@ -21,7 +22,7 @@ const { site, ui } = contentFor(Astro.currentLocale);
     {ui.skip}
   </a>
   <Header />
-  <main id="conteudo" tabindex="-1">
+  <main id="conteudo" class="home" tabindex="-1">
     <section data-tone="paper" aria-label={ui.presentation}>
       <h1 class="sr-only">{site.name}</h1>
       <Curtain>
@@ -32,6 +33,7 @@ const { site, ui } = contentFor(Astro.currentLocale);
     <Work />
     <Ai />
     <Projects />
+    <Invite />
     <Fundamentals />
     <Contact />
   </main>
@@ -40,3 +42,10 @@ const { site, ui } = contentFor(Astro.currentLocale);
 <script>
   import '../scripts/main';
 </script>
+
+<style is:global>
+  /* A inicial é um índice: o respiro entre capítulos é menor que nas páginas de leitura. */
+  .home {
+    --section: clamp(64px, 6vw, 96px);
+  }
+</style>

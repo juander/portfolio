@@ -1,0 +1,117 @@
+---
+import { contentFor } from '../content';
+import Watch from '../exhibits/watch/Watch.astro';
+import { langOf } from '../lib/lang';
+import { caseRoute, home } from '../lib/routes';
+import SectionTitle from './SectionTitle.astro';
+import Shell from './Shell.astro';
+
+const { aiEvidence, aiIntro, pages, ui } = contentFor(Astro.currentLocale);
+const { heading, title, description } = pages.ai;
+---
+
+<Shell title={title} description={description} current="ia" tone="ink">
+  <div class="section" data-tone="ink">
+    <div class="page">
+      <p class="back support">
+        <a href={`${home[langOf(Astro.currentLocale)]}#ia`}>{ui.backToAi}</a>
+      </p>
+      <SectionTitle text={heading} level={1} />
+      <div class="grid">
+        <p class="intro section-intro">{aiIntro}</p>
+      </div>
+      {aiEvidence.map(({ level, title: name, paragraphs, exhibit, links, caseLink }) => (
+        <article class="grid">
+          <h2 class="subtitle">{name}</h2>
+          <div class="flow-text">
+            <p class="level">{level}</p>
+            {paragraphs.map((text) => {
+              const [before, after] = caseLink ? text.split(caseLink.text) : [text];
+              return caseLink && after !== undefined ? (
+                <p>
+                  {before}
+                  <a class="cited" href={caseRoute(caseLink.id)[langOf(Astro.currentLocale)]}>
+                    {caseLink.text}
+                  </a>
+                  {after}
+                </p>
+              ) : (
+                <p>{text}</p>
+              );
+            })}
+            {exhibit === 'watch' && (
+              <div class="exhibit">
+                <Watch />
+              </div>
+            )}
+            {links?.map(({ label, href }) => (
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                {label}
+                <span class="sr-only"> ({ui.newTab})</span>
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Shell>
+
+<style>
+  .section {
+    padding-top: clamp(16px, 2vw, 32px);
+  }
+
+  .back {
+    margin-bottom: clamp(24px, 4vw, 56px);
+  }
+
+  .back a {
+    font-weight: 600;
+  }
+
+  article {
+    row-gap: 12px;
+    padding-block: 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .level {
+    font-weight: 600;
+  }
+
+  .exhibit {
+    margin-top: 32px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  /* No meio da frase o link segue a linha do texto; o alvo de toque cresce sem abrir a entrelinha. */
+  a.cited {
+    display: inline;
+    padding-block: 13px;
+  }
+
+  @media (min-width: 56.25em) {
+    .intro {
+      grid-column: 1 / 9;
+    }
+
+    article {
+      padding-block: 40px;
+    }
+
+    h2 {
+      grid-column: 1 / 6;
+    }
+
+    .flow-text {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

@@ -1,159 +1,36 @@
 ---
 import { contentFor } from '../content';
-import Topology from '../exhibits/topology/Topology.astro';
-import ProjectBody from './ProjectBody.astro';
+import { langOf } from '../lib/lang';
+import { projectRoute } from '../lib/routes';
+import NameList from './NameList.astro';
 import SectionTitle from './SectionTitle.astro';
 
-const { fitcoreTopology, nav, projects, ui } = contentFor(Astro.currentLocale);
+const { nav, projects } = contentFor(Astro.currentLocale);
+const lang = langOf(Astro.currentLocale);
 const title = nav.find(({ id }) => id === 'projetos')?.label ?? '';
-const [featured, ...others] = projects;
-
-/** Largura do nome aberto: a maior que ainda cabe na coluna, que mede cerca de 11,3 vezes o corpo. */
-const openWidth = (name: string) => `${Math.min(100, Math.round(11.3 / (name.length * 0.0063)))}%`;
 ---
 
 <section class="section" id="projetos" data-tone="gray">
   <div class="page">
     <SectionTitle text={title} />
-
-    {featured && (
-      <article>
-        <header>
-          <h3 class="name">{featured.name}</h3>
-          <p class="lead">{featured.summary}</p>
-          <p class="support muted">
-            {featured.kind}, {featured.period}.
-          </p>
-        </header>
-        <Topology topology={fitcoreTopology} />
-        <ProjectBody project={featured} />
-      </article>
-    )}
-
-    <div class="others">
-      {others.map((project) => (
-        <details id={project.id} style={{ '--open': openWidth(project.name) }}>
-          <summary>
-            <h3 class="name">{project.name}</h3>
-            <span class="about">
-              <span>{project.summary}</span>
-              <span class="support muted">
-                {project.kind}, {project.period}.
-              </span>
-              <span class="toggle support">
-                <span class="when-closed">{ui.openProject}</span>
-                <span class="when-open">{ui.closeProject}</span>
-              </span>
-            </span>
-          </summary>
-          <div class="content">
-            <ProjectBody project={project} />
-          </div>
-        </details>
-      ))}
+    <div class="list">
+      <NameList
+        heading="h3"
+        size="large"
+        items={projects.map(({ id, name, summary }) => ({
+          name,
+          href: projectRoute(id)[lang],
+          line: summary,
+          id,
+          transition: `projeto-${id}`,
+        }))}
+      />
     </div>
   </div>
 </section>
 
 <style>
-  article {
-    display: grid;
-    gap: clamp(48px, 5vw, 80px);
-    margin-top: clamp(64px, 8vw, 120px);
-  }
-
-  .name {
-    font: 800 clamp(2rem, 5vw, 4.5rem) / 1 var(--display);
-  }
-
-  .lead {
-    margin-top: 16px;
-    font-size: var(--size-lead);
-    line-height: 1.3;
-  }
-
-  .lead + p {
-    margin-top: 8px;
-  }
-
-  .others {
-    margin-top: clamp(80px, 9vw, 136px);
-  }
-
-  details {
-    border-top: 1px solid #a0a0a0;
-  }
-
-  details:last-child {
-    border-bottom: 1px solid #a0a0a0;
-  }
-
-  summary {
-    display: grid;
-    gap: 12px;
-    padding-block: 24px;
-    list-style: none;
-    cursor: pointer;
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  /* Largura é atenção: o nome abre dentro de uma caixa que não muda de altura. */
-  summary .name {
-    font-size: clamp(1.75rem, 4.4vw, 4rem);
-    font-stretch: 50%;
-    contain: layout;
-    transition: font-stretch var(--state) var(--ease-out);
-  }
-
-  summary:hover .name,
-  summary:focus-visible .name,
-  details[open] .name {
-    font-stretch: var(--open);
-  }
-
-  .about {
-    display: grid;
-    align-content: center;
-    gap: 4px;
-  }
-
-  .toggle {
-    margin-top: 4px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .when-open,
-  details[open] .when-closed {
-    display: none;
-  }
-
-  details[open] .when-open {
-    display: inline;
-  }
-
-  .content {
-    padding-block: 16px 64px;
-  }
-
-  @media (min-width: 56.25em) {
-    summary {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: var(--gutter);
-      align-items: center;
-    }
-
-    summary .name {
-      grid-column: 1 / 8;
-      white-space: nowrap;
-    }
-
-    .about {
-      grid-column: 8 / -1;
-    }
+  .list {
+    margin-top: 48px;
   }
 </style>

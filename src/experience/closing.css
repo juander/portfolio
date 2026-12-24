@@ -1,0 +1,996 @@
+/* Encerramento da Sala de guerra: 19h58, 20h e relatório. Só preto, branco e neutros puros. */
+
+flow-night[data-at='door'] .purse {
+  visibility: visible;
+}
+
+flow-night[data-at='report'] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+flow-night[data-at='report'] .tunnel {
+  opacity: 0.14;
+}
+
+/* 1. 19h58 (`door`) */
+
+flow-night .door-stop {
+  display: grid;
+  align-content: center;
+  padding-block: clamp(16px, 3vw, 40px) clamp(32px, 5vw, 64px);
+}
+
+flow-night .door-stop[hidden],
+flow-night .opening-stop[hidden],
+flow-night .report-stop[hidden] {
+  display: none;
+}
+
+flow-night .door-layout {
+  display: grid;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+
+flow-night .door-lead {
+  display: grid;
+  gap: 18px;
+  max-width: 56ch;
+}
+
+flow-night .door-situation {
+  font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.25rem);
+  line-height: 1.5;
+}
+
+flow-night .door-pressure {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+
+flow-night .door-pressure > div {
+  display: grid;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+flow-night .door-pressure > div[data-alert] {
+  padding: 10px 12px;
+  border-top-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+flow-night .door-pressure dt {
+  color: var(--muted);
+  font-size: var(--size-support);
+}
+
+flow-night .door-pressure > div[data-alert] dt {
+  color: var(--bg);
+}
+
+flow-night .door-pressure dd {
+  font: 750 clamp(1.25rem, 1rem + 0.8vw, 1.75rem) / 1.15 var(--display);
+  font-stretch: 86%;
+  font-variant-numeric: tabular-nums;
+}
+
+flow-night .door-choose {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+flow-night .door-options {
+  display: grid;
+  gap: 12px;
+}
+
+flow-night .door-option {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  background: var(--bg);
+  color: var(--fg);
+  text-align: left;
+  transition:
+    background-color var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out),
+    border-color var(--fast) var(--ease-out);
+}
+
+flow-night .door-option:hover:not([aria-disabled='true']) {
+  border-color: var(--fg);
+}
+
+flow-night .door-option[aria-pressed='true'] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+flow-night .door-option[aria-disabled='true'] {
+  border-style: dashed;
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+flow-night .door-figure {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid currentColor;
+}
+
+flow-night .door-figure svg {
+  width: 26px;
+  height: 26px;
+}
+
+flow-night .door-option-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+flow-night .door-option-body strong {
+  font: 750 1.125rem / 1.2 var(--display);
+  font-stretch: 88%;
+}
+
+flow-night .door-promise {
+  font-size: var(--size-support);
+  line-height: 1.4;
+}
+
+flow-night .door-meta {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+flow-night .door-option[aria-pressed='true'] .door-meta {
+  color: var(--bg);
+}
+
+flow-night .door-status {
+  min-height: 1.5em;
+  font-size: var(--size-support);
+}
+
+flow-night .door-actions {
+  display: grid;
+  gap: 10px;
+}
+
+flow-night .door-actions .act[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Celular: as três opções e "Abrir as vendas" na primeira tela. */
+@media (max-width: 47.99em) {
+  flow-night .door-stop {
+    align-content: start;
+    padding-block: 8px 16px;
+  }
+
+  flow-night .door-layout {
+    gap: 12px;
+  }
+
+  flow-night .door-lead {
+    gap: 8px;
+  }
+
+  flow-night .door-situation {
+    line-height: 1.35;
+  }
+
+  flow-night .door-pressure {
+    gap: 12px;
+    margin-top: 0;
+  }
+
+  flow-night .door-pressure > div {
+    gap: 0;
+    padding-top: 6px;
+  }
+
+  flow-night .door-pressure > div[data-alert] {
+    padding: 6px 10px;
+  }
+
+  flow-night .door-choose,
+  flow-night .door-options,
+  flow-night .door-actions {
+    gap: 6px;
+  }
+
+  flow-night .door-option {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 10px;
+  }
+
+  flow-night .door-figure {
+    width: 32px;
+    height: 32px;
+  }
+
+  flow-night .door-figure svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  flow-night .door-option-body {
+    gap: 1px;
+  }
+
+  flow-night .door-promise {
+    line-height: 1.3;
+  }
+
+  flow-night .door-meta {
+    margin-top: 0;
+  }
+
+  flow-night .door-status {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 56em) {
+  flow-night .door-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+  }
+}
+
+/* 2. 20h (`opening`) */
+
+flow-night .opening-stop {
+  display: grid;
+  grid-template-rows: auto minmax(300px, 1fr) auto auto;
+  gap: 14px;
+  padding-bottom: 24px;
+}
+
+flow-night .opening-head {
+  display: grid;
+  gap: 14px;
+  align-items: end;
+}
+
+flow-night .opening-hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+flow-night .opening-hud > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+flow-night .opening-hud > div[data-alert] {
+  padding: 8px 10px;
+  border-top-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+flow-night .opening-hud dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+flow-night .opening-hud > div[data-alert] dt {
+  color: var(--bg);
+}
+
+flow-night .opening-hud dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+flow-night .opening-hud strong {
+  font: 700 clamp(1.1875rem, 1rem + 0.6vw, 1.5rem) / 1.15 var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+flow-night .opening-hud small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+flow-night .sold-track {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 4px;
+  background: var(--line);
+}
+
+flow-night .sold-fill {
+  display: block;
+  width: calc(var(--sold, 0) * 100%);
+  height: 100%;
+  background: var(--fg);
+  transition: width 260ms var(--ease-out);
+}
+
+flow-night .opening-skip-wrap {
+  display: flex;
+  justify-content: flex-start;
+}
+
+flow-night .opening-board {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  contain: layout;
+}
+
+flow-night .opening-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+  transition: transform 640ms var(--ease-in-out);
+}
+
+flow-night .opening-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+flow-night .opening-board[data-spotlight] .node[data-focus='dim'] {
+  opacity: 0.48;
+}
+
+flow-night .opening-board[data-spotlight] .node[data-node='crowd'] {
+  opacity: 0.88;
+}
+
+flow-night .opening-board[data-spotlight] .node[data-focus='related'] {
+  opacity: 0.82;
+}
+
+flow-night .opening-board[data-spotlight] .node[data-focus='target'] {
+  opacity: 1;
+  z-index: 3;
+}
+
+/* Os três finais das 20h com presença e ritmo visual distintos. */
+flow-night .opening-stop[data-ended='held'] .opening-board {
+  border-block: 2px solid var(--fg);
+}
+
+flow-night .opening-stop[data-ended='held'] .opening-foot {
+  padding-left: 14px;
+  border-left: 3px solid var(--fg);
+}
+
+flow-night .opening-stop[data-ended='degraded'] .opening-board {
+  border-block: 2px dashed var(--fg);
+}
+
+flow-night .opening-stop[data-ended='degraded'] .opening-foot {
+  padding-left: 14px;
+  border-left: 3px dashed var(--fg);
+}
+
+flow-night .opening-stop[data-ended='fell'] .opening-board {
+  border-block: 3px solid var(--fg);
+}
+
+flow-night .opening-stop[data-ended='fell'] .opening-foot {
+  padding: 12px 16px;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+flow-night .opening-stop[data-ended='fell'] .opening-foot .act {
+  border-color: var(--bg);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+flow-night .opening-board .node[data-focus='target'] .faces > span {
+  border-width: 2px;
+  border-color: var(--fg);
+}
+
+flow-night .opening-board .node[data-failed] .faces > span {
+  background: repeating-linear-gradient(-45deg, var(--fg) 0 4px, var(--bg) 4px 10px);
+  color: var(--bg);
+}
+
+flow-night .opening-board .faces > span[data-dead] {
+  opacity: 0.28;
+  border-style: dashed;
+}
+
+flow-night .opening-board .tag b,
+flow-night .opening-board [data-metric] {
+  display: block;
+}
+
+flow-night .closing-callout {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  padding: 10px 12px;
+  border: 2px solid var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: var(--size-support);
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+flow-night .closing-callout[data-short] {
+  padding: 2px 6px;
+  border-width: 1px;
+  line-height: 1.2;
+}
+
+flow-night .closing-callout[data-short] span {
+  display: none;
+}
+
+flow-night .closing-callout[data-short] b {
+  font-size: 0.8125rem;
+}
+
+flow-night .closing-leader {
+  position: absolute;
+  z-index: 4;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--fg);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+flow-night .closing-leader[hidden] {
+  display: none;
+}
+
+flow-night .closing-callout[data-severity='fail'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+flow-night .closing-callout b {
+  font: 750 1rem / 1.2 var(--display);
+  font-stretch: 88%;
+}
+
+flow-night .opening-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-height: 56px;
+}
+
+flow-night .opening-caption {
+  max-width: 62ch;
+  font-size: var(--size-body);
+  line-height: 1.45;
+}
+
+flow-night .opening-still {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+flow-night .still-list {
+  display: grid;
+  gap: 8px;
+}
+
+flow-night .still-list li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 4px 16px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--size-support);
+  line-height: 1.4;
+}
+
+flow-night .still-list li[data-severity='fail'] {
+  padding-inline: 10px;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+flow-night .still-list .s-time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+flow-night .still-list .s-nums {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+flow-night .still-list li[data-severity='fail'] .s-nums {
+  color: var(--bg);
+}
+
+@media (min-width: 56em) {
+  flow-night .opening-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 24px;
+  }
+
+  flow-night .opening-skip-wrap {
+    justify-content: flex-end;
+  }
+}
+
+/* 3. Relatório da noite (`report`) — editorial, fio, espaço e tipografia, sem cartão. */
+
+flow-night .report-stop {
+  padding-block: clamp(28px, 4.5vw, 64px) clamp(56px, 8vw, 108px);
+}
+
+flow-night .report-inner {
+  display: grid;
+  gap: clamp(36px, 5vw, 68px);
+  width: 100%;
+}
+
+flow-night .report-shared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  padding-block: 16px;
+  border-block: 1px solid var(--fg);
+  background: transparent;
+}
+
+flow-night .report-shared p {
+  max-width: 52ch;
+  font-size: var(--size-body);
+  line-height: 1.45;
+}
+
+flow-night .report-hero {
+  display: grid;
+  gap: clamp(24px, 3.5vw, 48px);
+  align-items: end;
+  padding-bottom: clamp(24px, 3.5vw, 44px);
+  border-bottom: 1px solid var(--line);
+}
+
+flow-night .report-hero-text {
+  display: grid;
+  gap: 20px;
+}
+
+flow-night .report-verdict {
+  font: 850 clamp(3.25rem, 8.8vw, 7.25rem) / 0.9 var(--display);
+  font-stretch: 76%;
+  letter-spacing: -0.02em;
+}
+
+flow-night .report-stop[data-outcome='fell'] .report-verdict {
+  display: inline-block;
+  justify-self: start;
+  padding: 10px 20px 6px;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+flow-night .report-stop[data-outcome='degraded'] .report-hero {
+  border-bottom-width: 3px;
+  border-bottom-style: dashed;
+}
+
+flow-night .report-lead {
+  max-width: 52ch;
+  font-size: clamp(1.1875rem, 1rem + 0.65vw, 1.5rem);
+  line-height: 1.4;
+}
+
+flow-night .report-gave-way {
+  display: grid;
+  gap: 6px;
+  max-width: 58ch;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--fg);
+  background: transparent;
+}
+
+flow-night .report-gave-way strong {
+  font: 750 var(--size-support) / 1.2 var(--display);
+  font-stretch: 90%;
+}
+
+flow-night .report-map {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+flow-night .report-map figcaption {
+  color: var(--muted);
+  font-size: var(--size-support);
+}
+
+flow-night .report-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+flow-night .report-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 24px 32px;
+}
+
+flow-night .report-summary > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+flow-night .report-summary > div[data-alert] {
+  border-top: 3px solid var(--fg);
+  background: transparent;
+  color: var(--fg);
+}
+
+flow-night .report-summary dt {
+  color: var(--muted);
+  font-size: var(--size-support);
+}
+
+flow-night .report-summary > div[data-alert] dt {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+flow-night .report-summary dd {
+  display: grid;
+  gap: 4px;
+}
+
+flow-night .report-summary strong {
+  font: 750 clamp(1.375rem, 1.05rem + 0.85vw, 2rem) / 1.1 var(--display);
+  font-stretch: 84%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+flow-night .report-summary small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+flow-night .report-columns {
+  display: grid;
+  gap: clamp(36px, 5vw, 64px);
+  align-items: start;
+}
+
+flow-night .report-main,
+flow-night .report-side {
+  display: grid;
+  gap: clamp(32px, 4.5vw, 56px);
+  min-width: 0;
+}
+
+@media (min-width: 64em) {
+  flow-night .report-hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+  flow-night .report-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  flow-night .report-columns {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+}
+
+flow-night .report-details {
+  border-block: 1px solid var(--line);
+}
+
+flow-night .report-details summary {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding-block: 12px;
+  font: 700 1.0625rem / 1.3 var(--display);
+  font-stretch: 90%;
+  cursor: pointer;
+}
+
+flow-night .report-details-body {
+  display: grid;
+  gap: 24px;
+  padding-bottom: 24px;
+}
+
+flow-night .report-extra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 14px 24px;
+}
+
+flow-night .report-extra > div {
+  display: grid;
+  gap: 2px;
+}
+
+flow-night .report-extra dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+flow-night .report-extra dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+flow-night .report-door-note {
+  display: grid;
+  gap: 8px;
+  max-width: 62ch;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: var(--size-support);
+  line-height: 1.5;
+}
+
+flow-night .report-door-note h3,
+flow-night .report-arch h3 {
+  font: 750 1.0625rem / 1.25 var(--display);
+  font-stretch: 88%;
+}
+
+flow-night .report-arch {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+flow-night .report-choices {
+  display: grid;
+  gap: 8px;
+}
+
+flow-night .report-choices li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 12px;
+  font-size: var(--size-support);
+  line-height: 1.45;
+}
+
+flow-night .report-block {
+  display: grid;
+  gap: 18px;
+}
+
+flow-night .report-block h2 {
+  font: 750 clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem) / 1.15 var(--display);
+  font-stretch: 86%;
+}
+
+flow-night .r-time {
+  font: 750 1rem / 1.4 var(--display);
+  font-stretch: 84%;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+flow-night .report-chain {
+  display: grid;
+}
+
+flow-night .report-chain li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 8px 18px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+  line-height: 1.5;
+}
+
+flow-night .report-chain p {
+  max-width: 60ch;
+}
+
+flow-night .report-what-if {
+  display: grid;
+}
+
+flow-night .report-what-if li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* A busca do par termina logo depois de a tela abrir: o lugar da frase já está reservado. */
+flow-night .report-what-if li[data-pair] {
+  align-content: flex-start;
+  min-height: 9rem;
+}
+
+flow-night .report-what-if p {
+  max-width: 54ch;
+  line-height: 1.5;
+}
+
+flow-night .r-link-btn {
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--size-support);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  min-height: 44px;
+}
+
+flow-night .r-link-btn:hover {
+  text-decoration-thickness: 3px;
+}
+
+flow-night .report-primary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+flow-night .report-back-wrap {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+flow-night .report-back-rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+flow-night .r-room-btn {
+  min-width: 72px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--edge);
+  background: var(--bg);
+  color: var(--fg);
+  font: 700 var(--size-support) / 1 var(--display);
+  font-stretch: 86%;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--fast) var(--ease-out),
+    color var(--fast) var(--ease-out);
+}
+
+flow-night .r-room-btn:hover {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+flow-night .report-related {
+  display: grid;
+}
+
+flow-night .report-related li {
+  border-top: 1px solid var(--line);
+}
+
+flow-night .report-related a {
+  display: grid;
+  gap: 4px;
+  padding-block: 14px;
+  text-decoration: none;
+}
+
+flow-night .report-related strong {
+  font: 750 clamp(1.125rem, 1rem + 0.4vw, 1.375rem) / 1.2 var(--display);
+  font-stretch: 88%;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+flow-night .report-related a:hover strong {
+  text-decoration-thickness: 3px;
+}
+
+flow-night .report-related span {
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: var(--size-support);
+  line-height: 1.45;
+}
+
+flow-night .report-notice {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 36em) {
+  flow-night .report-what-if li[data-pair] {
+    min-height: 15rem;
+  }
+
+  flow-night .door-pressure {
+    grid-template-columns: 1fr;
+  }
+
+  flow-night .opening-hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  flow-night .opening-hud .hud-sold {
+    grid-column: 1 / -1;
+  }
+
+  flow-night .report-chain li,
+  flow-night .report-choices li,
+  flow-night .still-list li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  flow-night .still-list .s-nums {
+    grid-column: 1;
+  }
+}

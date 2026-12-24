@@ -1,0 +1,161 @@
+---
+import { contentFor } from '../content';
+import { langOf } from '../lib/lang';
+import { caseRoute, home } from '../lib/routes';
+import { enumerate } from '../lib/text';
+import NameList from './NameList.astro';
+import SectionTitle from './SectionTitle.astro';
+import Shell from './Shell.astro';
+
+const { experiences, pages, ui, workIntro } = contentFor(Astro.currentLocale);
+const lang = langOf(Astro.currentLocale);
+const { heading, title, description } = pages.work;
+---
+
+<Shell title={title} description={description} current="trabalho">
+  <div class="section" data-tone="paper">
+    <div class="page">
+      <p class="back support">
+        <a href={`${home[lang]}#trabalho`}>{ui.backHome}</a>
+      </p>
+      <SectionTitle text={heading} level={1} />
+      <p class="section-intro">{workIntro}</p>
+      {experiences.map(({ role, organization, period, summary, highlights, technologies }) => (
+        <article>
+          <header class="grid">
+            <h2>
+              {role.split(' ').map((word) => (
+                <>
+                  <span class:list={{ whole: word.includes('-') }}>{word}</span>{' '}
+                </>
+              ))}
+            </h2>
+            <p class="where support">
+              {organization}
+              <br />
+              <span class="muted">{period}</span>
+            </p>
+            <p class="summary">{summary}</p>
+          </header>
+
+          {highlights.some(({ exhibit }) => exhibit) && (
+            <div class="cases">
+              <NameList
+                heading="h3"
+                items={highlights.flatMap(({ exhibit, title: name, teaser }) =>
+                  exhibit
+                    ? [
+                        {
+                          name,
+                          href: caseRoute(exhibit)[lang],
+                          ...(teaser && { line: teaser }),
+                          transition: `caso-${exhibit}`,
+                        },
+                      ]
+                    : [],
+                )}
+              />
+            </div>
+          )}
+
+          <div class="told">
+            {highlights
+              .filter(({ exhibit }) => !exhibit)
+              .map(({ title: name, paragraphs }) => (
+                <div class="flow-text">
+                  <h3 class="subtitle">{name}</h3>
+                  {paragraphs.map((text) => (
+                    <p>{text}</p>
+                  ))}
+                </div>
+              ))}
+          </div>
+
+          <p class="tools support muted">{enumerate(technologies, lang)}.</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</Shell>
+
+<style>
+  .section {
+    padding-top: clamp(16px, 2vw, 32px);
+  }
+
+  .back {
+    margin-bottom: clamp(24px, 4vw, 56px);
+  }
+
+  .back a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  article {
+    margin-top: clamp(72px, 9vw, 136px);
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  h2 {
+    font: 800 clamp(1.875rem, 3.6vw, 3.25rem) / 1.08 var(--display);
+    text-wrap: balance;
+  }
+
+  /* “back-end” não pode quebrar no hífen. */
+  .whole {
+    white-space: nowrap;
+  }
+
+  .where {
+    margin-top: 12px;
+  }
+
+  .summary {
+    margin-top: 24px;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.45;
+  }
+
+  .cases {
+    margin-top: clamp(48px, 5vw, 72px);
+  }
+
+  .told {
+    display: grid;
+    gap: 56px calc(2 * var(--gutter));
+    margin-top: clamp(56px, 6vw, 88px);
+  }
+
+  .told:empty {
+    display: none;
+  }
+
+  .tools {
+    margin-top: 40px;
+  }
+
+  @media (min-width: 45em) {
+    .told {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 56.25em) {
+    h2 {
+      grid-column: 1 / 9;
+    }
+
+    .where {
+      grid-column: 9 / -1;
+      margin-top: 4px;
+    }
+
+    .summary {
+      grid-column: 1 / 9;
+    }
+  }
+</style>

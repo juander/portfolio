@@ -1,6 +1,7 @@
 # Portfólio de Juan Paes
 
-Site estático de uma página, em Astro e TypeScript. A ideia que organiza tudo: processos vêm antes da
+Site estático em Astro e TypeScript, em português e inglês: uma página inicial curta, uma página por caso e por
+projeto, e a Sala de guerra, um caso interativo de system design. A ideia que organiza tudo: processos vêm antes da
 tecnologia. Largura é capacidade, densidade de marcas é fila e inversão é onde o fluxo travou.
 
 Sem framework de interface, sem biblioteca de animação e sem dependência em produção além das duas fontes
@@ -26,6 +27,7 @@ npm run og         # refaz public/og.png e public/og-en.png a partir da abertura
 | `src/content/`    | Todo o texto, em `pt/` e `en/`, com a mesma forma (`types.ts`). Mudou um idioma, mude o outro.                                                                                |
 | `src/components/` | Seções da página                                                                                                                                                              |
 | `src/exhibits/`   | Demonstrações. Em cada uma, `model.ts` é a regra pura e testada, `text.ts` tem as frases nos dois idiomas, `element.ts` só desenha e o `.astro` traz o estado inicial no HTML |
+| `src/experience/` | A Sala de guerra. `rules.ts`, `engine.ts` e `model.ts` são o motor puro, testado em todas as combinações; premissas em [`docs/sala-de-guerra.md`](docs/sala-de-guerra.md)     |
 | `src/lib/`        | Fluxo de marcas, controle de movimento e utilitários                                                                                                                          |
 | `tests/`          | Testes de ponta a ponta e de acessibilidade                                                                                                                                   |
 | `public/_headers` | CSP, cabeçalhos de segurança e cache do Cloudflare Pages                                                                                                                      |

@@ -1,5 +1,6 @@
 ---
 import Pictogram from '../../components/Pictogram.astro';
+import '../hook.css';
 import { langOf } from '../../lib/lang';
 import { begin, cellOf } from './model';
 import { describe, text } from './text';
@@ -53,11 +54,19 @@ const icons = ['person', 'credit'] as const;
   </div>
   <div aria-live="polite">
     <p class="caption">{describe(initial, lang)}</p>
-    <p class="hook" data-shown="false">
-      {words.hook}
-    </p>
+    <div class="hook-room">
+      <div>
+        <p class="hook" data-shown="false">
+          {words.hook}
+        </p>
+      </div>
+    </div>
   </div>
 </flow-locks>
+
+<script>
+  import './element';
+</script>
 
 <style>
   flow-locks {
@@ -140,10 +149,8 @@ const icons = ['person', 'credit'] as const;
     color: var(--bg);
   }
 
-  /* O lugar do gancho já está reservado: aparecer não empurra a página. */
   .hook {
     visibility: hidden;
-    min-height: 1lh;
     margin-top: 16px;
     padding-left: 12px;
     border-left: 4px solid var(--fg);
@@ -160,10 +167,6 @@ const icons = ['person', 'credit'] as const;
   @container (max-width: 30rem) {
     .caption {
       min-height: calc(4lh + 28px);
-    }
-
-    .hook {
-      min-height: 2lh;
     }
   }
 </style>

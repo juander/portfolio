@@ -1,0 +1,8 @@
+---
+import CasePage from '../../components/CasePage.astro';
+import { contentFor, type ExhibitId } from '../../content';
+
+export const getStaticPaths = () => contentFor('pt').cases.map(({ id }) => ({ params: { id } }));
+---
+
+<CasePage id={Astro.params.id as ExhibitId} />

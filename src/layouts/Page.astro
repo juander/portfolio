@@ -2,21 +2,27 @@
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import '../styles/transitions.css';
 import anybody from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
 import { contentFor } from '../content';
-import { langOf, languages } from '../lib/lang';
+import { langOf, languages, type Lang } from '../lib/lang';
+import { routeOf } from '../lib/routes';
 
 interface Props {
   title?: string;
+  description?: string;
   /** Página que não deve aparecer em buscadores. */
   hidden?: boolean;
+  /** Tom inicial da página, herdado pelo cabeçalho e pelo atalho de teclado. */
+  tone?: 'paper' | 'gray' | 'ink';
 }
 
 const { site } = contentFor(Astro.currentLocale);
 const language = languages[langOf(Astro.currentLocale)];
-const { title = site.title, hidden = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const { title = site.title, description = site.description, hidden = false, tone = 'paper' } = Astro.props;
+const route = routeOf(Astro.url.pathname);
+const canonical = new URL(route[langOf(Astro.currentLocale)], Astro.site);
 const image = new URL(language.image, Astro.site);
 const person = {
   '@context': 'https://schema.org',
@@ -34,16 +40,24 @@ const person = {
 <html lang={language.tag}>
   <head>
     <meta charset="utf-8" />
+    {/*
+      Adesão à troca de página. Fica no HTML porque, numa folha externa, o Chrome às vezes decide antes de
+      aplicá-la e a página pula. A CSP libera este texto exato por hash: mudou aqui, mude em public/_headers.
+    */}
+    <style
+      is:inline
+      set:html="@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={site.description} />
+    <meta name="description" content={description} />
     {hidden ? (
       <meta name="robots" content="noindex" />
     ) : (
       <>
         <link rel="canonical" href={canonical} />
-        {Object.values(languages).map(({ tag, path }) => (
-          <link rel="alternate" hreflang={tag} href={new URL(path, Astro.site)} />
+        {(Object.keys(languages) as Lang[]).map((lang) => (
+          <link rel="alternate" hreflang={languages[lang].tag} href={new URL(route[lang], Astro.site)} />
         ))}
       </>
     )}
@@ -54,7 +68,7 @@ const person = {
     <meta property="og:locale" content={language.ogLocale} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={site.description} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
@@ -62,11 +76,14 @@ const person = {
     <meta property="og:image:alt" content={site.title} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script is:inline src="/inicio.js" />
+    {/* A troca de página espera o conteúdo existir, para o nome ter onde pousar. */}
+    <link rel="expect" href="#conteudo" blocking="render" />
     <noscript>
       <link rel="stylesheet" href="/no-js.css" />
     </noscript>
   </head>
-  <body>
+  <body data-tone={tone}>
     <slot />
   </body>
 </html>

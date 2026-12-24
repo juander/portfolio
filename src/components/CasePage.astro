@@ -1,0 +1,141 @@
+---
+import { contentFor, type ExhibitId } from '../content';
+import Lanes from '../exhibits/lanes/Lanes.astro';
+import Locks from '../exhibits/locks/Locks.astro';
+import Overflow from '../exhibits/overflow/Overflow.astro';
+import Saga from '../exhibits/saga/Saga.astro';
+import Strangler from '../exhibits/strangler/Strangler.astro';
+import Webhook from '../exhibits/webhook/Webhook.astro';
+import { langOf } from '../lib/lang';
+import { caseRoute, home, pageRoutes } from '../lib/routes';
+import DetailHead from './DetailHead.astro';
+import NextPage from './NextPage.astro';
+import Shell from './Shell.astro';
+
+interface Props {
+  id: ExhibitId;
+}
+
+const exhibits: Record<ExhibitId, typeof Saga> = {
+  saga: Saga,
+  strangler: Strangler,
+  webhook: Webhook,
+  lanes: Lanes,
+  overflow: Overflow,
+  locks: Locks,
+};
+const { cases, pages, site, ui } = contentFor(Astro.currentLocale);
+const lang = langOf(Astro.currentLocale);
+const index = cases.findIndex(({ id }) => id === Astro.props.id);
+const current = cases[index];
+if (!current) throw new Error(`Caso desconhecido: ${Astro.props.id}`);
+const { id, title, teaser, paragraphs, cost, role, organization } = current;
+const previous = cases[index - 1];
+const next = cases[index + 1];
+const Exhibit = exhibits[id];
+const backLink = previous && {
+  label: ui.previousCase,
+  name: previous.title,
+  href: caseRoute(previous.id)[lang],
+};
+---
+
+<Shell title={`${title}, ${site.name}`} description={teaser} current="trabalho">
+  <article data-tone="paper" class="detail">
+    <div class="page">
+      <DetailHead
+        back={ui.backToWork}
+        href={`${home[lang]}#caso-${id}`}
+        position={ui.position(index + 1, cases.length)}
+        name={title}
+        transition={`caso-${id}`}
+      />
+      <div class="layout">
+        <p class="teaser">{teaser}</p>
+        <div class="exhibit">
+          <Exhibit />
+        </div>
+        <div class="story flow-text">
+          <p class="support muted">
+            {role}, {organization}.
+          </p>
+          {paragraphs.map((text) => (
+            <p>{text}</p>
+          ))}
+          <div class="cost">
+            <h2>{ui.cost}</h2>
+            <p>{cost}</p>
+          </div>
+          <p class="support muted">{ui.illustrative}</p>
+        </div>
+      </div>
+    </div>
+  </article>
+  {/* Depois do último caso vem a prova prática: a noite em que essas decisões se cruzam. */}
+  {next ? (
+    <NextPage
+      label={ui.nextCase}
+      name={next.title}
+      href={caseRoute(next.id)[lang]}
+      line={next.teaser}
+      transition={`caso-${next.id}`}
+      {...(backLink && { previous: backLink })}
+    />
+  ) : (
+    <NextPage
+      name={pages.night.heading}
+      href={pageRoutes.night[lang]}
+      line={pages.night.description}
+      {...(backLink && { previous: backLink })}
+    />
+  )}
+</Shell>
+
+<style>
+  .detail {
+    padding-bottom: clamp(72px, 9vw, 136px);
+  }
+
+  .layout {
+    display: grid;
+    gap: 40px var(--gutter);
+    margin-top: 28px;
+  }
+
+  .teaser {
+    font-size: var(--size-lead);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .cost {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  h2 {
+    margin-bottom: 8px;
+    font: 700 1.25rem / 1.3 var(--display);
+  }
+
+  @media (min-width: 56.25em) {
+    .layout {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      /* A primeira linha tem a altura do resumo; o texto vem logo abaixo, ao lado da demonstração. */
+      grid-template-rows: auto 1fr;
+      row-gap: 32px;
+      margin-top: 24px;
+    }
+
+    .teaser,
+    .story {
+      grid-column: 1 / 6;
+    }
+
+    .exhibit {
+      grid-column: 7 / -1;
+      grid-row: 1 / 3;
+    }
+  }
+</style>

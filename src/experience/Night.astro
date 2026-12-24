@@ -1,0 +1,398 @@
+---
+/**
+ * Sala de guerra. O HTML traz a entrada, uma sala vazia que serve às seis paradas e, sem JavaScript, a
+ * noite inteira por escrito. O texto da sala chega por `room.ts`; as figuras e os blocos, por <template>.
+ */
+import MotionToggle from '../components/MotionToggle.astro';
+import Pictogram, { type Figure } from '../components/Pictogram.astro';
+import { frames, marks } from '../components/tunnel';
+import { contentFor } from '../content';
+import Page from '../layouts/Page.astro';
+import { langOf, languages } from '../lib/lang';
+import { home, pageRoutes } from '../lib/routes';
+import './night.css';
+import Closing from './Closing.astro';
+import { rooms, type Choices } from './model';
+import { page } from './page';
+import { figureOf } from './scene';
+import { clock, describe, timeOf } from './text';
+import { text } from './texts';
+
+const { pages, ui: site } = contentFor(Astro.currentLocale);
+const lang = langOf(Astro.currentLocale);
+const other = lang === 'pt' ? 'en' : 'pt';
+const words = text[lang];
+const { labels, opening, ui } = words;
+const own = page[lang];
+const { heading, title, description } = pages.night;
+
+const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
+/** O mesmo primeiro quadro do canvas: a boca do convite cresce até ele. */
+const still = { frames: frames(0), marks: marks(0, 150) };
+const figures = [...new Set(Object.values(figureOf))] as Figure[];
+const times = [
+  ...rooms.map(({ id }) => ({ id, time: timeOf(id, lang) })),
+  { id: 'opening', time: clock(0, lang) },
+  { id: 'report', time: lang === 'pt' ? 'Relatório' : 'Report' },
+];
+/** Uma noite comum, para descrever as salas por escrito. */
+const usual: Choices = {
+  machine: ['replicas'],
+  database: [],
+  payment: ['queue'],
+  charge: ['key'],
+  network: ['refuse'],
+};
+const plain = (id: string) => usual[id as keyof Choices];
+const readings = ['mean', 'p99', 'errors'] as const;
+---
+
+<Page title={title} description={description} tone="ink">
+  <a class="skip" href="#conteudo">
+    {site.skip}
+  </a>
+  <flow-night data-tone="ink" data-at="entrance">
+    <div class="tunnel" aria-hidden="true" style="view-transition-name: tunel">
+      <svg width="100%" height="100%" focusable="false">
+        {still.frames.map((frame) => (
+          <rect
+            class="frame"
+            x={percent(frame.left)}
+            y={percent(frame.top)}
+            width={percent(frame.width)}
+            height={percent(frame.height)}
+            stroke-opacity={frame.alpha.toFixed(2)}
+          />
+        ))}
+        {still.marks.map(({ x, y, size, alpha }) => (
+          <svg x={percent(x)} y={percent(y)} overflow="visible">
+            <rect
+              x={(-size / 2).toFixed(1)}
+              y={(-size / 2).toFixed(1)}
+              width={size.toFixed(1)}
+              height={size.toFixed(1)}
+              fill-opacity={alpha.toFixed(2)}
+            />
+          </svg>
+        ))}
+      </svg>
+      <canvas class="walls" />
+    </div>
+
+    <header>
+      <nav aria-label={own.night} data-js>
+        <ol>
+          {times.map(({ id, time }) => (
+            <li data-place={id}>
+              <span>{time}</span>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <dl class="purse" data-js>
+        <div>
+          <dt>{labels.money}</dt>
+          <dd data-money />
+        </div>
+        <div>
+          <dt>{labels.hours}</dt>
+          <dd data-hours />
+        </div>
+      </dl>
+      <button type="button" class="again" data-again data-js>
+        {own.restart.button}
+      </button>
+      <div class="controls">
+        <a
+          class="language"
+          href={pageRoutes.night[other]}
+          lang={languages[other].tag}
+          hreflang={languages[other].tag}
+        >
+          {languages[other].name}
+        </a>
+        <button type="button" data-sound data-on="false" data-js>
+          <i aria-hidden="true" />
+          <span>{ui.sound.on}</span>
+          <b aria-hidden="true">{own.sound}</b>
+        </button>
+        <MotionToggle />
+        <a href={`${home[lang]}#noite`}>{own.leave}</a>
+      </div>
+    </header>
+
+    <dialog class="ask" aria-labelledby="recomecar-titulo" data-ask>
+      <h2 id="recomecar-titulo">{own.restart.title}</h2>
+      <p>{own.restart.body}</p>
+      <p class="doors">
+        <button type="button" autofocus data-ask-keep>
+          {own.restart.keep}
+        </button>
+        <button type="button" data-ask-wipe>
+          {own.restart.wipe}
+        </button>
+      </p>
+    </dialog>
+
+    <main id="conteudo" tabindex="-1">
+      <section class="stop plated" data-stop="entrance" aria-labelledby="noite-titulo">
+        <div class="plate">
+          <h1 id="noite-titulo" tabindex="-1">
+            {heading}
+          </h1>
+          {opening.lines.map((line) => (
+            <p>{line}</p>
+          ))}
+          <p class="muted support">{opening.rules}</p>
+          <p class="doors" data-js>
+            <button type="button" data-enter="sound">
+              {opening.withSound}
+            </button>
+            <button type="button" data-enter="silent">
+              {opening.silent}
+            </button>
+          </p>
+          <p class="muted support">{opening.notice}</p>
+        </div>
+      </section>
+
+      <section
+        class="stop room"
+        data-stop="room"
+        data-step="look"
+        aria-labelledby="sala-titulo"
+        hidden
+        data-js
+      >
+        <div class="voice">
+          <h1 id="sala-titulo" data-title tabindex="-1">
+            <span class="hour" data-hour /> <span data-name />
+          </h1>
+          <div class="said">
+            <div class="told">
+              <div class="story">
+                <p data-situation />
+                <p class="origin" data-origin hidden />
+              </div>
+              <p class="message">
+                <b>{words.sender}</b>
+                <q data-message />
+              </p>
+            </div>
+            <div class="results" data-results role="region" aria-label={own.results} tabindex="-1" />
+          </div>
+          <dl class="readings">
+            {readings.map((id) => (
+              <div data-reading={id}>
+                <dt>{labels[id]}</dt>
+                <dd>
+                  <span data-value />
+                  <small data-was />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p class="readings-note" data-readings-note hidden />
+          <dl class="ledger" data-ledger hidden>
+            {(['a', 'b', 'c'] as const).map((slot) => (
+              <div data-ledger-item={slot}>
+                <dt data-label />
+                <dd>
+                  <span data-value />
+                  <small data-was />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div class="scenery">
+          {/* Os chamados das 18h: no celular e no tablet, faixa própria acima do desenho. */}
+          <div class="tickets" data-tickets hidden>
+            <div class="ticket" data-ticket="twice">
+              <span class="ticket-glyphs" aria-hidden="true">
+                <Pictogram name="person" />
+                <span class="glyph" data-charge="1">
+                  <Pictogram name="credit" />
+                </span>
+                <span class="glyph" data-charge="2">
+                  <Pictogram name="credit" />
+                </span>
+              </span>
+              <span class="ticket-text" data-ticket-twice />
+            </div>
+            <div class="ticket" data-ticket="late">
+              <span class="ticket-glyphs" aria-hidden="true">
+                <Pictogram name="person" />
+                <span class="glyph" data-late-charge>
+                  <Pictogram name="credit" />
+                </span>
+                <span class="glyph" data-late-seat>
+                  <Pictogram name="ticket" />
+                </span>
+              </span>
+              <span class="ticket-text" data-ticket-late />
+            </div>
+          </div>
+          <div class="board" role="group" aria-label={own.board}>
+            <canvas aria-hidden="true" />
+            <ul class="nodes" />
+            <span class="lost-tag" data-lost-tag aria-hidden="true" hidden>
+              {ui.lost.tag}
+            </span>
+            <div class="callout" data-callout aria-hidden="true" hidden>
+              <b data-callout-head />
+              <span data-callout-body />
+            </div>
+            <div class="openings" />
+          </div>
+        </div>
+
+        <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-live-region />
+
+        <div class="dock">
+          <div class="panel look">
+            <p class="lead" data-misleading />
+            <button type="button" class="act" data-build>
+              {ui.look}
+            </button>
+          </div>
+          <div class="panel build">
+            <p class="hint" data-hint />
+            <ul class="tray" aria-label={own.tray} />
+            <button type="button" class="act quiet" data-test>
+              {labels.test}
+            </button>
+          </div>
+          <div class="panel test">
+            <p class="lead" data-event />
+            <button type="button" class="act quiet" data-skip>
+              {ui.skip}
+            </button>
+          </div>
+          <div class="panel result">
+            <div class="outcome">
+              <div class="notes" />
+            </div>
+            <p class="doors">
+              <button type="button" class="act" data-next>
+                {labels.next}
+              </button>
+              <button type="button" class="act quiet" data-redo>
+                {labels.redo}
+              </button>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <Closing />
+
+      <noscript>
+        <div class="page written">
+          <h2 class="subtitle">{own.still.title}</h2>
+          <p>{own.still.intro}</p>
+          {rooms.map(({ id, pieces }, index) => {
+            const known = Object.fromEntries(rooms.slice(0, index).map((room) => [room.id, plain(room.id)]));
+            const { title: name, situation, message } = describe(id, known, words);
+            const context = { has: () => false, expired: { reads: '1.000', errors: null } };
+            return (
+              <section>
+                <h3 class="subtitle">
+                  {timeOf(id, lang)}: {name}
+                </h3>
+                <p>{situation}</p>
+                <p class="muted">
+                  {words.sender}: “{message}”
+                </p>
+                <dl>
+                  {pieces.map((piece) => {
+                    const note = words.pieces[piece];
+                    return (
+                      <div>
+                        <dt>
+                          {note.name}
+                          <small>{note.concept}</small>
+                        </dt>
+                        <dd>
+                          {labels.gain}: {typeof note.gain === 'string' ? note.gain : note.gain(context)}
+                        </dd>
+                        <dd>
+                          {labels.cost}: {note.cost(context)}
+                        </dd>
+                        <dd>
+                          {labels.best}: {note.best}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </section>
+            );
+          })}
+        </div>
+      </noscript>
+    </main>
+
+    <template data-stamp="node">
+      <li class="node">
+        <span class="faces" aria-hidden="true"></span>
+        <p class="tag">
+          <b data-name></b>
+          <span data-metric></span>
+        </p>
+      </li>
+    </template>
+    <template data-stamp="piece">
+      <li>
+        <button type="button" class="piece">
+          <span class="figure" aria-hidden="true"></span>
+          <b data-name></b>
+          <span class="promise" data-promise></span>
+          <span class="price">
+            <span data-price></span>{' '}
+            <u data-take hidden>
+              {ui.take}
+            </u>
+          </span>
+          <span class="piece-note" data-note hidden></span>
+        </button>
+      </li>
+    </template>
+    <template data-stamp="note">
+      <article class="note">
+        <header class="note-head">
+          <h2 data-name></h2>
+          <p class="note-concept late">
+            <span class="note-label">{labels.name}:</span> <strong class="concept" data-concept></strong>
+          </p>
+        </header>
+        <dl class="note-facts" data-facts>
+          <div data-fact="gain">
+            <dt>{labels.gain}</dt>
+            <dd data-gain></dd>
+          </div>
+          <div data-fact="cost">
+            <dt>{labels.cost}</dt>
+            <dd data-cost></dd>
+          </div>
+        </dl>
+        <div class="note-extra" data-extra>
+          <button type="button" class="note-more" aria-expanded="false" data-more>
+            {labels.best}
+          </button>
+          <p class="note-best" data-best hidden></p>
+        </div>
+      </article>
+    </template>
+    {figures.map((name) => (
+      <template data-figure={name}>
+        <Pictogram name={name} />
+      </template>
+    ))}
+  </flow-night>
+</Page>
+
+<script>
+  import '../components/motion-toggle';
+</script>

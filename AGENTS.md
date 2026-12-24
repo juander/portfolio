@@ -4,7 +4,8 @@ Instruções para agentes de código neste repositório. Para pessoas, comece pe
 
 ## O projeto
 
-Portfólio de uma página, estático, em Astro e TypeScript estrito, em português (`/`) e inglês (`/en/`). Sem
+Portfólio estático em Astro e TypeScript estrito, em português (`/`) e inglês (`/en/`): inicial curta, uma página
+por caso e por projeto e a Sala de guerra (caso interativo de system design). Sem
 framework de interface, sem biblioteca de animação, sem backend e sem dependência em produção além das duas
 fontes. A ideia que organiza o site: processos vêm antes da tecnologia.
 
@@ -25,15 +26,19 @@ npm run format   # Prettier
 
 ## Onde fica cada coisa
 
-| Caminho                     | O que tem                                                                     |
-| --------------------------- | ----------------------------------------------------------------------------- |
-| `src/content/{pt,en}/`      | Todo o texto, com a forma definida em `types.ts`                              |
-| `src/components/`           | Seções da página e `Pictogram.astro`                                          |
-| `src/exhibits/<nome>/`      | `model.ts` puro, `model.test.ts`, `text.ts` (PT e EN), `element.ts`, `.astro` |
-| `src/scripts/navigation.ts` | Menu que volta ao subir, salto longo suavizado, seção atual e idioma          |
-| `src/exhibits/mesh/`        | Marcas do fundo que se afastam do ponteiro                                    |
-| `src/exhibits/curtain/`     | Cortina da abertura, que revela um `juan.astro` montado do conteúdo           |
-| `docs/direcao-de-arte.md`   | Visual, movimento, voz e o que é proibido. Leia antes de mexer na interface   |
+| Caminho                     | O que tem                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| `src/content/{pt,en}/`      | Todo o texto, com a forma definida em `types.ts`                                   |
+| `src/components/`           | Seções da página e `Pictogram.astro`                                               |
+| `src/exhibits/<nome>/`      | `model.ts` puro, `model.test.ts`, `text.ts` (PT e EN), `element.ts`, `.astro`      |
+| `src/scripts/navigation.ts` | Menu que volta ao subir, salto longo suavizado, seção atual e idioma               |
+| `src/exhibits/mesh/`        | Marcas do fundo que se afastam do ponteiro                                         |
+| `src/exhibits/curtain/`     | Cortina da abertura, que revela um `juan.astro` montado do conteúdo                |
+| `src/experience/`           | Sala de guerra: motor puro (`rules`, `engine`, `model`), salas, encerramento e som |
+| `src/lib/routes.ts`         | Endereço de cada página nos dois idiomas                                           |
+| `public/inicio.js`          | Movimento pausado e troca de página, antes da primeira pintura                     |
+| `docs/sala-de-guerra.md`    | Premissas e números da Sala de guerra                                              |
+| `docs/direcao-de-arte.md`   | Visual, movimento, voz e o que é proibido. Leia antes de mexer na interface        |
 
 ## Regras de conteúdo
 
@@ -76,8 +81,15 @@ npm run format   # Prettier
   cor de uma vez.
 - O cabeçalho é `sticky`: `scroll-margin-top` só nos controles dentro de `main`, e a âncora do topo é um
   elemento à parte.
+- A regra `@view-transition` fica no HTML (`layouts/Page.astro`), não no CSS: em folha externa o Chrome às vezes a
+  ignora e a página pula. O texto dela é liberado por hash em `public/_headers`; mudou um, mude o outro.
 - `public/_headers` define uma CSP sem `unsafe-inline` em `script-src`; o preview local não a lê.
-- JavaScript total abaixo de 30 KB comprimido.
+- JavaScript abaixo de 30 KB comprimido no carregamento de cada página. O resto da Sala de guerra vem por `import()`.
+- Sala de guerra: evento que traz explicação (`waits` em `play.ts`) e a queda das 20h só passam com o clique em
+  “Entendi, continuar”. Nada explicado some sozinho.
+- Sala de guerra: número escrito à mão em texto vira mentira quando o motor muda. Todo valor sai de `model.ts`, e
+  `truth.test.ts` varre todas as noites.
+- `vitest --root /` varre o disco inteiro: rode sempre na raiz do projeto.
 
 ## Git e publicação
 

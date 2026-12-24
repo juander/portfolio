@@ -1,100 +1,167 @@
 ---
+import '../hook.css';
 import { langOf } from '../../lib/lang';
-import { HORIZON, MAX_RESERVED, SLOTS, schedule } from './model';
-import { describe, text } from './text';
+import { HORIZON, MAX_RESERVED, QUEUE, SLOTS, YOURS } from './model';
+import { text, view } from './text';
 
 const lang = langOf(Astro.currentLocale);
 const words = text[lang];
-const initial = describe(0, lang);
+const screen = view(0, null, {}, lang);
+const kindOf = (index: number) => (index === YOURS ? 'yours' : QUEUE[index]);
 ---
 
-<flow-lanes style={{ '--horizon': HORIZON }}>
+<flow-lanes data-damaged="false" style={{ '--horizon': HORIZON }}>
+  <p class="intro">{words.intro}</p>
+  <p class="support">{words.queue}</p>
+  <div class="queue" aria-hidden="true">
+    {QUEUE.map((_, index) => (
+      <i data-kind={kindOf(index)} />
+    ))}
+    <span class="support">{words.you}</span>
+  </div>
+  <p class="legend support muted">
+    <span>
+      <i data-kind="heavy" aria-hidden="true" />
+      {words.heavy}
+    </span>
+    <span>
+      <i data-kind="short" aria-hidden="true" />
+      {words.short}
+    </span>
+  </p>
   <div class="scene" aria-hidden="true">
     {Array.from({ length: SLOTS }, () => (
-      <div class="slot" data-reserved="false" />
+      <div class="slot support muted" data-reserved="false">
+        <span>{words.only}</span>
+      </div>
     ))}
-    {schedule(0).map(({ kind, slot, start, end }) => (
-      <div
-        class="task"
-        data-kind={kind}
-        style={{ '--slot': slot, '--start': start, '--length': end - start }}
-      />
+    {screen.tasks.map((_, index) => (
+      <div class="task" data-kind={kindOf(index)} data-started="false" />
     ))}
+    <span class="you support" data-started="false">
+      {words.you}
+    </span>
   </div>
   <p class="axis support muted tabular" aria-hidden="true">
     <span>0 s</span>
     <span>{HORIZON} s</span>
   </p>
-  <p class="legend support muted" aria-hidden="true">
-    <span>
-      <i data-kind="heavy"></i>
-      {words.heavy}
-    </span>
-    <span>
-      <i data-kind="short"></i>
-      {words.short}
-    </span>
-    <span>
-      <i class="reserved"></i>
-      {words.reserved}
-    </span>
-  </p>
-  <label class="slider" data-js>
-    {words.slider}
-    <input type="range" min="0" max={MAX_RESERVED} step="1" value="0" aria-valuetext={initial} />
+  <table class="tabular">
+    <caption class="sr-only">{words.table}</caption>
+    <thead class="support">
+      <tr>
+        <td />
+        <th scope="col">{words.single}</th>
+        <th scope="col" class="split-title">
+          {screen.splitTitle}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {words.rows.map((row, index) => (
+        <tr>
+          <th scope="row" class="support">
+            {row}
+          </th>
+          <td data-column="single">{screen.single[index]}</td>
+          <td data-column="split">{screen.split[index]}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <label class="check" data-js>
+    <input type="checkbox" />
+    {words.check}
   </label>
-  <p class="caption tabular">{initial}</p>
+  <div class="actions" data-js>
+    <button type="button" data-run>
+      {words.run}
+    </button>
+  </div>
+  <div aria-live="polite">
+    <p class="caption">{screen.verdict}</p>
+  </div>
+  <div class="hook-room" data-js>
+    <div>
+      <div class="extra" data-shown="false">
+        <label class="slider">
+          {words.slider}
+          <input type="range" min="0" max={MAX_RESERVED} step="1" value="0" />
+        </label>
+      </div>
+    </div>
+  </div>
+  <div aria-live="polite">
+    <div class="hook-room">
+      <div>
+        <p class="hook" data-shown="false">
+          {words.hook}
+        </p>
+      </div>
+    </div>
+  </div>
 </flow-lanes>
+
+<script>
+  import './element';
+</script>
 
 <style>
   flow-lanes {
     display: block;
-    --row: 48px;
-    --gap: 6px;
-  }
-
-  .scene {
-    position: relative;
-    display: grid;
-    gap: var(--gap);
     container-type: inline-size;
+    --row: 30px;
+    --gap: 4px;
   }
 
-  .slot {
-    height: var(--row);
-    background: var(--surface);
+  .intro {
+    margin-bottom: 12px;
   }
 
-  .slot[data-reserved='true'],
-  .reserved {
-    background: repeating-linear-gradient(135deg, var(--edge) 0 2px, transparent 2px 6px);
+  .queue {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
   }
 
-  /* Uma unidade da cena é um segundo. O recuo de 1px separa tarefas vizinhas. */
-  .task {
-    --second: calc(100cqw / var(--horizon));
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: calc(var(--length) * var(--second) - 1px);
-    height: var(--row);
-    transform: translate(calc(var(--start) * var(--second)), calc(var(--slot) * (var(--row) + var(--gap))));
-    transition: transform var(--shift) var(--ease-in-out);
+  i {
+    display: inline-block;
+    flex: none;
+    width: 18px;
+    height: 18px;
   }
 
   [data-kind='heavy'] {
     background: var(--fg);
   }
 
-  [data-kind='short'] {
+  [data-kind='short'],
+  [data-kind='yours'] {
     border: 2px solid var(--fg);
     background: var(--bg);
   }
 
-  .axis {
-    display: flex;
-    justify-content: space-between;
-    max-width: none;
-    margin-top: 6px;
+  /* A sua tarefa leva um anel em volta. */
+  [data-kind='yours'] {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  /* Em 320px os doze lugares encolhem em vez de sobrar para o lado. */
+  .queue i {
+    flex: 0 1 18px;
+    min-width: 0;
+  }
+
+  .queue i[data-kind='yours'] {
+    margin: 0 4px;
+  }
+
+  /* Saiu da fila: fica só o lugar. */
+  .queue i[data-gone='true'] {
+    border: 1px solid var(--line);
+    background: transparent;
   }
 
   .legend {
@@ -104,21 +171,168 @@ const initial = describe(0, lang);
     margin-top: 8px;
   }
 
-  i {
-    display: inline-block;
+  .legend i {
     width: 14px;
     height: 14px;
     margin-right: 8px;
     vertical-align: -2px;
   }
 
-  .slider {
-    margin-top: 16px;
+  .scene {
+    position: relative;
+    display: grid;
+    gap: var(--gap);
+    margin-top: 12px;
+    container-type: inline-size;
+  }
+
+  .slot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: var(--row);
+    padding-right: 8px;
+    border: 2px solid var(--surface);
+    background: var(--surface);
+    line-height: 1;
+  }
+
+  .slot span {
+    visibility: hidden;
+  }
+
+  /* Vaga guardada: contornada e com o nome de quem pode entrar. */
+  .slot[data-reserved='true'] {
+    border-color: var(--fg);
+    background: var(--bg);
+  }
+
+  .slot[data-reserved='true'] span {
+    visibility: visible;
+  }
+
+  /* Uma unidade da cena é um segundo. O recuo de 1px separa tarefas vizinhas. */
+  .task,
+  .you {
+    --second: calc(100cqw / var(--horizon));
+    position: absolute;
+    inset: 0 auto auto 0;
+    height: var(--row);
+    transform: translate(
+      calc(var(--start, 0) * var(--second)),
+      calc(var(--slot, 0) * (var(--row) + var(--gap)))
+    );
+  }
+
+  .task {
+    width: calc(var(--length, 0) * var(--second) - 1px);
+  }
+
+  .task[data-kind='yours'] {
+    outline-offset: 1px;
+  }
+
+  .you {
+    padding-left: calc(4 * var(--second) + 8px);
+    font-weight: 700;
+    line-height: var(--row);
+  }
+
+  .task[data-started='false'],
+  .you[data-started='false'] {
+    visibility: hidden;
+  }
+
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    max-width: none;
+    margin-top: 4px;
+  }
+
+  table {
+    width: 100%;
+    margin-top: 4px;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  th,
+  td {
+    padding: 2px 0;
+    text-align: left;
+    vertical-align: bottom;
+  }
+
+  th {
+    font-weight: 500;
+  }
+
+  tbody td {
+    border-top: 1px solid var(--line);
+    font-weight: 700;
+  }
+
+  tbody th {
+    border-top: 1px solid var(--line);
+  }
+
+  .check {
+    margin-top: 8px;
+  }
+
+  .actions {
+    margin-top: 8px;
   }
 
   .caption {
-    min-height: 4.65em;
-    margin-top: 4px;
+    min-height: calc(3lh + 28px);
+    margin-top: 16px;
+    padding: 12px;
+    border: 2px solid var(--line);
     font-weight: 600;
+  }
+
+  flow-lanes[data-damaged='true'] .caption {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .extra,
+  .hook {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--shift) var(--ease-in-out);
+  }
+
+  .extra {
+    margin-top: 16px;
+  }
+
+  .hook {
+    margin-top: 16px;
+    padding-left: 12px;
+    border-left: 4px solid var(--fg);
+  }
+
+  .extra[data-shown='true'],
+  .hook[data-shown='true'] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Na coluna estreita as frases quebram mais: a altura reservada acompanha. */
+  @container (max-width: 30rem) {
+    .caption {
+      min-height: calc(5lh + 28px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    i,
+    .task {
+      forced-color-adjust: none;
+    }
   }
 </style>

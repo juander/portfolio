@@ -11,6 +11,7 @@ import {
   type State,
 } from './model';
 import { describe, text } from './text';
+import { reveal } from '../hook';
 
 const FRAME_MS = 800;
 
@@ -57,7 +58,7 @@ class FlowLocks extends Exhibit {
     });
     const caption = describe(state, this.locale);
     if (this.caption.textContent !== caption) this.caption.textContent = caption;
-    this.hook.dataset['shown'] = String(state.sameOrder && finished(state));
+    reveal(this.hook, state.sameOrder && finished(state));
   }
 }
 

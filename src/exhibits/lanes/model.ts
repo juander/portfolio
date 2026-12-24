@@ -1,14 +1,16 @@
-/** Fila com vagas limitadas: as tarefas pesadas chegaram primeiro e as curtas, logo depois. Tempos em segundos. */
+/** Fila com vagas limitadas: as tarefas longas chegaram primeiro, depois algumas curtas e, por último, a sua. */
 export const SLOTS = 4;
-export const MAX_RESERVED = SLOTS - 1;
+export const MAX_RESERVED = 2;
 
 export type Kind = 'heavy' | 'short';
 
-const DURATION: Record<Kind, number> = { heavy: 20, short: 4 };
+/** Segundos. */
+export const DURATION: Record<Kind, number> = { heavy: 30, short: 4 };
 export const QUEUE: readonly Kind[] = [
   ...Array.from({ length: 8 }, () => 'heavy' as const),
-  ...Array.from({ length: 12 }, () => 'short' as const),
+  ...Array.from({ length: 4 }, () => 'short' as const),
 ];
+export const YOURS = QUEUE.length - 1;
 
 export interface Run {
   kind: Kind;
@@ -42,22 +44,20 @@ export function schedule(reserved: number): Run[] {
 }
 
 export interface Summary {
-  /** Espera média das curtas, arredondada. */
-  shortWait: number;
-  /** Quando termina a última pesada. */
+  /** Quanto a sua tarefa esperou. */
+  yourWait: number;
+  /** Quando termina a última longa. */
   heavyEnd: number;
 }
 
-export function summarize(runs: readonly Run[]): Summary {
-  const shorts = runs.filter(({ kind }) => kind === 'short');
-  const heavies = runs.filter(({ kind }) => kind === 'heavy');
-  return {
-    shortWait: Math.round(shorts.reduce((sum, { start }) => sum + start, 0) / shorts.length),
-    heavyEnd: Math.max(...heavies.map(({ end }) => end)),
-  };
-}
+export const summarize = (runs: readonly Run[]): Summary => ({
+  yourWait: runs[YOURS]?.start ?? 0,
+  heavyEnd: Math.max(...runs.filter(({ kind }) => kind === 'heavy').map(({ end }) => end)),
+});
 
 /** Fim do pior caso: a escala do desenho não muda com a escolha, para as durações serem comparáveis. */
 export const HORIZON = Math.max(
-  ...Array.from({ length: SLOTS }, (_, reserved) => Math.max(...schedule(reserved).map(({ end }) => end))),
+  ...Array.from({ length: MAX_RESERVED + 1 }, (_, reserved) =>
+    Math.max(...schedule(reserved).map(({ end }) => end)),
+  ),
 );

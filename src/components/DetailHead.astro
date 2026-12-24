@@ -1,0 +1,66 @@
+---
+/** Topo de uma página de detalhe: a volta ao item de origem, a posição na lista e o nome que viajou até aqui. */
+interface Props {
+  back: string;
+  href: string;
+  position: string;
+  name: string;
+  transition: string;
+}
+
+const { back, href, position, name, transition } = Astro.props;
+---
+
+<div class="trail support">
+  <a href={href}>{back}</a>
+  <p class="muted tabular">{position}</p>
+</div>
+<div class="heading">
+  <h1
+    data-nome={transition}
+    style={`view-transition-name: ${transition}; view-transition-class: nome; --len: ${name.length}`}
+  >
+    {name}
+  </h1>
+</div>
+
+<style>
+  .trail {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 24px;
+    padding-top: 12px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  .heading {
+    margin-top: 16px;
+    container-type: inline-size;
+  }
+
+  /* O mesmo desenho do nome aberto na lista, maior: na troca de página ele só cresce. */
+  h1 {
+    width: 9.9em;
+    max-width: 100%;
+    font: 750 clamp(2rem, 1rem + 4.5vw, 3.5rem) / 1.12 var(--display);
+    font-stretch: 78%;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 56.25em) {
+    h1 {
+      font-size: min(5rem, 100cqw / (var(--len) * 0.5));
+      font-stretch: 80%;
+      width: fit-content;
+      white-space: nowrap;
+    }
+  }
+</style>

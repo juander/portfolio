@@ -9,62 +9,13 @@ const { method } = contentFor(Astro.currentLocale);
 <section class="section" id="metodo" data-tone="ink">
   <div class="page">
     <SectionTitle text={method.title} />
-    <div class="grid">
-      <div class="argument flow-text">
-        {method.paragraphs.map((text) => (
-          <p>{text}</p>
-        ))}
-      </div>
-    </div>
+    <p class="section-intro lead">{method.lead}</p>
   </div>
-
-  <div class="bench">
-    <Bench note={method.benchNote} />
-  </div>
-
-  <div class="page">
-    <dl>
-      {method.questions.map(({ question, why }) => (
-        <div>
-          <dt class="subtitle">{question}</dt>
-          <dd>{why}</dd>
-        </div>
-      ))}
-    </dl>
-  </div>
+  <Bench note={method.benchNote} />
 </section>
 
 <style>
-  .argument {
-    margin-top: 48px;
-  }
-
-  .bench {
-    margin-top: clamp(56px, 7vw, 104px);
-  }
-
-  dl {
-    display: grid;
-    gap: 40px var(--gutter);
-    margin-top: clamp(80px, 9vw, 136px);
-  }
-
-  dd {
-    max-width: 44ch;
-    margin: 12px 0 0;
-    color: var(--muted);
-  }
-
-  @media (min-width: 45em) {
-    dl {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: 56px;
-    }
-  }
-
-  @media (min-width: 56.25em) {
-    .argument {
-      grid-column: 1 / 8;
-    }
+  .lead {
+    margin-block: 32px 48px;
   }
 </style>

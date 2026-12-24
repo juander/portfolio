@@ -1,0 +1,50 @@
+---
+/** O fim de uma página de detalhe leva adiante, em tamanho grande. */
+import NameList from './NameList.astro';
+
+interface Props {
+  label?: string;
+  name: string;
+  href: string;
+  line: string;
+  transition?: string;
+  tone?: 'paper' | 'gray';
+  previous?: { label: string; name: string; href: string };
+}
+
+const { label, name, href, line, transition, tone = 'paper', previous } = Astro.props;
+---
+
+<section data-tone={tone}>
+  <div class="page">
+    {label && <h2 class="support muted">{label}</h2>}
+    <NameList size="large" items={[{ name, href, line, ...(transition && { transition }) }]} />
+    {previous && (
+      <p class="previous support">
+        <span class="muted">{previous.label}:</span> <a href={previous.href}>{previous.name}</a>
+      </p>
+    )}
+  </div>
+</section>
+
+<style>
+  section {
+    padding-bottom: clamp(72px, 9vw, 136px);
+  }
+
+  h2 {
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .previous {
+    margin-top: 20px;
+  }
+
+  .previous a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+</style>
