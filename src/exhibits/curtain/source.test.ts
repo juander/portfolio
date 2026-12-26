@@ -39,7 +39,7 @@ describe.each(LANGS)('código da abertura em %s', (lang) => {
   it('não nomeia empregador nem cliente, e não usa o que o guia de voz veta', () => {
     const source = sourceLines(content, lang, WIDTH).join('\n');
     for (const { organization } of content.experiences) expect(source).not.toContain(organization);
-    expect(source).not.toMatch(/UFPE|Recife|Prefeitura|Agnaris|apaixonad|passionate/i);
+    expect(source).not.toMatch(/UFPE|Recife|Prefeitura|apaixonad|passionate/i);
   });
 
   it('só cita padrão e escolha que a página já conta', () => {

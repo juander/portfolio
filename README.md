@@ -1,5 +1,7 @@
 # Portfólio de Juan Paes
 
+**No ar:** [juanpaes.pages.dev](https://juanpaes.pages.dev)
+
 Site estático em Astro e TypeScript, em português e inglês: uma página inicial curta, uma página por caso e por
 projeto, e a Sala de guerra, um caso interativo de system design. A ideia que organiza tudo: processos vêm antes da
 tecnologia. Largura é capacidade, densidade de marcas é fila e inversão é onde o fluxo travou.

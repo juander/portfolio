@@ -8,7 +8,7 @@ playwright-report/
 .DS_Store
 .wrangler/
 
-# Documentos internos da missão: ficam só na máquina
+# Documentos internos (locais)
 PORTFOLIO_HANDOFF.md
 docs/discovery.md
 docs/design-research.md
