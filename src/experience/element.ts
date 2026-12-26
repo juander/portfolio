@@ -5,6 +5,7 @@ import { after, isRoom, restore, save, type Step, type StopId } from './play';
 import type { Closing } from './closing';
 import type { Room } from './room';
 import type { Sound } from './sound';
+import type { Mood } from './score';
 import type { PlayText } from './text';
 import { Walls, type Pose } from './walls';
 
@@ -16,6 +17,8 @@ import { Walls, type Pose } from './walls';
 const PROGRESS = 'noite';
 const OWN_LINK = 'noite-link';
 const SOUND = 'som';
+/** Botões que não soam como botão: o efeito deles vem por outro caminho, às vezes um instante depois. */
+const OWN_SOUND = '[data-sound], [data-enter], [data-next], [data-copy-link], [data-opening-finish]';
 /** Duração da câmera, em segundos. */
 const TRAVEL = 0.9;
 const FULL = { left: 0, top: 0, width: 1, height: 1 };
@@ -78,8 +81,11 @@ export function openNight(words: PlayText): void {
     /** O que a pessoa escolheu, e o que de fato toca: ao recarregar, o som espera um gesto. */
     private wanted = read(local, SOUND) === 'ligado';
     private playing = false;
-    private pendingRush: number | null = null;
-    private pendingMood: [number, boolean] | null = null;
+    /** A viagem que começou antes de o módulo de som chegar. */
+    private pendingHour = false;
+    private pendingMood: Mood = 'calm';
+    /** Se o gesto em curso já teve o seu efeito: senão, um botão soa como botão. */
+    private cued = false;
 
     protected start(signal: AbortSignal): void {
       this.signal = signal;
@@ -184,10 +190,7 @@ export function openNight(words: PlayText): void {
           {
             words,
             sound: () => (this.playing ? this.sound : null),
-            mood: (crowding, strained) => {
-              this.pendingMood = [crowding, strained];
-              if (this.playing) this.sound?.mood(crowding, strained);
-            },
+            mood: (mood) => this.mood(mood),
             preview: (choices) => this.keep(choices, 'build'),
             openSales: (choices) => {
               this.choices = choices;
@@ -228,10 +231,7 @@ export function openNight(words: PlayText): void {
           {
             words,
             sound: () => (this.playing ? this.sound : null),
-            mood: (crowding, strained) => {
-              this.pendingMood = [crowding, strained];
-              if (this.playing) this.sound?.mood(crowding, strained);
-            },
+            mood: (mood) => this.mood(mood),
             changed: (choices, step) => {
               this.keep(choices, step);
               if (!this.travelling) requestAnimationFrame(() => !this.travelling && this.pose());
@@ -301,7 +301,11 @@ export function openNight(words: PlayText): void {
         // Deixa o layout preparado da sala assentar antes de disparar a câmera (evita tarefa longa no voo).
         await new Promise<void>((done) => requestAnimationFrame(() => done()));
         this.walls.travel(pose, TRAVEL);
-        this.triggerRush(TRAVEL);
+        // Abrir as vendas já tem o seu som.
+        if (stop !== 'opening') {
+          if (this.playing && this.sound) this.sound.cue('hour');
+          else this.pendingHour = this.wanted;
+        }
         const timer = window.setTimeout(updateBar, Math.round(TRAVEL * 400));
         await this.fly(past, to);
         clearTimeout(timer);
@@ -314,18 +318,12 @@ export function openNight(words: PlayText): void {
       if (past !== from) past.remove();
       if (from !== to) from.hidden = true;
       if (!instant) find<HTMLElement>(to, 'h1').focus({ preventScroll: true });
-      if (to !== this.roomElement && !isClosingStop(stop)) {
-        this.pendingMood = [0.2, false];
-        if (this.playing) this.sound?.mood(0.2, false);
-      }
+      if (to !== this.roomElement && !isClosingStop(stop)) this.mood('calm');
     }
 
-    private triggerRush(seconds: number): void {
-      if (this.playing && this.sound) {
-        this.sound.rush(seconds);
-      } else if (this.wanted) {
-        this.pendingRush = seconds;
-      }
+    private mood(mood: Mood): void {
+      this.pendingMood = mood;
+      if (this.playing) this.sound?.mood(mood);
     }
 
     /** O que ficou para trás passa por quem anda; a próxima parada vem do fundo. */
@@ -452,6 +450,30 @@ export function openNight(words: PlayText): void {
           event.target instanceof Element ? event.target.closest('[data-sound], [data-enter]') : null;
         if (this.wanted && !this.playing && !own) void this.hear(true);
       };
+      // Um toque de botão para o que não tem efeito próprio.
+      this.addEventListener('click', () => (this.cued = false), { capture: true, signal });
+      this.addEventListener(
+        'click',
+        (event) => {
+          const button = (event.target as Element).closest('button, summary');
+          if (this.playing && !this.cued && button && !button.matches(OWN_SOUND)) this.sound?.cue('click');
+        },
+        { signal },
+      );
+      this.addEventListener(
+        'pointerover',
+        (event) => {
+          const opening = (event.target as Element).closest('.opening');
+          if (
+            this.playing &&
+            event.pointerType === 'mouse' &&
+            opening &&
+            !opening.contains(event.relatedTarget as Node | null)
+          )
+            this.sound?.cue('hover');
+        },
+        { signal },
+      );
       document.addEventListener('click', wake, { signal });
       document.addEventListener('keydown', wake, { signal });
       document.addEventListener(
@@ -461,15 +483,19 @@ export function openNight(words: PlayText): void {
         },
         { signal },
       );
-      signal.addEventListener('abort', () => void this.context?.close().catch(() => null));
+      signal.addEventListener('abort', () => {
+        this.sound?.dispose();
+        void this.context?.close().catch(() => null);
+      });
     }
 
     private async hear(on: boolean): Promise<void> {
       this.wanted = on;
       write(local, SOUND, on ? 'ligado' : 'desligado');
       if (!on) {
+        if (this.playing) this.sound?.cue('off');
         this.playing = false;
-        this.pendingRush = null;
+        this.pendingHour = false;
         this.setSoundUi(false);
         await this.sound?.toggle(false);
         return;
@@ -479,7 +505,7 @@ export function openNight(words: PlayText): void {
         await this.context.resume();
       } catch {
         this.playing = false;
-        this.pendingRush = null;
+        this.pendingHour = false;
         this.setSoundUi(false);
         return;
       }
@@ -491,7 +517,10 @@ export function openNight(words: PlayText): void {
         await (this.soundLoad ??= import('./sound')
           .then(({ Sound: Synth }) => {
             if (context.state === 'closed') return;
-            this.sound = new Synth(context);
+            this.sound = new Synth(context, (cue) => {
+              this.cued = true;
+              this.dispatchEvent(new CustomEvent('night-cue', { detail: cue, bubbles: true }));
+            });
           })
           .catch(() => {
             this.soundLoad = null;
@@ -505,10 +534,11 @@ export function openNight(words: PlayText): void {
           this.setSoundUi(false);
           return;
         }
-        if (this.pendingMood) this.sound.mood(...this.pendingMood);
-        if (this.pendingRush !== null) {
-          this.sound.rush(this.pendingRush);
-          this.pendingRush = null;
+        this.sound.mood(this.pendingMood);
+        this.sound.cue('on');
+        if (this.pendingHour) {
+          this.pendingHour = false;
+          this.sound.cue('hour');
         }
       } else {
         await this.sound.toggle(false);

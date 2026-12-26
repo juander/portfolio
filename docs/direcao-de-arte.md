@@ -114,7 +114,10 @@ Um caso de system design de 5 a 8 minutos: o visitante responde por uma venda de
 - **Montar:** no arraste anda a própria carta, presa no ponto em que foi pega (nunca uma cópia), e o lugar dela fica marcado na bandeja. Vale também escolher a peça e depois o lugar, por toque e teclado (WCAG 2.5.7). No celular, pontos de ligação a pelo menos 52 px um do outro.
 - **Recomeçar:** botão na barra durante todo o jogo, com pergunta antes de apagar. O relógio espera enquanto ela está aberta.
 - **Técnica:** CSS 3D para as salas e canvas 2D para paredes e marcas, sem WebGL. O progresso fica em `sessionStorage` e o link `#n=…` guarda as escolhas.
-- **Som:** desligado por padrão, com botão sempre visível, sintetizado com Web Audio, baixo e sem agudos. Nenhuma informação existe só no som, e "Pausar movimento" não mexe nele.
+- **Som:** desligado por padrão, com botão sempre visível, sintetizado com Web Audio, baixo e sem agudos. O fundo é
+  um relógio com notas curtas e silêncio entre elas, sem zumbido contínuo, e só acelera durante o teste e às 20h.
+  Cada gesto do jogo tem um efeito curto (`score.ts`). Nenhuma informação existe só no som, e "Pausar movimento"
+  não mexe nele.
 
 ## 4. Motion
 

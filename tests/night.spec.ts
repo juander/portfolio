@@ -2139,3 +2139,43 @@ test('com a pergunta de recomeçar aberta, o relógio das 20h espera', async ({ 
   await page.getByRole('button', { name: 'Continuar jogando' }).click();
   await expect(clock).not.toHaveText(stopped!, { timeout: 10_000 });
 });
+
+test('som: cada gesto do jogo tem o seu efeito', async ({ page }) => {
+  await page.addInitScript(() => {
+    const heard: string[] = [];
+    (window as unknown as { __cues: string[] }).__cues = heard;
+    document.addEventListener('night-cue', (event) => heard.push((event as CustomEvent<string>).detail));
+  });
+  const heard = () => page.evaluate(() => (window as unknown as { __cues: string[] }).__cues);
+  const hears = (cue: string) => expect.poll(heard).toContain(cue);
+
+  await page.goto('/sala-de-guerra/');
+  await page.locator('[data-enter="sound"]').click();
+  await expect(page.locator('.room')).toBeVisible();
+  await hears('on');
+  await hears('hour');
+
+  await page.locator('[data-build]').click();
+  await hears('click');
+  await page.locator('[data-piece="replicas"]').click();
+  await hears('pick');
+  await page.locator('.opening[data-slot="app"]').click();
+  await hears('fit');
+  await page.locator('[data-piece="replicas"]').click();
+  await hears('remove');
+
+  await page.locator('[data-test]').click();
+  await hears('test');
+
+  await page.locator('[data-sound]').click();
+  await hears('off');
+
+  // Um efeito por gesto: ligar não repete, e o botão com som próprio não soa também como botão.
+  const all = await heard();
+  expect(all.filter((cue) => cue === 'on')).toHaveLength(1);
+  expect(all.filter((cue) => cue === 'click')).toHaveLength(1);
+
+  // Desligado, mais nenhum gesto soa.
+  await page.locator('[data-skip]').click();
+  expect(await heard()).toHaveLength(all.length);
+});

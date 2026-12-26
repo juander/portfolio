@@ -65,6 +65,7 @@ import {
   type View,
 } from './scene';
 import type { Sound } from './sound';
+import { moodOf, stageCue, verdictCue, type Mood } from './score';
 import {
   count,
   describe,
@@ -403,7 +404,7 @@ const roomCopy: Record<
 export interface Host {
   words: PlayText;
   sound: () => Sound | null;
-  mood: (crowding: number, strained: boolean) => void;
+  mood: (mood: Mood) => void;
   /** As escolhas ou o passo mudaram. */
   changed: (choices: Choices, step: Step) => void;
   next: () => void;
@@ -719,9 +720,10 @@ export class Room {
     this.choices = { ...this.choices, [this.id]: chosen };
     this.release();
     if (!motionAllowed()) {
-      this.go('result');
+      this.conclude();
       return;
     }
+    this.host.sound()?.cue('test');
     this.step = 'test';
     this.element.dataset['step'] = 'test';
     this.host.changed(this.choices, 'test');
@@ -756,14 +758,22 @@ export class Room {
   private goOn(): void {
     const { test } = this;
     if (!test || !this.waiting || test.at === test.stages.length - 1 || !motionAllowed()) this.finish();
-    else test.read = true;
+    else {
+      this.host.sound()?.cue('ack');
+      test.read = true;
+    }
   }
 
   private finish(): void {
     this.test = null;
     this.clearOutage();
     this.clearSpotlight();
+    this.conclude();
+  }
+
+  private conclude(): void {
     this.go('result');
+    this.host.sound()?.cue(verdictCue(this.id, this.choices, this.panel));
   }
 
   /** O teste de carga: cada trecho leva o painel de um estado a outro e fica um pouco nele. */
@@ -815,14 +825,10 @@ export class Room {
         const said = ui.testing(count(stage.panel.rps, lang));
         this.announceEvent(said);
       }
-      if (stage.event === 'drop') {
-        if (stage.panel.strain === 'down') this.host.sound()?.cut(2.3);
-        else this.host.sound()?.knock(0.75);
-      } else if (stage.event === 'expired' && stage.panel.strain) {
-        this.host.sound()?.cut();
-      } else if (stage.event === 'net-split') {
-        this.host.sound()?.cut(1.4);
-      }
+      // O cache que venceu volta sozinho no trecho seguinte.
+      const back = stage.event === null && test.stages[test.at - 1]?.event === 'expired';
+      const cue = stageCue(back ? 'recover' : stage.event, stage.panel);
+      if (cue) this.host.sound()?.cue(cue);
       this.apply(stage.panel);
     }
     if (test.settled) return;
@@ -1471,10 +1477,9 @@ export class Room {
     const unmeasured = !panel.measured;
     const opts = this.routeOptions();
     this.streams.forEach((stream) => stream.aim(panel, unmeasured, opts));
-    this.host.mood(
-      unmeasured ? 0.2 : Math.min(1, panel.vitals.queue / 1500 + panel.vitals.cpu * 0.4),
-      !unmeasured && panel.strain !== null,
-    );
+    const crowding = Math.min(1, panel.vitals.queue / 1500 + panel.vitals.cpu * 0.4);
+    const running = this.step === 'test' && !unmeasured;
+    this.host.mood(this.outage === 'recover' ? 'recover' : moodOf(running, crowding, panel.strain));
   }
 
   /* Desenho. */
@@ -1856,16 +1861,18 @@ export class Room {
     if (this.chosen(piece)) {
       if (this.pending) this.abandon();
       else this.change(remove(this.choices, this.id, piece));
-      this.host.sound()?.knock(0.4);
+      this.host.sound()?.cue('remove');
       this.say(words.ui.removed(name));
       return;
     }
     if (this.held === piece) {
       this.release();
+      this.host.sound()?.cue('drop');
       this.say(words.ui.hint);
       return;
     }
     if (!this.admits(piece)) return;
+    this.host.sound()?.cue('pick');
     this.hold(piece);
     this.openings.querySelector('button')?.focus({ preventScroll: true });
   }
@@ -1876,6 +1883,7 @@ export class Room {
     const result = place(this.choices, this.id, piece);
     if (typeof result !== 'string') return true;
     this.release();
+    this.host.sound()?.cue('blocked');
     this.say(this.host.words.refusals[result]);
     return false;
   }
@@ -1938,17 +1946,21 @@ export class Room {
   private lift(piece: PieceId, x: number, y: number): Grip | null {
     if (this.gripping || this.step !== 'build' || this.chosen(piece) || !this.admits(piece)) return null;
     this.gripping = true;
+    this.host.sound()?.cue('pick');
     this.hold(piece);
+    const feel = this.feeler(x, y);
     const card = new Lifted(this.buttonOf(piece), x, y);
     const back = () => {
       this.gripping = false;
       this.release();
+      this.host.sound()?.cue('drop');
       this.say(this.host.words.ui.missed(this.host.words.pieces[piece].name));
       void card.back();
     };
     return {
       move: (px, py) => {
         const near = this.nearest(px, py);
+        feel(px, py, near?.button);
         // Perto do lugar, a peça é puxada de leve para ele.
         const pull = near ? 0.35 : 0;
         card.move(px + ((near?.x ?? px) - px) * pull, py + ((near?.y ?? py) - py) * pull, Boolean(near));
@@ -1967,6 +1979,20 @@ export class Room {
         void this.fit(piece, slot);
       },
       cancel: back,
+    };
+  }
+
+  /** O tato do arraste: um tique ao achar um lugar e um atrito a cada tanto caminhado. */
+  private feeler(x: number, y: number): (x: number, y: number, near?: Element) => void {
+    // A porta de onde o fio sai já está na mão: não conta como lugar achado.
+    let last: Element | undefined = this.nearest(x, y)?.button;
+    let from = { x, y };
+    return (px, py, near) => {
+      if (near && near !== last) this.host.sound()?.cue('hover');
+      else if (Math.hypot(px - from.x, py - from.y) >= 100) this.host.sound()?.cue('drag');
+      else return void (last = near);
+      last = near;
+      from = { x: px, y: py };
     };
   }
 
@@ -1994,8 +2020,7 @@ export class Room {
     }
     const button = this.buttonOf(piece);
     const fits = match === 'fits';
-    if (fits) sound()?.knock(1);
-    else sound()?.idle();
+    sound()?.cue(fits ? 'fit' : 'idle', fits ? (this.choices[this.id] ?? []).length : 0);
     if (!fits) {
       const spot = slotSpot(this.view, this.id, slot);
       this.say(words.idle[slot]?.[piece] ?? '');
@@ -2124,9 +2149,12 @@ export class Room {
       if (!motionAllowed()) this.draw();
     };
     this.rubber = inside(x, y);
+    this.host.sound()?.cue('port');
+    const feel = this.feeler(x, y);
     return {
       move: (px, py) => {
         const near = this.nearest(px, py);
+        feel(px, py, near?.button);
         this.rubber = near ? inside(near.x, near.y) : inside(px, py);
         for (const port of this.openings.children) port.toggleAttribute('data-near', port === near?.button);
         redraw();
@@ -2137,9 +2165,11 @@ export class Room {
         this.rubber = null;
         for (const port of this.openings.children) port.removeAttribute('data-near');
         if (to && to !== from) this.connect(from, to);
+        else this.host.sound()?.cue('drop');
         redraw();
       },
       cancel: () => {
+        this.host.sound()?.cue('drop');
         this.gripping = false;
         this.rubber = null;
         for (const port of this.openings.children) port.removeAttribute('data-near');
@@ -2156,6 +2186,7 @@ export class Room {
     if (from && from !== id) {
       this.connect(from, id);
     } else if (pending.from) {
+      this.host.sound()?.cue('port');
       this.say(this.copy.portPicked(this.host.words.nodes[id]));
     }
     for (const port of this.openings.querySelectorAll<HTMLElement>('[data-port]'))
@@ -2169,6 +2200,7 @@ export class Room {
     pending.from = null;
     const same = ([from, to]: Wire) => (from === a && to === b) || (from === b && to === a);
     if (!pending.left.some(same)) {
+      sound()?.cue('unwired');
       const doneAlready = pending.wiring.pull.some(same);
       this.say(
         doneAlready
@@ -2180,7 +2212,8 @@ export class Room {
       return;
     }
     pending.left = pending.left.filter((wire) => !same(wire));
-    sound()?.knock(0.8);
+    const done = pending.wiring.pull.length - pending.left.length;
+    sound()?.cue(pending.left.length ? 'wire' : 'wired', done - 1);
     if (pending.left.length) {
       this.say(this.copy.wireDone(words.nodes[a], words.nodes[b], pending.left.length));
       if (!motionAllowed()) this.draw();
@@ -2208,6 +2241,7 @@ export class Room {
       const piece = this.held ?? this.pending?.piece;
       if (this.pending) this.abandon();
       else this.release();
+      this.host.sound()?.cue('drop');
       this.say(this.host.words.ui.hint);
       if (piece) this.buttonOf(piece).focus();
       return;
@@ -2218,6 +2252,7 @@ export class Room {
     const all = [...group.querySelectorAll('button')];
     const at = all.indexOf(target as HTMLButtonElement);
     all[(at + step + all.length) % all.length]?.focus();
+    if (group.matches('.openings')) this.host.sound()?.cue('hover');
     event.preventDefault();
   }
 

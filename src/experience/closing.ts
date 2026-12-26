@@ -10,7 +10,6 @@ import {
   SEATS,
   TEAM_HOURS,
   hoursOf,
-  piecesOf,
   place,
   prices,
   regretOf,
@@ -25,12 +24,13 @@ import {
 import { renderReport } from './report';
 import { figureOf } from './scene';
 import type { Sound } from './sound';
+import { moodOf, nightCue, type Mood } from './score';
 import { clock, count, describe, money, timeOf, type NightText, type PlayText } from './text';
 
 export interface ClosingHost {
   words: PlayText;
   sound: () => Sound | null;
-  mood: (crowding: number, strained: boolean) => void;
+  mood: (mood: Mood) => void;
   preview: (choices: Choices) => void;
   openSales: (choices: Choices) => void;
   toReport: () => void;
@@ -212,13 +212,13 @@ export class Closing {
         'click',
         () => {
           if (refusal) {
-            this.host.sound()?.idle();
+            this.host.sound()?.cue('blocked');
             statusEl.textContent = words.refusals[refusal];
             this.host.announce(words.refusals[refusal]);
             return;
           }
           this.selectedDoor = piece;
-          this.host.sound()?.knock(0.85);
+          this.host.sound()?.cue('fit', 0);
           syncSelection();
           this.host.announce(copy.selected(words.pieces[piece].name));
         },
@@ -244,13 +244,14 @@ export class Closing {
           this.host.announce(words.refusals[next]);
           return;
         }
+        if (motionAllowed()) this.host.sound()?.cue('test');
         this.host.openSales(next);
       },
       { signal },
     );
 
     syncSelection();
-    this.host.mood(0.55, false);
+    this.host.mood('calm');
   }
 
   /* 2. Simulação das 20h (`opening`): minuto a minuto com eventos em foco. */
@@ -292,6 +293,7 @@ export class Closing {
       'click',
       () => {
         if (this.waiting) {
+          this.host.sound()?.cue('ack');
           this.read = true;
           return;
         }
@@ -385,7 +387,8 @@ export class Closing {
         this.freeze(full);
       }
       caption.textContent = sayEnd(report, timeline.collapseMinute, full);
-      this.host.mood(0.2, false);
+      this.host.mood('calm');
+      this.host.sound()?.cue(report.outcome);
       return;
     }
 
@@ -463,17 +466,14 @@ export class Closing {
 
     const strained = step.minute.vitals.errors >= 0.12;
     const crowding = Math.min(1, step.minute.rps / (FORECAST * CROWD));
-    this.host.mood(crowding, strained);
-
-    if (step.event?.kind === 'lost' && !piecesOf(this.openingChoices).includes('replicas')) {
-      this.host.sound()?.cut(1.8);
-    } else if (step.event?.kind === 'unrehearsed') {
-      this.host.sound()?.cut(1.6);
-    }
+    const cue = step.event && nightCue(step.event.kind, step.event.severity);
+    const strain = step.minute.strain ?? (strained ? 'errors' : null);
+    this.host.mood(cue === 'recover' || cue === 'outage' ? cue : moodOf(true, crowding, strain));
+    if (cue) this.host.sound()?.cue(cue);
 
     // No ponto que cedeu a câmera e o relógio param até a pessoa dizer que leu. Depois a noite segue.
     this.read = false;
-    if (step.event?.kind === 'collapse' && this.freeze(full)) this.host.sound()?.cut(2.2);
+    if (step.event?.kind === 'collapse') this.freeze(full);
     const copy = closingCopy[full.lang].opening;
     const skipBtn = find<HTMLButtonElement>(this.openingEl, '[data-opening-skip]');
     skipBtn.textContent = this.frozen ? copy.goOn : copy.skip;
@@ -497,7 +497,8 @@ export class Closing {
     const hadFocus = document.activeElement === skipBtn;
     skipBtn.hidden = true;
     if (hadFocus) finishBtn.focus({ preventScroll: true });
-    this.host.mood(outcome === 'held' ? 0.12 : outcome === 'degraded' ? 0.55 : 0.05, outcome === 'degraded');
+    this.host.mood(outcome === 'held' ? 'recover' : 'calm');
+    this.host.sound()?.cue(outcome);
     this.host.announce(ending);
   }
 
@@ -552,12 +553,15 @@ export class Closing {
       {
         onBackTo: (room) => this.host.backTo(room),
         onRestart: () => this.host.restart(),
-        onCopied: (code) => this.host.copied(code),
+        onCopied: (code) => {
+          this.host.sound()?.cue('copy');
+          this.host.copied(code);
+        },
         announce: (text) => this.host.announce(text),
       },
       signal,
     );
-    this.host.mood(0.15, false);
+    this.host.mood('calm');
   }
 
   dispose(): void {
