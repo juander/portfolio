@@ -44,7 +44,8 @@ outro conteúdo precisa poder ser parada. Quem pede menos movimento no sistema j
 
 ## Publicar
 
-O site está no Cloudflare Pages, projeto `juanpaes`, por upload direto (sem build na Cloudflare):
+Cada push na `main` que passa no CI publica automaticamente no Cloudflare Pages (projeto `juanpaes`) pelo workflow em
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml). Para publicar manualmente:
 
 ```sh
 npm run build
