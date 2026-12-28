@@ -98,7 +98,7 @@ const scriptWeight = (page: Page) =>
     return sizes.reduce((sum, size) => sum + size, 0);
   });
 
-test('19h58: mostra 3x a carga, sem cronômetro, sem teste nem notas, e respeita recusa sem balanceador', async ({
+test('19h58: mostra 3x a carga, sem cronômetro, sem teste nem notas, e respeita recusa sem load balancer', async ({
   page,
 }) => {
   await openAt(page, 'door', BEFORE_DOOR_SINGLE);
@@ -109,14 +109,14 @@ test('19h58: mostra 3x a carga, sem cronômetro, sem teste nem notas, e respeita
   await expect(door).toContainText('Sem tempo para testar');
   await expect(door.locator('[data-door-open]')).toBeDisabled();
 
-  // Sem balanceador, "Subir mais dez máquinas" é recusada e explica o porquê.
+  // Sem load balancer, "Subir mais dez máquinas" é recusada e explica o porquê.
   const machines = door.locator('[data-door-piece="machines"]');
   await expect(machines).toHaveAttribute('aria-disabled', 'true');
-  await expect(machines).toContainText('Sem balanceador');
+  await expect(machines).toContainText('Sem load balancer');
 
   // Notas conceituais não aparecem antes das 20h.
   await expect(door).not.toContainText('Thundering herd');
-  await expect(door).not.toContainText('Controle de admissão');
+  await expect(door).not.toContainText('Admission control');
 
   // Escolhe "Abrir para todos" e abre as vendas.
   await door.locator('[data-door-piece="open"]').click();
@@ -154,7 +154,7 @@ test('um caminho por final: aguentou, degradou e caiu (com câmera parada no pon
   await expect(details).not.toHaveAttribute('open', '');
   await details.locator('summary').click();
   await expect(details).toHaveAttribute('open', '');
-  await expect(page.locator('[data-door-note]')).toContainText('Controle de admissão');
+  await expect(page.locator('[data-door-note]')).toContainText('Admission control');
 
   // Links para os casos reais: Saga, webhook e locks.
   await expect(page.locator('[data-related-cases] a[href="/casos/saga/"]')).toBeVisible();

@@ -488,14 +488,14 @@ group('achados 14 e 15: detalhes de texto', () => {
     ).toEqual([]);
   });
 
-  it('com réplica de leitura, o cache vencido vai à réplica, não ao banco', () => {
+  it('com read replica, o cache vencido vai à réplica, não ao banco', () => {
     const said = failures(({ choices, pieces, report }) => {
       if (!pieces.includes('cache')) return [];
       const { event, minute } = timelineOf(choices, report).steps[5]!;
       if (event?.kind !== 'expired' || minute.served === 0) return [];
       return langs.map((lang) => {
         const { body } = sayEvent(event, minute, choices, report, () => false, text[lang]);
-        return /réplica de leitura|read replica/.test(body) !== pieces.includes('copy') && body;
+        return /read replica/i.test(body) !== pieces.includes('copy') && body;
       });
     });
     expect(said).toEqual([]);

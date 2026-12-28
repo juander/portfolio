@@ -53,10 +53,10 @@ group('texto da noite', () => {
   it('texto e motor concordam nas 14h e nas 15h (achados 5 e 11)', () => {
     for (const lang of langs) {
       const words = text[lang];
-      // Achado 5A: cache sem réplica de leitura nunca cita a réplica de leitura.
+      // Achado 5A: cache sem read replica nunca cita a read replica.
       const cacheOnly = explain('database', { machine: ['replicas'], database: ['cache'] }, words);
       const cacheCost = cacheOnly.notes.find(({ piece }) => piece === 'cache')?.cost ?? '';
-      expect(cacheCost).not.toMatch(/réplica de leitura|read replica/i);
+      expect(cacheCost).not.toMatch(/read replica/i);
       // Achado 5B: 14h=[] não culpa o banco ocioso.
       const choked = describe('database', { machine: [] }, words);
       expect(choked.situation).not.toMatch(/consultas também esperam|queries are waiting/i);

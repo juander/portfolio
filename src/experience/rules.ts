@@ -113,7 +113,7 @@ export function isValid(choices: Choices): boolean {
     if (rivals.some(([a, b]) => chosen.includes(a) && chosen.includes(b))) return false;
   }
   const pieces = piecesOf(choices);
-  // Sem réplicas não há balanceador, e máquina nova não recebe ninguém.
+  // Sem réplicas não há load balancer, e máquina nova não recebe ninguém.
   if (pieces.includes('machines') && !pieces.includes('replicas')) return false;
   return costOf(choices) <= BUDGET;
 }

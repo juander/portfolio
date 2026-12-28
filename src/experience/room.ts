@@ -102,7 +102,7 @@ const roomCopy: Record<
       expireTag: string;
       expireBodyErr: (reads: string, errors: string, aside: boolean) => string;
       expireBodyOk: (reads: string, cpu: string, aside: boolean) => string;
-      /** O limite que cedeu, no nó e no título: máquina, processador do banco, réplica de leitura ou conexões. */
+      /** O limite que cedeu, no nó e no título: máquina, processador do banco, read replica ou conexões. */
       strain: Record<'cpu' | 'reads' | 'copy' | 'slots', { tag: string; head: string }>;
     };
     payMetrics: {
@@ -195,15 +195,15 @@ const roomCopy: Record<
       expireHead: 'Cache expirou de uma vez',
       expireTag: 'expirou',
       expireBodyErr: (reads, errors, aside) =>
-        `${reads} leituras/s foram ${aside ? 'à réplica de leitura' : 'ao banco'}: ${errors} com erro.`,
+        `${reads} leituras/s foram ${aside ? 'à read replica' : 'ao banco'}: ${errors} com erro.`,
       expireBodyOk: (reads, cpu, aside) =>
         aside
-          ? `${reads} leituras/s foram de uma vez à réplica de leitura, que aguentou.`
+          ? `${reads} leituras/s foram de uma vez à read replica, que aguentou.`
           : `${reads} leituras/s foram de uma vez ao banco, que chegou a ${cpu}.`,
       strain: {
         cpu: { tag: 'no teto', head: 'Máquina no teto' },
         reads: { tag: 'processador cheio', head: 'Banco sem processador livre' },
-        copy: { tag: 'réplica no teto', head: 'Réplica de leitura no teto' },
+        copy: { tag: 'réplica no teto', head: 'Read replica no teto' },
         slots: { tag: 'sem vagas', head: 'Sem conexão livre com o banco' },
       },
     },
@@ -1537,7 +1537,7 @@ export class Room {
     const before = new Map(this.streams.map((stream) => [stream.route.traffic, stream]));
     this.streams = routesOf(this.drawing, opts).map((route) => {
       const known = before.get(route.traffic);
-      // Um balanceador no meio do mesmo trajeto não faz ninguém voltar ao começo.
+      // Um load balancer no meio do mesmo trajeto não faz ninguém voltar ao começo.
       const stream = new Stream(route, this.view, half, opts);
       if (
         known &&

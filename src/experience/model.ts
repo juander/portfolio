@@ -246,7 +246,7 @@ export type Variant =
   | 'many'
   /** 16h30: o mapa cai junto, ou as conexões ainda dão conta e o mapa segue de pé. */
   | 'dragged'
-  /** O mapa sai do cache ou da réplica de leitura e segue de pé; é a compra que falha. */
+  /** O mapa sai do cache ou da read replica e segue de pé; é a compra que falha. */
   | 'apart'
   | 'calm'
   /** O mapa já falhava antes de o provedor ficar lento. */
@@ -367,7 +367,7 @@ export interface Cause {
   amount: number;
   /** O que acontecia naquele minuto e empurrou o sistema até aqui. */
   during: During | null;
-  /** Parte dos pedidos do mapa respondida naquele minuto, de 0 a 1, e se ele era lido da réplica de leitura. */
+  /** Parte dos pedidos do mapa respondida naquele minuto, de 0 a 1, e se ele era lido da read replica. */
   map: number;
   aside: boolean;
   /** Os dois números da frase, em geral quanto veio e quanto cabia. O texto de cada causa diz o que são. */

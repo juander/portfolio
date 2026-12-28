@@ -31,7 +31,7 @@ const POOLED = 100;
 
 /** Banco de 16 núcleos: milissegundos de processador por segundo. */
 const DB_CPU = 16_000;
-/** Réplica de leitura dedicada: sem escrita nem lock de venda, atende mais leituras do mapa. */
+/** Read replica dedicada: sem escrita nem lock de venda, atende mais leituras do mapa. */
 const COPY_CPU = 28_000;
 /** Por consulta: processador gasto (ms) e tempo com a conexão na mão, sem fila (s). */
 const query = {
@@ -147,7 +147,7 @@ export interface Vitals {
 
 /** O que chegou a cada limite, para comparar com o que cabia. */
 export interface Demand {
-  /** Quantas vezes o processador do banco principal e o da réplica de leitura foram pedidos. */
+  /** Quantas vezes o processador do banco principal e o da read replica foram pedidos. */
   main: number;
   copy: number;
   /** Leituras do mapa por segundo que não saíram do cache, e pedidos por segundo que disputavam as conexões. */
@@ -252,7 +252,7 @@ export function flowAt(setup: Setup, { rps, latency, expired = false, lost = fal
   const copyUse = has('copy') ? (open * (misses * query.map.cpu + (shared ? reads : 0))) / COPY_CPU : 0;
   const copyBusy = open * (misses * query.map.held + (shared ? reads * query.session.held : 0));
   const copied = has('copy') ? servedBy(connections, copyBusy, copyUse, 0) : 1;
-  // Só a leitura que não saiu do cache depende de um banco: o principal ou a réplica de leitura.
+  // Só a leitura que não saiu do cache depende de um banco: o principal ou a read replica.
   const answered = fromCache + (1 - fromCache) * (has('copy') ? copied : served);
   const map = app * open * answered;
   // Quem não vê o mapa não escolhe assento; quem vê ainda precisa do banco principal.

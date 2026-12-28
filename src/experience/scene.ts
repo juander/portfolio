@@ -467,7 +467,7 @@ const SHORT_NODES: Record<'pt' | 'en', Record<NodeId, string>> = {
     crowd: 'Público',
     gate: 'Espera',
     cdn: 'CDN',
-    balancer: 'Balanceador',
+    balancer: 'Load balancer',
     app: 'App',
     cache: 'Cache',
     pooler: 'Pool',

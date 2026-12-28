@@ -200,7 +200,7 @@ export const ptPlay: PlayText = {
       title: 'Três vezes mais gente',
       situation: {
         many: 'A página nem abriu e a multidão já chegou. Faltam dois minutos.',
-        single: 'A multidão já chegou. Sem balanceador, máquina nova não recebe ninguém.',
+        single: 'A multidão já chegou. Sem load balancer, máquina nova não recebe ninguém.',
       },
       message: 'Estamos ao vivo, com contagem regressiva na tela. Abre às 20h em ponto, certo?',
       misleading: { many: doorOk, single: doorOk },
@@ -218,7 +218,7 @@ export const ptPlay: PlayText = {
       best: 'Carga previsível, longe do teto, em um sistema que ainda não dá para dividir.',
     },
     replicas: {
-      name: 'Dez réplicas e um balanceador',
+      name: 'Dez réplicas e um load balancer',
       promise: 'A carga se divide, e uma delas pode cair.',
       gain: 'Com dez atendendo, perder uma custa 10% da capacidade.',
       cost: () =>
@@ -232,7 +232,7 @@ export const ptPlay: PlayText = {
       gain: 'Metade dos pedidos nem chega à máquina.',
       cost: () =>
         'O mapa e a compra mudam a cada segundo e não dá para guardar lá. Continuam chegando inteiros.',
-      concept: 'Cache na borda',
+      concept: 'Edge caching',
       best: 'Muito acesso e pouca escrita: notícia, vitrine, página de divulgação.',
     },
     cache: {
@@ -241,16 +241,16 @@ export const ptPlay: PlayText = {
       gain: ({ has }) =>
         `De cada 20 leituras do mapa, 19 não chegam ao banco.${has('replicas') ? ' A sessão de quem está logado saiu de lá também.' : ''}`,
       cost: ({ has, expired }) =>
-        `O mapa às vezes mostra um assento que acabou de sair. E o que foi guardado junto expira junto: nessa hora, ${expired.reads} leituras por segundo voltaram de uma vez${expired.errors ? ` e ${expired.errors} dos pedidos falharam` : has('copy') ? ', e a réplica de leitura segurou' : ', levando o banco quase ao limite'}.`,
+        `O mapa às vezes mostra um assento que acabou de sair. E o que foi guardado junto expira junto: nessa hora, ${expired.reads} leituras por segundo voltaram de uma vez${expired.errors ? ` e ${expired.errors} dos pedidos falharam` : has('copy') ? ', e a read replica segurou' : ', levando o banco quase ao limite'}.`,
       concept: 'Cache stampede, quando tudo expira de uma vez',
       best: 'Leitura muito repetida, em que um dado de segundos atrás não machuca. A venda continua no banco.',
     },
     copy: {
-      name: 'Réplica de leitura',
+      name: 'Read replica',
       promise: 'Um segundo banco, só para o mapa.',
       gain: 'Leitura de um lado, venda do outro. O mapa não gasta conexão do banco principal.',
       cost: () => 'A cópia chega com atraso. É mais um banco para pagar e vigiar, e ele também tem teto.',
-      concept: 'Atraso de replicação',
+      concept: 'Replication lag',
       best: 'Consultas variadas e pesadas, como relatório e busca, que um cache quase nunca acerta.',
     },
     connections: {
@@ -298,7 +298,7 @@ export const ptPlay: PlayText = {
       gain: 'A compra solta a conexão na hora. O pico vira espera.',
       cost: () =>
         'A resposta agora é “processando”. A mesma mensagem pode chegar duas vezes, e o worker cobra sem conferir se a reserva ainda vale.',
-      concept: 'Processamento assíncrono, com entrega ao menos uma vez',
+      concept: 'Processamento assíncrono, com at-least-once delivery',
       best: 'O que pode terminar depois sem ninguém parado na tela: nota, e-mail, relatório.',
     },
     key: {
@@ -372,7 +372,7 @@ export const ptPlay: PlayText = {
       gain: 'A carga volta a ser a que você testou.',
       cost: () =>
         'A espera fica à vista, parte desiste fora, e vender tudo demora mais. E tomou 3 horas da equipe.',
-      concept: 'Controle de admissão',
+      concept: 'Admission control',
       best: 'Muita gente para pouco estoque, com hora marcada.',
     },
     machines: {
@@ -391,12 +391,12 @@ export const ptPlay: PlayText = {
     crowd: 'Público',
     gate: 'Sala de espera',
     cdn: 'CDN',
-    balancer: 'Balanceador',
+    balancer: 'Load balancer',
     app: 'Aplicação',
     cache: 'Cache',
     pooler: 'Conexões compartilhadas',
     database: 'Banco principal',
-    copy: 'Réplica de leitura',
+    copy: 'Read replica',
     queue: 'Fila',
     worker: 'Worker',
     breaker: 'Circuit breaker',
@@ -409,11 +409,11 @@ export const ptPlay: PlayText = {
   refusals: {
     full: 'Cabem duas peças aqui. Tire uma para trocar.',
     money: 'Não cabe no dinheiro que sobrou.',
-    balancer: 'Sem balanceador, máquina nova não recebe ninguém.',
+    balancer: 'Sem load balancer, máquina nova não recebe ninguém.',
   },
   idle: {
     front: {
-      replicas: 'Um balanceador com uma máquina atrás só repassa a fila.',
+      replicas: 'Um load balancer com uma máquina atrás só repassa a fila.',
       breaker: 'Na entrada, ele desligaria o site inteiro por causa do pagamento.',
       queue: 'Na entrada, a fila segura gente. A compra continuaria esperando o provedor.',
       retry: 'Na entrada, tentar de novo repete a compra inteira, e não só a cobrança.',
@@ -455,7 +455,7 @@ export const ptPlay: PlayText = {
     reads: ({ vitals, demand }) =>
       `O mapa ainda sai do banco e pede ${timesOver(demand.main)}. ${fail(vitals)}`,
     expired: ({ vitals }) => `O cache expirou e o banco recebeu tudo de uma vez. ${fail(vitals)}`,
-    copy: ({ vitals }) => `A réplica de leitura chegou ao teto dela. ${fail(vitals)}`,
+    copy: ({ vitals }) => `A read replica chegou ao teto dela. ${fail(vitals)}`,
     contention: ({ vitals }) =>
       `Há ${n(vitals.connections.used)} conexões ativas disputando o mesmo processador, a ${percent(vitals.database)}. ${fail(vitals)}`,
     held: ({ vitals, map }) =>

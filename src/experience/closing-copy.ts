@@ -138,7 +138,7 @@ export const closingCopy: Record<Lang, ClosingCopy> = {
         expired: {
           head: 'Cache expirou inteiro',
           body: (aside, failing) =>
-            `As leituras do mapa foram de uma vez ${aside ? 'à réplica de leitura' : 'ao banco'}${failing ? `. Neste minuto, ${failing} dos pedidos falham.` : ', que aguentou.'}`,
+            `As leituras do mapa foram de uma vez ${aside ? 'à read replica' : 'ao banco'}${failing ? `. Neste minuto, ${failing} dos pedidos falham.` : ', que aguentou.'}`,
         },
         split: {
           head: 'Rede entre regiões caiu',

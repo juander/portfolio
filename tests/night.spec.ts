@@ -122,7 +122,7 @@ test('cada peça das 14h funciona por arrasto, troca rival, testa e avança para
   await expect(page.locator('.room')).toHaveAttribute('data-step', 'result', { timeout: 10_000 });
   await expect(page.locator('[data-results]')).toContainText('as outras nove absorveram');
   await expect(page.locator('.notes')).toContainText('Escala horizontal');
-  await expect(page.locator('.notes')).toContainText('Cache na borda');
+  await expect(page.locator('.notes')).toContainText('Edge caching');
 
   await page.locator('[data-next]').click();
   await expect(page.locator('[data-stop="room"]')).toBeVisible();
@@ -280,7 +280,7 @@ test('encaixe que não ajuda explica o motivo e não aplica a peça', async ({ p
   await page.locator('.opening[data-slot="front"]').click();
   await expect(page.locator('[data-piece="replicas"]')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('[data-hint]')).toHaveText(
-    'Um balanceador com uma máquina atrás só repassa a fila.',
+    'Um load balancer com uma máquina atrás só repassa a fila.',
   );
 });
 
@@ -1296,7 +1296,7 @@ test('15h: herda 10 réplicas pedindo 200 conexões, arrasta cache e mostra even
   expect(await noOverflow(page)).toBe(true);
 });
 
-test('15h: réplica de leitura por teclado, 4 peças cabem em 390x844, movimento reduzido e inglês', async ({
+test('15h: read replica por teclado, 4 peças cabem em 390x844, movimento reduzido e inglês', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1319,7 +1319,7 @@ test('15h: réplica de leitura por teclado, 4 peças cabem em 390x844, movimento
   }
   expect(await violations(page)).toEqual([]);
 
-  // Escolhe réplica de leitura pelo teclado (setas até o encaixe ao lado do banco).
+  // Escolhe read replica pelo teclado (setas até o encaixe ao lado do banco).
   await page.locator('[data-piece="copy"]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.opening[data-slot="read"]')).toBeFocused();

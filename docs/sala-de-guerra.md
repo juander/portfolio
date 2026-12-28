@@ -11,7 +11,7 @@ números são ilustrativos e saem de contas, não de uma tabela de resultados. C
 | Máquinas | A de sempre, 1.050 pedidos/s; a maior, 4.000; dez réplicas de 380. Acima do teto, o total atendido diminui |
 | Conexões | Réplicas x 20 (pooler limita a até 100, sem abrir mais do que as máquinas pedem); banco aceita 150 (ou 500) |
 | Threads | Pedidos seguros ao mesmo tempo: 80 na máquina de sempre, 300 na maior, 50 por réplica. Quem espera conexão desiste em 5 s |
-| Banco      | 16 núcleos; disputa só acima de 150 conexões ativas. Mapa, 14 ms; compra, 20 ms. Réplica de leitura dedicada    |
+| Banco      | 16 núcleos; disputa só acima de 150 conexões ativas. Mapa, 14 ms; compra, 20 ms. Read replica dedicada    |
 | Pagamento | 0,3 s; lento, 8 s. Timeout de 2 s. Três tentativas em três camadas: até 27 chamadas. Aceita 60 cobranças/s; 40 workers, ou 5 cobranças/s quando lento |
 | Reserva    | Vence em 7 min; 10% não pagam. Sem prazo: 28% presos na multidão (18% com sala de espera), recusando quem chega |
 | Regiões    | 30% das compras vêm da segunda; cota dá 40% a ela (recusa quando um lado esgota). Dois lados vendem separados   |
@@ -23,7 +23,7 @@ estornos automáticos contam como uma). Caiu: menos de 60% vendido, ou 15 minuto
 degradou. Nas 19.323 noites possíveis, 10,5% aguentam, 49,8% degradam e 39,7% caem.
 
 **O que o provedor lento prende.** Duas coisas, com nomes diferentes na tela. A conexão do banco principal, só de
-quem usa esse banco: mapa vindo do cache ou da réplica de leitura fica fora dessa disputa. E a thread, o lugar que o
+quem usa esse banco: mapa vindo do cache ou da read replica fica fora dessa disputa. E a thread, o lugar que o
 pedido ocupa na aplicação ("lugares ocupados"): a compra que espera 8 s segura um, a que espera conexão livre também,
 e quando acabam nem o mapa do cache responde. O desenho, a nota e o relatório apontam o que encheu primeiro. Sem
 circuit breaker nem fila, quem espera 8 s às vezes fecha a página, e parte é cobrada assim mesmo.
@@ -59,14 +59,14 @@ lugares, e seria pior. As 27 chamadas são o pior caso. A cota não é redistrib
 | Réplicas / cache / breaker / chave / recusar / mais dez máquinas | 39.900 vendidos. As máquinas novas salvam a aplicação, e o cache que expira custa parte dos 3 minutos fora | Aguentou |
 | Réplicas / cache / fila / chave / recusar / mais dez máquinas | Esgota às 20h25, mas a fila chega a 8 minutos, a reserva vence em 7 e 1.270 pessoas pagam sem ingresso | Degradou |
 | Réplicas e CDN / cache e pooler / breaker e fila / chave e estorno / cota / abrir | Tudo certo no papel, com 15 horas de montagem: 6 minutos parados a partir das 20h01 | Degradou |
-| Maior e CDN / réplica de leitura e mais conexões / breaker / reserva sem prazo / recusar / abrir | Réplica de leitura no teto; 11.400 assentos presos a quem não pagou e 28.600 vendidos | Degradou |
+| Maior e CDN / read replica e mais conexões / breaker / reserva sem prazo / recusar / abrir | Read replica no teto; 11.400 assentos presos a quem não pagou e 28.600 vendidos | Degradou |
 | Maior / mais conexões / retry / chave / dois lados / abrir | Às 20h06 a aplicação segura 300 pedidos, e as compras em espera pedem 2.360 lugares. 25.200 vendidos, 18 minutos fora | Caiu |
 | Réplicas / mais conexões / fila / chave e estorno / cota / mais dez máquinas | Vinte máquinas pedem 1.000 conexões a um banco que aceita 500. 5.860 vendidos | Caiu |
 
 ## Crítica
 
 **Alguma jogada sempre vence?** Nenhuma peça passa de 18,4% de noites que aguentam (sala de espera). Às 15h, cache
-(13,6%), réplica de leitura (13,0%), pooler (10,6%) e mais conexões (9,8%) ficam próximos; às 16h30, circuit breaker
+(13,6%), read replica (13,0%), pooler (10,6%) e mais conexões (9,8%) ficam próximos; às 16h30, circuit breaker
 (15,3%) e não mexer (15,7%). Encher de peças perde pelas horas de ensaio.
 
 **As três respostas das 19h58.** Trocar "abrir para todos" por "sala de espera" melhora o final em 3.394 noites, não
@@ -80,7 +80,7 @@ máquinas", com réplicas e as conexões resolvidas, melhora 144 e não piora ne
   mostra quantas passam.
 - Às 16h30 o texto culpava o provedor pelo mapa mesmo quando ele já falhava antes.
 - O relatório citava o provedor lento em noites com fila, em que ele não prende conexão nenhuma.
-- A réplica de leitura no teto aparecia como falta de conexões.
+- A read replica no teto aparecia como falta de conexões.
 - Fila e sala de espera não deixavam preço no relatório.
 - As conexões levavam a culpa por um mapa que saía do cache. Agora há dois limites, conexões e threads.
 - O circuit breaker custa 1 hora (eram 2): com a sala de espera valendo 3, a proteção mais barata não cabia mais.

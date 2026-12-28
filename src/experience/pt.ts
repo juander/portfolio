@@ -161,13 +161,13 @@ export const pt: NightText = {
       told(
         regretted,
         'Às 15h você pôs o cache',
-        `às ${at(minute)} o cache expirou inteiro, ${n(reads)} leituras por segundo foram de uma vez ${aside ? 'à réplica de leitura' : 'ao banco'}${reads > fits ? `, e cabiam ${n(fits)}` : ', e as conexões não deram conta'}`,
+        `às ${at(minute)} o cache expirou inteiro, ${n(reads)} leituras por segundo foram de uma vez ${aside ? 'à read replica' : 'ao banco'}${reads > fits ? `, e cabiam ${n(fits)}` : ', e as conexões não deram conta'}`,
       ),
     copy: ({ minute, values: [reads, fits] }, regretted) =>
       told(
         regretted,
-        'Às 15h o mapa foi para a réplica de leitura',
-        `às ${at(minute)} vieram ${n(reads)} leituras por segundo, e a réplica de leitura dá conta de ${n(fits)}`,
+        'Às 15h o mapa foi para a read replica',
+        `às ${at(minute)} vieram ${n(reads)} leituras por segundo, e a read replica dá conta de ${n(fits)}`,
       ),
     contention: ({ minute, values: [active] }, regretted) =>
       told(

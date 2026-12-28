@@ -143,7 +143,7 @@ group('todas as noites possíveis', () => {
     expect(wrong.map(({ choices }) => encode(choices))).toEqual([]);
   });
 
-  it('a réplica de leitura além do teto responde por ela mesma, e só para quem a escolheu', () => {
+  it('a read replica além do teto responde por ela mesma, e só para quem a escolheu', () => {
     const overloaded = nights.filter(({ report }) => report.causes.some(({ id }) => id === 'copy'));
     expect(overloaded.length).toBeGreaterThan(100);
     expect(overloaded.every(({ pieces }) => pieces.includes('copy'))).toBe(true);
@@ -283,7 +283,7 @@ group('uma sala pesa na outra', () => {
     expect(p99).toBeGreaterThan(4 * mean);
   });
 
-  it('máquina nova sem balanceador não é oferecida', () => {
+  it('máquina nova sem load balancer não é oferecida', () => {
     const refusalOf = (machine: PieceId[]) =>
       sceneOf('door', { ...night('refuse'), machine }).options.find(({ piece }) => piece === 'machines')
         ?.refusal;
